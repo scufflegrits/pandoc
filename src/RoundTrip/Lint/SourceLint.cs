@@ -1,0 +1,167 @@
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
+using System.Text.RegularExpressions;
+using System.Text.Json;
+
+sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
+{
+    readonly Dictionary<string,Style> styles=new();
+    readonly Dictionary<string,string> roles=new();
+    readonly Dictionary<string,string> bookmarks=new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string,string> links=new();
+    readonly HashSet<string> partIds=new();
+    readonly HashSet<string> headingKeys=new();
+    readonly List<string> headings=new();
+    readonly int[] counters=new int[10];
+    int block, paragraph, table;
+    string section="Document", location="Document", excerpt="", appendix="";
+    Finding? empty;
+    bool marked,hasChapter;
+    readonly Dictionary<int,string> paths=new();
+    string[] marks=Array.Empty<string>();
+
+    static string Visible(OpenXmlElement node)=>string.Concat(node.Descendants().Select(e=>e switch {
+        Text t=>t.Text, NoBreakHyphen=>"‑", TabChar=>" ", Break=>" ", _=>""})).Trim();
+    static string Clip(string s)=>s.Length>130?s[..127]+"…":s;
+    static string Id(Paragraph p)=>p.ParagraphProperties?.ParagraphStyleId?.Val?.Value??"";
+    string Role(Paragraph p)=>roles.GetValueOrDefault(Id(p),Id(p));
+    void Add(string severity,string code,string issue,string fix)=>
+        findings.Add(new(severity,code,section,block,location,Clip(excerpt),issue,fix));
+    void Error(string code,string issue,string fix)=>Add("Error",code,issue,fix);
+    void Warn(string code,string issue,string fix)=>Add("Warning",code,issue,fix);
+    void Info(string code,string issue,string fix)=>Add("Info",code,issue,fix);
+
+    public void Scan()
+    {
+        var body=main.Document.Body??throw new InvalidDataException("Missing Word body");
+        var blocks=body.ChildElements.ToArray();
+        foreach(var s in main.StyleDefinitionsPart?.Styles?.Elements<Style>()??[])
+            if(s.StyleId?.Value is {} id) styles[id]=s;
+        if(styles.Count==0) Error("DOCX001","Missing style definitions.","Apply the source template and save a new DOCX.");
+        if(Environment.GetEnvironmentVariable("ROUNDTRIP_STYLES") is {Length:>0} path)
+        {
+            var map=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(path))!;
+            foreach(var (key,id) in map)
+            {
+                if(!styles.ContainsKey(id)) Error("DOCX002","Missing mapped style "+id+".","Check the style profile or restore the template style.");
+                if(key.StartsWith("Supplement")) roles[id]=key;
+            }
+        }
+        foreach(var rel in main.HyperlinkRelationships) links[rel.Id]=rel.Uri.OriginalString;
+        foreach(var part in main.Parts) partIds.Add(part.RelationshipId);
+        foreach(var start in body.Descendants<BookmarkStart>())
+            if(start.Name?.Value is {} name) bookmarks[name]=start.Id?.Value??"";
+        int front=Array.FindLastIndex(blocks,b=>b is Paragraph &&
+            b.Descendants<PageNumberType>().Any(n=>n.Format?.Value==NumberFormatValues.LowerRoman));
+        if(front>=0 && blocks.Take(front).OfType<Paragraph>().Any(p=>Role(p)=="Heading1"))
+            Warn("DOCX109","Chapter headings occur before the last Roman-numbered boundary.","Check whether export would exclude body chapters.");
+        if(front<0) Error("DOCX003","No lower Roman front-matter boundary found.",
+            "Check the last front-matter section. RoundTrip requires explicit lower Roman page numbering on its closing paragraph.");
+        var content=blocks.Skip(front+1).Where(b=>b is not SectionProperties).ToArray();
+        if(content.Length==0) { Error("DOCX004","No editable body follows the boundary.","Check section breaks before the first chapter."); return; }
+        marks=(Environment.GetEnvironmentVariable("ROUNDTRIP_MARKS")??"PUBLIC,SAMPLE")
+            .Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries);
+        marked=content.Any(b=>Marked(Visible(b)));
+        var sections=new List<int>();
+        for(int i=front+1;i<blocks.Length;i++)
+        {
+            var node=blocks[i];
+            if(node is SectionProperties) continue;
+            block=i+1;
+            excerpt=Visible(node);
+            location="Body block "+block;
+            if(node is Paragraph p)
+            {
+                var role=Role(p);
+                var heading=Heading(p,role);
+                if(!heading) location="Paragraph "+(++paragraph);
+                if(p.ParagraphProperties?.SectionProperties!=null &&
+                    !(i+1<blocks.Length && blocks[i+1] is Paragraph next && Role(next)=="SupplementTitle"))
+                    sections.Add(i);
+            }
+            else if(node is Table) location="Table "+(++table);
+            paths[block]=section;
+            if(empty!=null && empty.Block!=block && (excerpt!="" || node is Table || node.Descendants<Drawing>().Any())) empty=null;
+            if(node is not (Paragraph or Table))
+                Error("DOCX005","Unsupported body block "+node.LocalName+".","Move its contents into ordinary Word paragraphs or tables.");
+            try
+            {
+                var locked=new Locked(main,[node],"0000000000000000","");
+                if(locked.Keys.Any())
+                    Info("DOCX301","This "+locked.Keys.First().Split('-')[0]+" becomes a locked placeholder.","Keep the marker and its caption together in Markdown.");
+                Review.Accept([node.CloneNode(true)]);
+            }
+            catch(InvalidDataException ex) { Error("DOCX006",ex.Message,"Resolve tracked changes or isolate the object from fields, bookmarks and section breaks."); }
+            var names=node.Descendants().Select(x=>x.LocalName).ToHashSet();
+            if(names.Overlaps(["ins","del","moveFrom","moveTo","pPrChange","rPrChange"]))
+                Warn("DOCX201","Tracked edits will be accepted during export.","Review the edits in Word before converting.");
+            if(names.Overlaps(["commentReference","commentRangeStart","commentRangeEnd"]))
+                Warn("DOCX202","Body comments will be removed.","Resolve or archive the comments in Word.");
+            if(node is Paragraph para) Inspect(para,blocks,i);
+            if(node is Table t) InspectTable(t,blocks,i);
+        }
+        FinishHeading();
+        if(sections.Count!=0 && (sections.Count!=2 ||
+            blocks[sections[1]].GetFirstChild<ParagraphProperties>()?.SectionProperties?.GetFirstChild<PageSize>()?.Orient?.Value!=PageOrientationValues.Landscape))
+        {
+            foreach(int i in sections)
+            {
+                block=i+1;
+                section=paths[block];
+                location="Section break at block "+block;
+                excerpt=Visible(blocks[i]);
+                Error("DOCX007","Unsupported section layout.","Keep zero or one interior landscape section. Check the breaks immediately before appendix titles.");
+            }
+        }
+        if(!hasChapter) findings.Add(new("Error","DOCX008","Document",0,"Body","","No chapter heading found.","Apply Heading 1 to at least one main chapter."));
+    }
+
+    bool Marked(string text)=>marks.Any(m=>text.Contains("("+m+")"));
+    void FinishHeading()
+    {
+        if(empty!=null) findings.Add(empty);
+        empty=null;
+    }
+
+    bool Heading(Paragraph p,string role)
+    {
+        var hit=Regex.Match(role,@"^(?:Heading|Supplement([A-Z])Level)([1-9])$");
+        if(role!="SupplementTitle" && !hit.Success) return false;
+        FinishHeading();
+        location="Heading";
+        paragraph=table=0;
+        if(role=="SupplementTitle")
+        {
+            var title=Regex.Match(excerpt,@"^Appendix ([A-Z]) – .+");
+            appendix=title.Success?title.Groups[1].Value:"?";
+            headings.Clear();
+            Array.Clear(counters);
+            section=Clip(excerpt);
+            if(!title.Success) Error("DOCX011","Unrecognized appendix title.","Use Appendix A – Title with the appendix title style.");
+            return true;
+        }
+        int depth=int.Parse(hit.Groups[2].Value);
+        string letter=hit.Groups[1].Value;
+        if(depth==1 && letter=="") hasChapter=true;
+        bool skipped=depth>headings.Count+1;
+        while(headings.Count>=depth) headings.RemoveAt(headings.Count-1);
+        while(headings.Count<depth-1) headings.Add("(missing level)");
+        Array.Clear(counters,depth+1,counters.Length-depth-1);
+        counters[depth]++;
+        var number=letter+string.Join(".",counters.Skip(1).Take(depth));
+        headings.Add(number+" "+Clip(excerpt));
+        section=string.Join(" › ",headings);
+        if(skipped) Warn("DOCX101","Heading level "+depth+" skips a parent.","Apply the next consecutive heading level.");
+        if(letter!=appendix) Error("DOCX012","Heading style does not match its appendix context.","Check the appendix title and apply its corresponding heading style.");
+        if(excerpt=="") Error("DOCX013","Empty heading.","Enter a heading title or remove its heading style.");
+        if(Regex.IsMatch(excerpt,@"^[A-Z]?\d+(?:\.\d+)*\.?\s"))
+            Warn("DOCX102","Heading may contain a typed number.","Check that numbering comes from the style.");
+        var key=Regex.Replace(excerpt.ToLowerInvariant(),@"[^\p{L}\p{N} _-]","").Replace(' ','-');
+        if(letter!="" && depth==1) key+="-appendix"+letter.ToLowerInvariant();
+        if(!headingKeys.Add(key)) Error("DOCX014","Duplicate heading bookmark "+key+".","Give this heading a unique title and update links.");
+        if(Regex.IsMatch(excerpt,@"^(Definitions|Abbreviations|Referenced Documents|Revision Record)$"))
+            empty=new("Warning","DOCX103",section,block,location,excerpt,"Empty standard section.","Complete it or enter Not Applicable.");
+        return true;
+    }
+}

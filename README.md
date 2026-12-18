@@ -6,6 +6,10 @@ RoundTrip exports a Word document to editable Markdown and rebuilds a new DOCX f
 
 Use the generated example for development. The converter accepts some tracked changes, removes body comments and splits merged data cells. Keep the original DOCX and review the [conversion limits](docs/tradeoffs.md) before editing.
 
+## Check a Word source first
+
+Run `dotnet run --project src/RoundTrip -- lint source.docx --report issues.html` to locate likely conversion problems by heading and paragraph. The [linter guide](src/RoundTrip/Lint/README.md) covers JSON, Word review comments, exit codes and future Word automation.
+
 ## Try the sample
 
 From the repository root, use a shell with the .NET 10 SDK, Python 3 with lxml, and Pandoc 3.13 on PATH. Alternatively set `PANDOC` to the absolute executable path. The initial restore needs the NuGet packages. Choose a fresh working directory for each run.

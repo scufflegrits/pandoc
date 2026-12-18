@@ -14,6 +14,10 @@ Open PowerShell in the extracted folder and run the launch check.
 
 This checks the listed file hashes, runs WindowsCheck and prints the bundled Pandoc version. If execution is blocked, record the exact message and stop. A successful launch still leaves Word conversion to check.
 
+## Inspect the source documents
+
+After the launch check, use the [source linter](../src/RoundTrip/Lint/README.md) on each trusted copy. Review errors and warnings before running the conversion cycles. The runner does not invoke lint automatically.
+
 ## Review both documents
 
 Use two distinct input paths. The optional output directory must be new. Without `-Output`, the runner creates a timestamped folder in the current directory.

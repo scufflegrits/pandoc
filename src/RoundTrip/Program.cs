@@ -5,6 +5,12 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using W = DocumentFormat.OpenXml.Wordprocessing;
 
+if (args.FirstOrDefault()=="lint")
+{
+    Environment.ExitCode=LintCommand.Run(args[1..]);
+    return;
+}
+
 var final=args.LastOrDefault()=="-Final";
 if(final) args=args[..^1];
 if (args.Length != 3 || args[0] is not ("export" or "import" or "check"))

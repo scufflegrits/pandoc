@@ -21,6 +21,13 @@ for present behavior. Open decisions include approval of proposed markers and
 reliable recognition of layout-only tables. The prototype implements several
 proposed markers for evaluation.
 
+### Source review before export
+
+The [source linter](src/RoundTrip/Lint/README.md) is available separately
+from Markdown validation. It identifies likely blockers by heading path,
+paragraph and table cell. Actual Word pagination and field recalculation
+remain future adapter work. Use the static scan before the Windows pilot.
+
 ## 1. Goal
 
 1. Convert a Word document to clean Markdown.

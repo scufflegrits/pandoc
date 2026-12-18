@@ -1,0 +1,102 @@
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
+using System.Text.Json;
+
+record Finding(string Severity, string Code, string Section, int Block, string Location,
+    string Excerpt, string Issue, string Fix);
+
+record LintReport(string Document, List<Finding> Findings)
+{
+    public int Errors => Findings.Count(f=>f.Severity=="Error");
+    public int Warnings => Findings.Count(f=>f.Severity=="Warning");
+    public int Info => Findings.Count-Errors-Warnings;
+    public string Status => Errors>0 ? "Conversion blockers found" :
+        Warnings>0 ? "Review recommended" : "No known blockers found";
+    public string Summary => $"{Status} • {Errors} errors • {Warnings} warnings • {Info} informational";
+}
+
+static class LintCommand
+{
+    const string Usage="RoundTrip lint source.docx [--report review.html] [--report review.json] [--annotate review.docx]";
+    public static int Run(string[] args)
+    {
+        if(args is ["--help"] or ["-h"]) { Console.WriteLine(Usage); return 0; }
+        try
+        {
+            if(args.Length%2==0 || !args[0].EndsWith(".docx",StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException(Usage);
+            var outputs=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+            for(int i=1;i<args.Length;i+=2)
+            {
+                var path=Path.GetFullPath(args[i+1]);
+                var ext=Path.GetExtension(path).ToLowerInvariant();
+                if((args[i],ext) is not (("--report",".html" or ".json") or ("--annotate",".docx")))
+                    throw new ArgumentException(Usage);
+                if(File.Exists(path) || Directory.Exists(path) || !outputs.TryAdd(path,ext))
+                    throw new IOException("Choose a new output path for "+path);
+            }
+            using var input=File.OpenRead(args[0]);
+            var report=new LintReport(Path.GetFileName(args[0]),new());
+            using(var doc=WordprocessingDocument.Open(input,false))
+            {
+                var main=doc.MainDocumentPart ?? throw new InvalidDataException("Missing Word document part");
+                new SourceLint(main,report.Findings).Scan();
+            }
+            Console.WriteLine(report.Document+" — "+report.Summary);
+            Console.WriteLine("Heading numbers are inferred. Locate findings by title and excerpt.");
+            foreach(var f in report.Findings)
+            {
+                Console.WriteLine($"\n[{f.Severity} {f.Code}] {f.Section} / {f.Location}");
+                if(f.Excerpt!="") Console.WriteLine("  “"+f.Excerpt+"”");
+                Console.WriteLine("  "+f.Issue+"\n  "+f.Fix);
+            }
+            foreach(var (path,ext) in outputs)
+            {
+                var tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+                try
+                {
+                    if(ext==".docx")
+                    {
+                        input.Position=0;
+                        using(var copy=File.Create(tmp)) input.CopyTo(copy);
+                        Annotate(tmp,report.Findings);
+                    }
+                    else File.WriteAllText(tmp,ext==".html"?LintHtml.Render(report):
+                        JsonSerializer.Serialize(report,new JsonSerializerOptions(JsonSerializerDefaults.Web){WriteIndented=true}));
+                    File.Move(tmp,path);
+                }
+                finally { File.Delete(tmp); }
+            }
+            return report.Errors>0?1:0;
+        }
+        catch(Exception ex) { Console.Error.WriteLine("Lint failed. "+ex.Message); return 2; }
+    }
+
+    static void Annotate(string path,List<Finding> findings)
+    {
+        using var doc=WordprocessingDocument.Open(path,true);
+        var main=doc.MainDocumentPart!;
+        var body=main.Document.Body!;
+        var comments=main.WordprocessingCommentsPart ?? main.AddNewPart<WordprocessingCommentsPart>();
+        comments.Comments??=new Comments();
+        int next=comments.Comments.Elements<Comment>().Select(c=>int.Parse(c.Id!.Value!)).DefaultIfEmpty().Max();
+        foreach(var group in findings.Where(f=>f.Severity!="Info").GroupBy(f=>(f.Block,f.Location)))
+        {
+            var block=group.Key.Block==0?null:body.ChildElements[group.Key.Block-1];
+            var p=block as Paragraph ?? block?.Descendants<Paragraph>().FirstOrDefault() ??
+                body.Descendants<Paragraph>().FirstOrDefault() ?? throw new InvalidDataException("No paragraph for review comments");
+            var cell=System.Text.RegularExpressions.Regex.Match(group.Key.Location,@"row (\d+), cell (\d+), paragraph (\d+)");
+            if(block is Table t && cell.Success)
+                p=t.Elements<TableRow>().ElementAt(int.Parse(cell.Groups[1].Value)-1)
+                    .Elements<TableCell>().ElementAt(int.Parse(cell.Groups[2].Value)-1)
+                    .Elements<Paragraph>().ElementAt(int.Parse(cell.Groups[3].Value)-1);
+            var id=checked(++next).ToString();
+            var comment=new Comment {Id=id,Author="RoundTrip",Initials="RT",Date=DateTime.UtcNow};
+            foreach(var f in group)
+                comment.Append(new Paragraph(new Run(new Text($"[{f.Code}] {f.Section} / {f.Location}. {f.Issue} {f.Fix}"))));
+            comments.Comments.Append(comment);
+            p.InsertAfter(new CommentRangeStart {Id=id},p.ParagraphProperties);
+            p.Append(new CommentRangeEnd {Id=id},new Run(new CommentReference {Id=id}));
+        }
+    }
+}

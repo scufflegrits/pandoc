@@ -1,0 +1,87 @@
+# Lint a Word document before conversion
+
+Run `lint` on the source DOCX to find likely conversion problems while you can still correct them in Word. Each finding includes a rule ID, severity, heading path, location, excerpt, issue and suggested correction. The scanner reads the file with the Open XML SDK. It does not run Word or Pandoc, update fields, follow external links or edit the source.
+
+Use trusted local documents. This is a conversion review tool, not a security scanner. The reports contain document text. Store them and any annotated copies with the same care as the original.
+
+## Windows pilot
+
+Extract the private kit, open PowerShell in the extracted folder and use a fresh directory for each review. Use the bundled style map for the two pilot templates. Omit the environment variable for synthetic pump fixtures.
+
+```powershell
+$env:ROUNDTRIP_STYLES = (Resolve-Path .\styles.json).Path
+New-Item -ItemType Directory -Path .\review01
+.\RoundTrip.exe lint 'C:\Work\Copy1.docx' --report .\review01\issues.html --report .\review01\issues.json --annotate .\review01\comments.docx
+$LASTEXITCODE
+```
+
+To stop using the map in this PowerShell session, run
+`Remove-Item Env:ROUNDTRIP_STYLES -ErrorAction SilentlyContinue`.
+The pilot runner uses its own settings. Lint is a separate step before the two Word cycles.
+
+## Run from source
+
+From the repository root with the .NET 10 SDK, run any of these commands. Replace the sample filename with your DOCX path.
+
+```sh
+dotnet run --project src/RoundTrip -- lint source.docx
+dotnet run --project src/RoundTrip -- lint source.docx --report issues.html
+dotnet run --project src/RoundTrip -- lint source.docx --report issues.json --annotate review.docx
+```
+
+The console summary is always printed after a completed scan. All file outputs are optional. The parent folders must exist. The command refuses to overwrite existing outputs. The same run can create both report formats and a review copy.
+
+| Exit code | Meaning | What to do |
+| --- | --- | --- |
+| 0 | No error-level findings | Review warnings and informational items before exporting. |
+| 1 | At least one likely blocker | Correct the source in Word and run lint again. Reports are still written. |
+| 2 | The command could not complete | Check the arguments, file access, style profile and diagnostic. A partial output set is possible. |
+
+## Find and correct an issue
+
+For example, the synthetic pump document produced this finding.
+
+```text
+[Warning DOCX106] 2 Equipment › 2.2 Layout / Paragraph 4
+  “Table 2‑3  [caption needed]”
+  Caption title is unfinished.
+  Replace the placeholder with a descriptive title.
+```
+
+1. Open the HTML report locally. Filter by severity or search for a heading, rule ID or excerpt. Expand a section to see its findings.
+2. In Word, use the Navigation pane to find the heading title, then search for the quoted text. In the annotated copy, use **Review → Next Comment**. Comments group findings at the same location. Whole-table findings attach to the first paragraph in the table. Document-level findings use the first available paragraph.
+3. Make the correction in your working source. For a caption, keep the live number fields and edit the title. Save, close and lint again using fresh output names. Keep the annotated copy for review only.
+4. Run `export` on the corrected DOCX. Use `check` on the exported Markdown before import. Neither command runs lint implicitly. A clear lint report does not guarantee export, import or visual fidelity.
+
+**Location conventions.** Heading numbers are inferred by counting recognized headings in document order. Actual Word numbering can differ after overrides or restarts. Heading titles and excerpts are the best search keys. Paragraph and table counts restart at each recognized heading. Paragraphs include blank and drawing paragraphs. Row, cell and cell-paragraph positions are one-based XML positions. Merged cells can make these differ from visual columns.
+
+## Rules and limits
+
+| Codes | Coverage |
+| --- | --- |
+| DOCX001–008 | Style definitions and configured mappings, explicit Roman front-matter boundary, empty body, unsupported blocks, locked-object conflicts, review markup, section topology and missing main chapters |
+| DOCX011–015 | Appendix title and style mismatches, empty or duplicate heading targets, undefined paragraph styles |
+| DOCX021–026 | Likely typed or incomplete caption fields, separator, placement, chapter context and incorrect main-chapter lookup inside appendices |
+| DOCX031–037 | Broken hyperlink relationships, unsupported link schemes, missing bookmarks, unclosed or unsupported fields |
+| DOCX041–042 | Linked or missing image relationships |
+| DOCX101–109 | Heading gaps, possible typed numbers and references, empty standard sections, missing or unfinished captions, merged cells and boundary review |
+| DOCX201–204 | Tracked edits, body comments, highlighting and possible missing portion marks |
+| DOCX301 | Objects expected to become locked placeholders |
+
+The portion check activates when configured marks appear in the body. Set `ROUNDTRIP_MARKS` to comma-separated names without parentheses. Defaults are `PUBLIC,SAMPLE`. A human must decide which mark applies. Missing table captions in standard reference sections are intentionally suppressed.
+
+The scanner targets the converter's main-body conventions and optional style aliases. It cannot infer every custom heading style or inspect every story in a DOCX. It does not evaluate live fields, calculate page numbers, compare all style definitions, validate every package relationship or resolve visually overlapping shapes. Stored results may be stale. A heuristic warning can be intentional. No automatic fixes are applied.
+
+JSON uses camelCase with `document`, `status`, `summary`, `errors`, `warnings`, `info` and `findings`. Each finding has `severity`, `code`, `section`, `block`, `location`, `excerpt`, `issue` and `fix`. Block is the one-based direct child index in the main Word body, including front matter. Zero denotes a document-wide issue. Re-scan after editing because positions can change.
+
+## Future Word-assisted verification
+
+The following is a proposed extension. The current command has no Word automation flag.
+
+1. Keep the static scan as the baseline. Give an optional Word adapter a disposable copy, a source hash and the JSON findings. Never open the original for automated editing. Keep the pre-update copy for comparison.
+2. On Mac, invoke Word through AppleScript. Open the exact copy, verify its full path, then update individual document fields from the last index to the first. Earlier experiments found that updating the collection alone left some results stale. Direct Word commands avoid simulated F9 keystrokes. If Apple events are denied, ask the user to check **System Settings → Privacy & Security → Automation** for the requesting app's Microsoft Word permission.
+3. On Windows, use a dedicated desktop Word COM session from PowerShell. Disable macro execution and automatic external-link updates before opening the copy. Update individual main-story fields in reverse order. Refresh the contents and figure/table lists, repaginate, and repeat once if page numbers change. Traverse relevant header and footer stories separately. Close the copy and release only the Word session the adapter created, including on failure.
+4. Reconcile findings using heading paths, bookmarks and surrounding text. Word paragraph indices differ from DOCX block indices. If several passages match, report the ambiguity. Add actual list labels, page numbers and field results only when a match is reliable.
+5. Compare before and after results for broken REF targets, caption prefixes, sequence restarts, list entries and stale pagination. Save the observed Word version, update passes, prompts and unresolved differences in a separate report. If Word is unavailable, access is denied or a prompt blocks automation, retain the static report and mark Word verification incomplete.
+
+The [Windows review guide](../../../docs/windows-review.md) describes the current manual procedure. The [converter guide](../README.md) covers export, check and import.

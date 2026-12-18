@@ -1,0 +1,148 @@
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Wordprocessing;
+using System.Text.RegularExpressions;
+using System.Text;
+
+sealed partial class SourceLint
+{
+    static bool Picture(OpenXmlElement? b)=>b is Paragraph &&
+        b.Descendants().Any(x=>x.LocalName is "drawing" or "pict" or "object");
+    static OpenXmlElement? Neighbor(OpenXmlElement[] nodes,int index,int step)
+    {
+        for(int i=index+step;i>=0 && i<nodes.Length;i+=step)
+        {
+            var n=nodes[i];
+            if(n is Paragraph p && Visible(p)=="" && !Picture(p) && p.ParagraphProperties?.SectionProperties==null) continue;
+            return n;
+        }
+        return null;
+    }
+
+    static IEnumerable<string> Instructions(Paragraph p)
+    {
+        var stack=new Stack<StringBuilder>();
+        foreach(var element in p.Descendants())
+        {
+            if(element is SimpleField simple) yield return simple.Instruction?.Value?.Trim()??"";
+            if(element is FieldChar field)
+            {
+                if(field.FieldCharType?.Value==FieldCharValues.Begin) stack.Push(new());
+                if(field.FieldCharType?.Value==FieldCharValues.End && stack.Count>0) yield return stack.Pop().ToString().Trim();
+            }
+            if(element is FieldCode code && stack.Count>0) stack.Peek().Append(code.Text);
+        }
+        if(stack.Count>0) yield return "UNCLOSED";
+    }
+
+    void Inspect(Paragraph p,OpenXmlElement[] nodes,int i,bool inCell=false)
+    {
+        if(Id(p)!="" && !styles.ContainsKey(Id(p)))
+            Error("DOCX015","Missing paragraph style "+Id(p)+".","Reapply a defined paragraph style.");
+        if(p.Descendants<Highlight>().Any(h=>h.Val?.Value!=HighlightColorValues.None))
+            Warn("DOCX203","Highlighted text may be a leftover instruction.","Review the highlighted text before release.");
+        if(marked && excerpt.Any(char.IsLetterOrDigit) && !Marked(excerpt))
+            Warn("DOCX204","Portion marking appears elsewhere but is absent here.","Check whether this text requires a marking.");
+        foreach(var link in p.Descendants<Hyperlink>())
+        {
+            if(link.Anchor?.Value is {} anchor && !bookmarks.ContainsKey(anchor))
+                Error("DOCX031","Missing link target "+anchor+".","Repair the hyperlink or restore the bookmark.");
+            if(link.Id?.Value is {} id)
+            {
+                if(!links.TryGetValue(id,out var uri)) Error("DOCX032","Missing hyperlink relationship "+id+".","Reinsert the hyperlink.");
+                else if(!Regex.IsMatch(uri,@"^(https?://|mailto:)",RegexOptions.IgnoreCase))
+                    Error("DOCX033","Unsupported link scheme.","Use an HTTP, HTTPS or email link, or remove the link.");
+            }
+        }
+        foreach(var image in p.Descendants<DocumentFormat.OpenXml.Drawing.Blip>())
+        {
+            if(image.Link!=null) Error("DOCX041","Image links to an external file.","Embed the picture in the document.");
+            if(image.Embed?.Value is {} id && !partIds.Contains(id))
+                Error("DOCX042","Missing embedded image "+id+".","Reinsert the image from the original file.");
+        }
+        var codes=Instructions(p).ToArray();
+        foreach(var code in codes)
+        {
+            var parts=code.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
+            if(parts.Length==0 || code=="UNCLOSED")
+                Error("DOCX034","Empty or unclosed field.","Display field codes and recreate this field.");
+            else if(parts[0]=="REF")
+            {
+                var key=parts.Length>1?parts[1].Trim('"'):"";
+                if(!bookmarks.ContainsKey(key)) Error("DOCX035","REF target '"+key+"' does not exist.","Use Insert > Cross-reference to select a valid target.");
+                else if(!key.StartsWith("Rt_") && !key.StartsWith("_Ref"))
+                    Error("DOCX036","Unsupported bookmark for REF "+key+".","Reinsert the reference to a caption or supported heading.");
+            }
+            else if(parts[0] is not ("SEQ" or "STYLEREF"))
+                Error("DOCX037","Unsupported body field "+parts[0]+".","Review the field and replace it with static text in a copy if appropriate.");
+        }
+        if(codes.Length==0 && Regex.IsMatch(excerpt,@"\b(?:Table|Figure) [A-Z]?\d+[-‑]\d+\b") &&
+           !Regex.IsMatch(excerpt,@"^(Table|Figure) "))
+            Warn("DOCX104","Possible typed cross-reference.","Replace typed numbers with a live cross-reference.");
+        if(inCell || Role(p).StartsWith("Supplement") || Role(p).StartsWith("Heading")) return;
+        var before=Neighbor(nodes,i,-1);
+        var after=Neighbor(nodes,i,1);
+        if(Picture(p) && !(after is Paragraph && Visible(after).StartsWith("Figure ")))
+            Warn("DOCX105","Picture or object has no following figure caption.","Check whether it needs a Figure caption below it.");
+        var label=Regex.Match(excerpt,@"^(Table|Figure)\s+([A-Z]?\d+[-‑]\d+)\b");
+        bool hasCounter=codes.Any(c=>c.StartsWith("SEQ "));
+        bool hasChapter=codes.Any(c=>c.StartsWith("STYLEREF "));
+        if(!hasCounter && !hasChapter)
+        {
+            if(!label.Success || codes.Any(c=>c.StartsWith("REF "))) return;
+            if(after is not Table && !Picture(before) && !Id(p).Contains("Caption",StringComparison.OrdinalIgnoreCase))
+            {
+                Warn("DOCX104","Possible typed cross-reference.","Check whether this number should be a live cross-reference.");
+                return;
+            }
+        }
+        string kind=excerpt.StartsWith("Table ")?"Table":excerpt.StartsWith("Figure ")?"Figure":"";
+        if(!hasCounter || !hasChapter || kind=="" || !codes.Any(c=>c.StartsWith("SEQ "+kind+" ")))
+            Error("DOCX021","Caption is typed or has missing or mismatched number fields.","Reinsert the caption with chapter numbering and the correct Table or Figure sequence.");
+        else if(!excerpt.Contains("  "))
+            Error("DOCX022","Caption has no two-space separator.","Put two spaces between the live number and title.");
+        if(counters[1]==0) Error("DOCX023","Caption precedes a numbered chapter or appendix section.","Move it below the first numbered heading.");
+        if(appendix!="" && codes.Any(c=>c.StartsWith("STYLEREF 1 ")))
+            Error("DOCX024","Appendix caption refers to the last main chapter.","Reference the numbered heading style for Appendix "+appendix+" instead.");
+        if(kind=="Table" && after is not Table)
+            Error("DOCX025","Table caption has no table below it.","Place the caption immediately above its table.");
+        if(kind=="Figure" && !Picture(before))
+            Error("DOCX026","Figure caption has no picture above it.","Place the caption immediately below its image.");
+        if(excerpt.Contains("[caption needed]")) Warn("DOCX106","Caption title is unfinished.","Replace the placeholder with a descriptive title.");
+    }
+
+    void InspectTable(Table t,OpenXmlElement[] nodes,int i)
+    {
+        var prior=Neighbor(nodes,i,-1);
+        var rows=t.Elements<TableRow>().ToList();
+        if(rows.Count>0) excerpt=string.Join(" | ",rows[0].Elements<TableCell>().Select(Visible));
+        bool standard=headings.LastOrDefault() is {} heading && Regex.IsMatch(heading,@" (Referenced Documents|Definitions|Abbreviations|Revision Record)$");
+        if(!standard && (prior is not Paragraph || !Visible(prior).StartsWith("Table ")))
+            Warn("DOCX107","No recognized caption above this table.","Add a caption for a data table or confirm the intentional no-caption marker after export.");
+        if(t.Descendants<Table>().Any()) return;
+        int width=t.GetFirstChild<TableGrid>()?.ChildElements.Count??0;
+        bool Full(TableRow row)=>width>1 && row.Elements<TableCell>().Count()==1 &&
+            row.Descendants<GridSpan>().FirstOrDefault()?.Val?.Value==width;
+        bool markings=rows.Count>2 && Full(rows[0]) && Full(rows[^1]) && rows[0].InnerText==rows[^1].InnerText;
+        if(rows.Where((r,index)=>!markings || (index>0 && index<rows.Count-1))
+            .Any(r=>r.Descendants<GridSpan>().Any(s=>s.Val?.Value>1) || r.Descendants<VerticalMerge>().Any()))
+            Warn("DOCX108","Merged cells may be split and their contents repeated.","Check repeated values and totals after export. Matching full-width marking rows are handled separately.");
+        var tableLocation=location;
+        int row=0;
+        foreach(var tr in t.Elements<TableRow>())
+        {
+            row++;
+            int col=0;
+            foreach(var cell in tr.Elements<TableCell>())
+            {
+                col++;
+                int n=0;
+                foreach(var p in cell.Elements<Paragraph>())
+                {
+                    location=$"{tableLocation}, row {row}, cell {col}, paragraph {++n}";
+                    excerpt=Visible(p);
+                    Inspect(p,nodes,i,true);
+                }
+            }
+        }
+    }
+}

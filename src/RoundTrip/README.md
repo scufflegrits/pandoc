@@ -25,6 +25,10 @@ the export's media directory and use a new simple filename such as
 `![](media/flow.png)`. Existing paths reuse the original embedded bytes.
 Word may rename media on save. Start the next edit from the latest export.
 
+## Source review
+
+Use `lint source.docx` before export to find issues in the Word document. Use `check` after export to review Markdown. See the [linter README](Lint/README.md) for HTML, JSON and an optional annotated copy.
+
 ## Command reference
 
 | Command arguments | Effect |
