@@ -9,14 +9,22 @@ sample documents exist.
 Next steps:
 
 1. Agree the Markdown format in `fixtures/sample.md`.
-2. Milestone 1 on the Mac, and Milestone 0 on the work PC. Either can go first.
+2. Run the standalone unsigned [Windows check](checks/windows-check/README.md)
+   on the work PC. The Windows x64 executable has been built locally.
+3. Continue Milestone 1 with manual F9 and caption edits on Mac and Windows.
+
+In Word for Mac, updating fields individually in reverse order corrected all
+15 deliberately misnumbered captions in each of two private sample documents.
+Both lists included the expected caption numbers and titles. Updating the field
+collection initially refreshed only the contents. Manual F9 counts, prompts
+and list pagination remain open.
 
 Open questions:
 
 1. **Work PC.** PowerShell scripts and Pandoc run there. Can it also run an
    unsigned in-house program?
 2. **Appendix caption fields.** The templates' own fields fail in appendices.
-   Milestone 1 must prove the replacements in section 4.
+   The replacements in section 4 still need the edit cases and Windows run.
 3. **Proposed markers** in section 3 are awaiting approval. `{appendix=A}`,
    `<!-- no caption -->`, `<!-- page-break -->`, and the contents markers are
    agreed.
