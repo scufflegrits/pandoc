@@ -2,20 +2,30 @@
 
 ## Status
 
-Updated 2026-12-18 after four independent design reviews. **Nothing has been
-built.** Next step: answer the open questions, then start Milestone 0.
+Updated 2026-12-18, after four design reviews and a review of the real templates.
+**No converter code has been built.** The template extraction script and the
+sample documents exist.
+
+Next steps:
+
+1. Agree the Markdown format in `fixtures/sample.md`.
+2. Milestone 1 on the Mac, and Milestone 0 on the work PC. Either can go first.
 
 Open questions:
 
-1. **Appendix titles.** Is there an "Appendix A" title above section `A1`, and
-   which style does it use?
-2. **List definitions.** What are the field codes of the table of contents,
-   list of figures, and list of tables? (Alt+F9 in a real document.)
-3. **Work PC.** Can it run PowerShell 7, Pandoc, and an unsigned in-house
-   program?
-4. **Layout-only tables.** How are they recognized? Can wait until Milestone 3.
+1. **Work PC.** PowerShell scripts and Pandoc run there. Can it also run an
+   unsigned in-house program?
+2. **Appendix caption fields.** The templates' own fields fail in appendices.
+   Milestone 1 must prove the replacements in section 4.
+3. **Proposed markers** in section 3 are awaiting approval. `{appendix=A}`,
+   `<!-- no caption -->`, `<!-- page-break -->`, and the contents markers are
+   agreed.
+4. **Layout-only tables.** How does export recognize them? Needed by
+   Milestone 3.
 
-Limitations are in `docs/tradeoffs.md`. `fixtures/SPEC.md` is outdated.
+Limitations are in `docs/tradeoffs.md`. The Markdown format is shown in
+`fixtures/sample.md`, with results in `fixtures/expected.md` and mistakes to
+reject in `fixtures/errors/` and `fixtures/warnings/`. These are drafts for review.
 
 ## 1. Goal
 
@@ -66,6 +76,29 @@ Table: Parts list
 Figure: System overview
 ```
 
+### Contents
+
+- Export writes a linked contents list between `<!-- toc:start -->` and
+  `<!-- toc:end -->`, for navigation in Markdown only. It has no list of tables
+  or figures.
+- Import skips everything between the markers, because Word already has its own
+  contents in the front matter. Edits there have no effect.
+
+### Proposed markers (see `fixtures/sample.md`)
+
+| Purpose | Format |
+| --- | --- |
+| Appendix title | `# Test Data {appendix-title=A}` |
+| Caption ID, only when referenced | `Table: Parts list {#tbl-parts}` |
+| Cross-reference | `[Table](#tbl-parts)` or `[Figure](#fig-layout)` |
+| Section reference | `[Section](#layout)`, using the same heading link as the contents list |
+| Table without a header row | Leave every header cell blank |
+| Bullets in a table cell | `- First<br>- Second` |
+| Highlighted source text | `==text==` |
+| Marking rows | `<!-- marking-rows: TEXT -->` above the caption |
+| Landscape pages | `<!-- section:start orientation=landscape -->` to `<!-- section:end -->` |
+| Text starting with a caption label | `Table\: ordinary sentence` |
+
 ### Captions
 
 - `Table:` goes directly above its table. `Figure:` goes directly below its
@@ -73,7 +106,13 @@ Figure: System overview
 - Users never type caption numbers. Export removes the existing label, number,
   and separator.
 - Uncaptioned data tables and figures get `Table: [caption needed]` or
-  `Figure: [caption needed]`. Layout-only tables do not.
+  `Figure: [caption needed]`. Layout-only tables do not (open question 4).
+  Neither do tables the
+  template leaves uncaptioned on purpose, such as referenced documents,
+  definitions, abbreviations, and the revision record.
+- `<!-- no caption -->` directly above a table means the caption is left out on
+  purpose. Export adds it to the standard tables above; authors can add it to
+  others. Import does not report these tables.
 - Pandoc's own caption handling is turned off (`markdown-table_captions` and
   `-implicit_figures`). Otherwise a caption can silently attach to the previous
   table, and image alt text can become a second caption.
@@ -87,18 +126,25 @@ Figure: System overview
   section `A1`; the next one is `A2`. Subheadings inherit it.
 - An unmarked `#` after an appendix section is an error, so a forgotten marker
   cannot silently start a new chapter.
-- The appendix title above `A1` needs its own syntax (open question 1).
+- The appendix title above `A1` has its own unnumbered template style. Proposed
+  syntax: `# First Appendix {appendix-title=A}`, which produces
+  `Appendix A – First Appendix`. It also starts the appendix's section.
 - The letter and heading level must both exist in the template; some appendices
   support fewer levels.
 
 ### Tables
 
-- Merged cells are split and their content repeated. A review comment goes
-  above the caption: `<!-- review: 3 merged cells were split; check repeated
-  values -->`. Merges are not restored.
+- Merged cells are split and their content repeated. Merges are not restored. A
+  one-line review comment goes above the caption:
+  `<!-- review: 3 merged cells were split; check repeated values -->`
+- Full-width marking rows at the top or bottom of a table are not split. They
+  are recorded once above the table and restored as merged rows.
 - Tables always use pipe format. Line and paragraph breaks in a cell become
   `<br>`, which import turns back into line breaks.
-- Lists in cells become separate lines and are reported.
+- Bullets in a cell are kept and use the template's table bullet style. Other
+  lists in cells become separate lines and are reported.
+- Captioned tables use the template's ordinary table text styles. Tables marked
+  `no caption` use its reference-table text style.
 
 ## 4. Caption Numbering
 
@@ -107,15 +153,22 @@ Figure: System overview
 | Main body, chapter 3 | `Table 3-1  Parts list` |
 | Appendix A, section A1 | `Table A1-1  Parts list` |
 
-- Exactly two spaces follow the number. Tables and figures count separately and
-  restart at each chapter and appendix section.
+- The number uses a non-breaking hyphen, as the templates do. Exactly two spaces
+  follow it.
+- Tables and figures count separately and restart at each chapter and appendix
+  section.
+- The main body uses the templates' existing fields. Appendices **cannot**: in a
+  user test in Word, an appendix caption using them became `Table 3-1`, the last
+  main chapter's number. They are replaced with appendix-specific fields.
 - Candidate fields, to be proven in Milestone 1:
 
 | Part | Main body | Appendix |
 | --- | --- | --- |
-| Chapter | `STYLEREF 1 \n` | `STYLEREF "<appendix level-1 style>" \n` |
+| Chapter | `STYLEREF 1 \s` | `STYLEREF "<appendix level-1 style>" \n` |
 | Counter | `SEQ Table \* ARABIC \s 1` | `SEQ Table \* ARABIC`, plus `\r 1` on the first in each section |
 
+- The templates build the list of tables from number fields and the list of
+  figures from the caption style, so every caption gets both.
 - Export reads the source's list definitions and chooses caption styles and
   counter names that those lists will find. It stops if it cannot.
 - Import writes correct initial numbers and rebuilds or clears old list entries
@@ -128,13 +181,19 @@ Figure: System overview
 
 ### Cross-references
 
-- Live references to captioned tables and figures keep working in version 1.
-  Export gives the target a short ID and the reference a matching marker.
+- Live references to captioned tables and figures, and to section numbers, keep
+  working in version 1.
+- Export gives a referenced table or figure a short ID. Section references use
+  the heading's link, so renaming the heading breaks them; `check` reports it.
+- In Word, section references use a `REF` field that shows the heading number.
 - Other live references become plain text and are reported.
 - Typed references such as "see Table 3-1" are listed with line numbers for
   manual checking.
 
 ## 5. Front Matter
+
+The revision record is in the body of these templates, so it is edited in
+Markdown, not treated as front matter.
 
 - The cover and roman-numeral pages are copied, not converted.
 - Front matter ends at the last roman-numbered section before the first
@@ -146,6 +205,9 @@ Figure: System overview
   bookmark, field, or content control crosses it. The user can then name the
   first body heading.
 - References from front matter into the body are recreated or reported.
+- Export reports headings that the source's contents field would miss or show at
+  the wrong level. The templates have this problem in some appendices. The
+  contents field itself is not changed.
 
 ## 6. Comments, Tracked Changes, and Locked Content
 
@@ -156,7 +218,14 @@ Figure: System overview
 - Nested tables, shapes, charts, and embedded files become locked placeholders.
   Version 1 may move or delete them. Duplicated placeholders are an error.
 - If an item cannot be restored safely, export stops and names it.
+- Marking text boxes placed over an image are locked together with that image as
+  one figure, which can still take a `Figure:` caption.
 - Body sections, including landscape pages, use paired start and end markers.
+- `<!-- page-break -->` on its own line is a manual page break. Export writes one
+  for each manual break in the body. Section and appendix starts do not need one.
+- Each appendix is its own section with its own footer, because pages are
+  numbered `A1`, `A2`, and so on. Adding an appendix creates both by copying the
+  existing appendix section and changing the letter.
 
 ## 7. Architecture
 
@@ -196,9 +265,22 @@ as exported, locked, or reported. Otherwise export fails.
 
 ### Check
 
-A separate command that writes no Word file and reports line numbers for:
-unknown or misspelled markers, misplaced or missing captions, leftover review
-comments, duplicate or missing placeholders, and invalid appendix levels.
+A separate command that writes no Word file and reports line numbers.
+
+**Errors** stop import: unknown or misspelled markers, misplaced or missing
+captions, typed caption numbers, captions that end with a period or comma,
+duplicate placeholders, invalid appendix letters or levels, and broken references.
+
+**Warnings** allow a draft but not `-Final`:
+
+- `[caption needed]` placeholders and review comments that remain;
+- locked items that were deleted;
+- text without a portion mark when other text has one (marks are configurable);
+- highlighted text, which is often a leftover template instruction;
+- standard sections left empty instead of `Not Applicable`.
+
+It does not require a fixed set of sections, because contract requirements can
+override the template's layout.
 
 ### Assemble
 
@@ -207,8 +289,11 @@ comments, duplicate or missing placeholders, and invalid appendix levels.
 2. Rebuild lists with the template's own list styles and a new numbering
    instance for each separate list. Discard Pandoc's list definitions.
 3. Discard Pandoc's section settings. Restore the originals, with headers and
-   footers set explicitly. Only the first body section restarts page numbers.
-4. Import images, links, and notes with new, non-conflicting IDs.
+   footers set explicitly. Page numbers restart only at the first body section
+   and at each appendix.
+4. Add the empty spacing paragraphs the templates use after tables and figures,
+   which Pandoc drops.
+5. Import images, links, and notes with new, non-conflicting IDs.
 
 ### Clean up
 
@@ -218,8 +303,8 @@ text that should be gone. Custom XML is kept and reported.
 
 ### Reports
 
-Reports are files, not only console messages. Draft mode warns; `-Final` refuses
-to write output while placeholders or review comments remain.
+Reports are files, not only console messages. Draft mode writes the output
+despite warnings; `-Final` refuses.
 
 ## 8. Tools
 
@@ -227,8 +312,17 @@ to write output while placeholders or review comments remain.
   `import` commands.
 - Pandoc 3.13 with pinned checksums, plus Lua filters.
 - PowerShell: a thin launcher only. Drop it if the program is enough.
-- Python and lxml: building test documents only.
+- Python and lxml: test documents and project checks only.
 - Develop on macOS; release on Windows. Milestone 0 may change these choices.
+
+### Folders
+
+| Folder | Contents |
+| --- | --- |
+| `scripts/` | Project tools |
+| `checks/` | Scripts that only check the project; never needed to run the tools |
+| `fixtures/` | Sample documents and expected results |
+| `docs/` | Documentation |
 
 ## 9. Safety
 
@@ -250,10 +344,11 @@ to write output while placeholders or review comments remain.
 
 Each ends with a review before the next begins.
 
-0. **Windows check.** On the work PC, run a small PowerShell script, Pandoc, and
-   a trivial unsigned .NET program. Record what is allowed.
+0. **Windows check.** On the work PC, run a trivial unsigned .NET program and
+   record what is allowed. PowerShell scripts and Pandoc already run there.
 1. **Prove captions in Word.** Use the real style and numbering definitions,
-   kept private:
+   kept private. Match the content of
+   `fixtures/sample.md`, and compare the results with `fixtures/expected.md`:
    - main chapters, plus appendices A and B with titles, two sections each, and
      level-2 headings;
    - lists built from styles and from fields, matching the real definitions;
@@ -270,9 +365,17 @@ Each ends with a review before the next begins.
 
 ## 11. Tests
 
+- `checks/check_sample.py` confirms that the sample and answer key agree.
+- `fixtures/sample.md` and its edits give the results in `fixtures/expected.md`.
+- Every file in `fixtures/errors/` and `fixtures/warnings/` is reported at the
+  listed lines.
 - Compare every caption and list entry against a table of expected values.
 - Round trip twice without edits: the Markdown must stop changing.
 - An uncaptioned table followed by a captioned one.
+- Marking rows, marked figures, and intentionally uncaptioned tables.
+- Appendix captions in the source that use the main-body fields are exported
+  normally and given appendix fields on import.
+- A new appendix: title, section, footer, page numbers, and captions.
 - Misspelled markers, forgotten appendix markers, and invalid levels.
 - Front-matter text, section settings, headers, and footers are unchanged,
   excluding fields refreshed by F9.
@@ -312,8 +415,10 @@ Each ends with a review before the next begins.
 | Captions attach to the wrong table by default; fixed by the setting above | Reproduced |
 | Pandoc writes styles the templates lack (`FirstParagraph`, `Compact`) | Reproduced |
 | Multi-paragraph cells, nested lists, and tracked row deletions need handling | One reviewer's test |
-| F9 order, field switches, list prompts, and section restarts | Not tested in Word |
-| Windows restrictions | Not tested |
+| The template's caption fields give the wrong number in appendices (`Table 3-1`) | Found by the user in Word |
+| Answer-key numbering, including five edits | Matches a separate count; not tested in Word |
+| F9 order, appendix fields, list prompts, and section restarts | Not tested in Word |
+| Windows restrictions | The user reports that PowerShell scripts and Pandoc run on the work PC; unsigned programs are untested |
 
-Estimated confidence in the full round trip is about 70% until Milestone 1
-passes in Word.
+Estimated confidence in the full round trip, for documents based on the two
+templates, is about 75% until Milestone 1 passes in Word.
