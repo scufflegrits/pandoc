@@ -1,88 +1,32 @@
-# Design Direction and Tradeoffs
+# Conversion limits and evidence
 
-Status: draft, 2026-12-18. Nothing here has been built. The design itself is in
-`pandoc-plan.md`.
+Updated 2026-12-18. The [project plan](../pandoc-plan.md) describes release goals. This page describes the current prototype.
 
-## Goal
+## What survives a cycle
 
-1. Convert a Word document to clean Markdown.
-2. Edit it freely: add, delete, move, and reword content.
-3. Convert it back to Word with the template's styles applied.
-4. Press Ctrl+A, then F9 in Word to update caption numbers, the table of
-   contents, the list of figures, and the list of tables.
+The original file stays separate. Export saves a snapshot, then prepares a working copy for Pandoc. Import rebuilds the editable body in a copy of that snapshot. Word owns the document after review. Export again before editing more Markdown.
 
-## Agreed behavior
-
-| Markdown | Word |
-| --- | --- |
-| `Table: My table description` | Template's table caption style, label, and number fields |
-| `Figure: My figure description` | Template's figure caption style, label, and number fields |
-
-- Captions are numbered by chapter, such as `Table 3-1`, and by appendix
-  section, such as `Table A1-1`. Two spaces follow the number. Numbers never
-  appear in Markdown.
-- Every level-1 appendix section (`A1`, `A2`) is marked `{appendix=A}` in
-  Markdown. The appendix title has its own proposed marker.
-- Word is the master after each Word review; export again before editing more
-  Markdown.
-- Missing captions become `Table: [caption needed]` or
-  `Figure: [caption needed]`, except for layout-only tables and tables marked
-  `<!-- no caption -->`.
-- Tracked changes are discarded as if accepted. Comments are not carried over
-  in version 1. Both are counted and reported.
-- The caption style and number fields are both applied, so lists built from
-  either one will find the caption.
-- The cover page and roman-numeral pages are not converted. They are copied
-  from the original document.
-
-## Main tradeoff
-
-The body is rebuilt, not patched. That allows free editing, but anything in the
-body that Markdown cannot represent must be locked, reported, or lost.
-
-## Tradeoffs
-
-Handling not listed under Agreed behavior is proposed, not final.
-
-| Area | Limitation | Proposed handling |
+| Area | Current behavior | What to review |
 | --- | --- | --- |
-| Typed references, such as "see Table 3-1" | Plain text does not renumber when tables move | List each one with its line number for manual checking |
-| Existing cross-reference fields | Those to captioned tables, figures, and section numbers are kept; others become plain text | Report the others |
-| Appendix captions | Appendix headings use different styles, so the templates' own fields show the last main chapter's number, as a Word test confirmed | Use appendix-specific fields; prove them in Milestone 1 |
-| Tables or figures before the first chapter heading | There is no chapter number to use | Report as an error |
-| Front-matter detection | Relies on section breaks and page-number formats; an unusual layout could be misread | Show the detected boundary; stop if it is unclear |
-| Front-matter text | Cannot be edited in Markdown | Edit it in Word; import can take it from the newer file |
-| Editing Word and Markdown at the same time | Changes cannot be merged | Work in one at a time; warn where detectable |
-| Several paragraphs or lists in a table cell | Paragraphs become line breaks; bullets are kept; numbered lists lose their formatting | Report numbered lists |
-| Renamed headings | Section references to the old name break | `check` reports each one |
-| Portion marking | The checker can find unmarked text but cannot judge the right mark | A person reviews every mark |
-| Missing captions | The source has no description to use | Placeholder; warn if any remain at import |
-| Layout tables | Can look like data tables | Report them; let the user mark exceptions |
-| Intentionally uncaptioned tables | Cannot be told apart from a forgotten caption by structure alone | Mark with `<!-- no caption -->`; export adds it to the template's standard ones |
-| Marking rows in tables | Are merged cells, but splitting them would repeat the marking in every column | Keep them as full-width rows |
-| Merged cells | Split permanently; content is repeated in each cell. Repeated numbers could be counted twice, and full-width title rows repeat across every column | Report each table and add a review comment above it |
-| Multiple header rows | Ordinary Markdown tables have one header row | Keep the first as the header; later ones become ordinary rows |
-| Nested tables | Ordinary Markdown tables cannot represent them | Locked placeholder that restores the original table |
-| Table appearance | Column widths, shading, and borders may change | Apply a standard template table style |
-| Body tracked changes | Change history is lost; unreviewed insertions become ordinary text | Review changes in Word before exporting |
-| Body comments | Lost in version 1 | Report the count; comments in Markdown are on the roadmap |
-| Text boxes, shapes, charts, SmartArt, embedded files | No Markdown equivalent | Locked placeholder, or stop if it cannot be restored |
-| Image layout | Cropping, wrapping, and exact position may change | Place images inline and centered; keep size where possible |
-| Manual formatting | Fonts, colors, and spacing not set by a named style are lost | Report it |
-| Custom styles | Keeping every style name would clutter the Markdown | Map common styles automatically; mark only the exceptions |
-| Page and section breaks in the body | Markdown has none; landscape pages are affected | Use `<!-- page-break -->` for page breaks; section markers are proposed |
-| Table of contents | The templates' contents field misses some appendix headings and shows others at the wrong level | Report them; leave the field unchanged |
-| Footnotes and equations | Supported by Pandoc, but not tested here | Test before promising |
-| Bookmarks and internal links | May be renamed or lost | Rebuild only those that are needed |
-| Field updates | Lists come before captions, so a second F9 may be needed after edits in Word; Word may ask what to update | Choose "Update entire table"; test in Milestone 1 |
-| Appendix captions edited in Word | Moving or deleting the first caption can break the restart | Make these changes in Markdown |
-| Headers and footers | F9 in the body does not update their fields | Keep the originals |
-| Round trips | The result is equivalent, not byte-identical | Compare content and structure, not file hashes |
+| Front matter | The last paragraph with explicit lower Roman numbering sets the boundary. Earlier content comes from the snapshot. | Check the boundary, especially for footer-only numbering. Later edits to a separate Word file are excluded. |
+| Captions | Table and figure fields count separately. Hidden resets sit on appendix section headings. | Check the lists after updating all fields. Typing over a number destroys the field. |
+| References | The sample uses bookmarks and live REF fields for caption and section links. Native caption bookmarks have limited support. | Renaming a heading can break its link. Typed references never update. Unrecognized fields can stop export. |
+| Contents | Markdown navigation is regenerated. Import ignores the marked contents block. Word uses the existing front-matter field. | A source TOC can omit or misclassify appendix headings. Updating the body may leave headers and footers stale. |
+| Tables | Merged data cells become repeated values. A review comment identifies the split. Matching full-width first and last rows are treated as markings. | Check totals and repeated labels. Import consumes the review comment. Widths, borders and shading may change. |
+| Caption exceptions | Tables without a recognized caption may receive a no-caption marker. | Distinguish layout tables from missing captions manually. The checker cannot infer author intent. |
+| Lists and cells | The prototype uses mapped numbering definitions where available, with a fallback for incompatible levels. Multiple paragraphs may flatten to line breaks. | Check nesting, restarts and numbered cells. Markdown spacing can change on the first pass. |
+| Images | Existing references can reuse embedded image bytes. New local PNGs are supported. Word may rename media. | Use a new filename for a replacement. Verify cropping, wrapping, size and alt text. |
+| Locked items | A marker restores a whole source block. A deletion warns and blocks final mode. Invalid or repeated markers stop import. | Move captions with their objects. Separate paragraphs that overlap visually may not move together. |
+| Tracked edits and comments | Supported body run edits are accepted. Body comments are removed and counted. Structural revisions can stop conversion. | Review changes before export. The snapshot retains source data. Complete metadata cleanup is unverified. |
+| Footnotes | Formatted text survived the synthetic example. | Lists and images inside notes are unsupported. Endnotes and equations remain unverified. |
+| Pagination | The prototype handles one existing interior landscape section and creates appendix page restarts with lettered footers. | Check original section settings, custom headers and footer design. Generated appendix footers can replace template formatting. |
+| Styles | A local profile maps prototype roles to Word style IDs. | The profile does not preserve all manual formatting. Missing styles may stop conversion. |
+| Warnings | Drafts permit warnings. Final mode refuses detected warnings. | Portion marks and highlighting use heuristics. Code examples can trigger false positives. A clean report cannot certify fidelity. |
 
-## Evidence so far
+## Evidence and outstanding work
 
-See Review Evidence in `pandoc-plan.md`.
+On Mac, both private style sets were applied to synthetic content. Each produced stable Markdown over two Word cycles. All 15 captions and 10 references matched the answer key. The locked-object experiment retained the image and embedded document bytes. Word rewrote the chart XML while retaining its values.
 
-## Open decisions
+An earlier design attached the restart to the first appendix caption. Moving that caption yielded A1‑7, copying it duplicated A1‑1, and deleting it yielded A1‑6. The heading reset corrected those cases. A second field pass corrected observed stale list pagination. Manual F9 counts still require observation.
 
-Tracked in the Status section of `pandoc-plan.md`.
+The [Windows pilot](windows-review.md) is pending. Original template compatibility, full package preflight, complete loss reporting and visual fidelity remain release gates. Keep input files, snapshots, extracted XML, style maps and review results private.

@@ -1,5 +1,10 @@
 # Error Files
 
+Run `python3 checks/check_errors.py private/demo/full` with the Debug build
+and a [fresh sample export](../README.md). The harness reads this table and
+compares the first diagnostic line and exit status for every numbered file.
+It does not verify the message text or call import.
+
 Each file has one mistake. The `check` command must report it at the line shown,
 and import must write no Word file. Wording may change; the line and meaning must
 not.

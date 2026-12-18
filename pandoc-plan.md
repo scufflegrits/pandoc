@@ -2,38 +2,24 @@
 
 ## Status
 
-Updated 2026-12-18, after four design reviews and a review of the real templates.
-**No converter code has been built.** The template extraction script and the
-sample documents exist.
+Updated 2026-12-18. The [converter](src/RoundTrip/README.md) is a working prototype.
+The [Windows pilot](docs/windows-review.md) is packaged. Running it on the work PC
+with two trusted copies of the original templates is the next step.
 
-Next steps:
+| Milestone | Evidence | Remaining work |
+| --- | --- | --- |
+| 0. Windows launch | Self-contained x64 programs built and packaged | Confirm unsigned execution on the work PC |
+| 1. Caption fields | Mac recalculation and appendix move, copy and delete experiments | Record manual F9 counts, prompts and list pagination |
+| 2. Thin round trip | Synthetic body edits, image movement and landscape section survived Word | Verify original section layouts |
+| 3. Everyday content | Sample, lists, references, two footnotes, text revisions and warnings exercised | Broader style coverage, structural revisions and loss reporting |
+| 4. Locked content | Four synthetic object types preserved, moved or deleted in package checks | Complex drawing groups and real package dependencies |
+| 5. Original templates | Both extracted style sets exercised with synthetic content on Mac | Two complete Windows cycles with each original and visual review |
 
-1. Agree the Markdown format in `fixtures/sample.md`.
-2. Run the standalone unsigned [Windows check](checks/windows-check/README.md)
-   on the work PC. The Windows x64 executable has been built locally.
-3. Continue Milestone 1 with manual F9 and caption edits on Mac and Windows.
-
-In Word for Mac, updating fields individually in reverse order corrected all
-15 deliberately misnumbered captions in each of two private sample documents.
-Both lists included the expected caption numbers and titles. Updating the field
-collection initially refreshed only the contents. Manual F9 counts, prompts
-and list pagination remain open.
-
-Open questions:
-
-1. **Work PC.** PowerShell scripts and Pandoc run there. Can it also run an
-   unsigned in-house program?
-2. **Appendix caption fields.** The templates' own fields fail in appendices.
-   The replacements in section 4 still need the edit cases and Windows run.
-3. **Proposed markers** in section 3 are awaiting approval. `{appendix=A}`,
-   `<!-- no caption -->`, `<!-- page-break -->`, and the contents markers are
-   agreed.
-4. **Layout-only tables.** How does export recognize them? Needed by
-   Milestone 3.
-
-Limitations are in `docs/tradeoffs.md`. The Markdown format is shown in
-`fixtures/sample.md`, with results in `fixtures/expected.md` and mistakes to
-reject in `fixtures/errors/` and `fixtures/warnings/`. These are drafts for review.
+Sections 1–13 describe the intended release contract. Some items are still
+design goals. Use the [current limits](docs/tradeoffs.md) and [quick start](README.md)
+for present behavior. Open decisions include approval of proposed markers and
+reliable recognition of layout-only tables. The prototype implements several
+proposed markers for evaluation.
 
 ## 1. Goal
 
@@ -46,6 +32,9 @@ reject in `fixtures/errors/` and `fixtures/warnings/`. These are drafts for revi
 The source document is never modified. Output always goes to a new file.
 
 ## 2. Working Cycle
+
+Today the snapshot and SHA-256 bind an export to its source. The export ID,
+alternate front-matter source and concurrent-edit detection below remain planned.
 
 **Word is the master after each Word review.** Markdown is the master only
 between an export and the next import.
@@ -92,7 +81,7 @@ Figure: System overview
 - Import skips everything between the markers, because Word already has its own
   contents in the front matter. Edits there have no effect.
 
-### Proposed markers (see `fixtures/sample.md`)
+### Markers under review (see [sample](fixtures/sample.md))
 
 | Purpose | Format |
 | --- | --- |
@@ -168,23 +157,25 @@ Figure: System overview
 - The main body uses the templates' existing fields. Appendices **cannot**: in a
   user test in Word, an appendix caption using them became `Table 3-1`, the last
   main chapter's number. They are replaced with appendix-specific fields.
-- Candidate fields, to be proven in Milestone 1:
+
+The Mac prototype uses the following fields. Substitute `Figure` for `Table` for figures.
 
 | Part | Main body | Appendix |
 | --- | --- | --- |
 | Chapter | `STYLEREF 1 \s` | `STYLEREF "<appendix level-1 style>" \n` |
-| Counter | `SEQ Table \* ARABIC \s 1` | `SEQ Table \* ARABIC`, plus `\r 1` on the first in each section |
+| Counter | `SEQ Table \* ARABIC \s 1` | `SEQ Table \* ARABIC` |
+| Restart | Heading level 1 | Hidden `SEQ Table \r 0 \h` and `SEQ Figure \r 0 \h` on each level-1 appendix heading |
 
 - The templates build the list of tables from number fields and the list of
   figures from the caption style, so every caption gets both.
-- Export reads the source's list definitions and chooses caption styles and
-  counter names that those lists will find. It stops if it cannot.
-- Import writes correct initial numbers and rebuilds or clears old list entries
-  whose links would be broken.
+- The prototype uses configured caption styles and fixed counter names.
+  Automatic matching to each source list definition remains a release goal.
+- Import writes initial caption values. Refresh existing lists in Word.
+  Detecting every stale list entry before Word opens remains a release goal.
 - Expected: correct immediately after import; possibly F9 twice after moving
   captions in Word. Users choose "Update entire table" when asked.
 - Adding, moving, or deleting appendix captions is safest in Markdown, because
-  the restart is attached to the first caption in each section.
+  moving a caption between appendix letters in Word can retain the old style reference.
 - A caption before the first numbered heading is an error.
 
 ### Cross-references
@@ -236,6 +227,11 @@ Markdown, not treated as front matter.
   existing appendix section and changing the letter.
 
 ## 7. Architecture
+
+The diagram describes the target pipeline. Current exports contain `source.docx`,
+`source.sha256`, `body.md`, `export-report.md` and any extracted media.
+The checker and importer write `warnings.txt` after Markdown validation.
+A separate map and comprehensive import report remain planned.
 
 ```text
 Export
@@ -334,6 +330,9 @@ despite warnings; `-Final` refuses.
 
 ## 9. Safety
 
+These are release requirements. Complete hostile-package preflight is pending.
+Use controlled examples and trusted, disposable copies for the private pilot.
+
 - Reject damaged, encrypted, signed, or macro-enabled files, and those over
   size limits. Reject ActiveX and OLE links. Chart workbooks and embedded
   Office files are kept as data and never opened.
@@ -414,19 +413,18 @@ Each ends with a review before the next begins.
 2. Automatic updating of typed references.
 3. Preserving tracked changes.
 
-## Review Evidence
+## Review evidence
 
-| Finding | Basis |
-| --- | --- |
-| Pandoc drops a shape without warning and shows no section boundary | Reproduced |
-| Template appendix headings are read as list items | Reproduced |
-| Captions attach to the wrong table by default; fixed by the setting above | Reproduced |
-| Pandoc writes styles the templates lack (`FirstParagraph`, `Compact`) | Reproduced |
-| Multi-paragraph cells, nested lists, and tracked row deletions need handling | One reviewer's test |
-| The template's caption fields give the wrong number in appendices (`Table 3-1`) | Found by the user in Word |
-| Answer-key numbering, including five edits | Matches a separate count; not tested in Word |
-| F9 order, appendix fields, list prompts, and section restarts | Not tested in Word |
-| Windows restrictions | The user reports that PowerShell scripts and Pandoc run on the work PC; unsigned programs are untested |
-
-Estimated confidence in the full round trip, for documents based on the two
-templates, is about 75% until Milestone 1 passes in Word.
+- Word for Mac recalculated deliberately incorrect caption caches. Hidden
+  heading resets fixed the first-caption restart defect. The individual field
+  updates used in automation do not establish manual F9 counts.
+- Both style profiles produced the expected 15 captions and 10 references.
+  After correcting nested bullet numbering, the Markdown matched across two
+  cycles per profile. The probes used synthetic text, front matter and footers.
+- The sample yielded its three expected draft warnings. All 22 error fixtures
+  were rejected on their expected lines. The independent counter and Word
+  checks have different scopes, described in the [fixture guide](fixtures/README.md).
+- Word retained the synthetic nested table, marked picture, chart and embedded
+  DOCX. Locked-item checks passed before and after a Word save.
+- Windows executables and package checksums were inspected locally. No
+  Windows execution or original-template acceptance result has been recorded.

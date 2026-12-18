@@ -1,0 +1,42 @@
+# Word and Markdown round trips
+
+RoundTrip exports a Word document to editable Markdown and rebuilds a new DOCX from the edited body and a saved copy of the source. It uses .NET 10, the Open XML SDK, Pandoc 3.13 and Lua.
+
+**Status as of 2026-12-18** — Windows pilot ready. Two Word for Mac cycles produced identical Markdown for each of two synthetic documents built with different template definitions. The original templates still need two cycles each on Windows. Complete package safety checks and loss reporting remain open.
+
+Use the generated example for development. The converter accepts some tracked changes, removes body comments and splits merged data cells. Keep the original DOCX and review the [conversion limits](docs/tradeoffs.md) before editing.
+
+## Try the sample
+
+From the repository root, use a shell with the .NET 10 SDK, Python 3 with lxml, and Pandoc 3.13 on PATH. Alternatively set `PANDOC` to the absolute executable path. The initial restore needs the NuGet packages. Choose a fresh working directory for each run.
+
+```sh
+mkdir -p private/demo
+dotnet build src/RoundTrip
+python3 checks/make_thin.py private/demo/pump.docx
+dotnet run --project src/RoundTrip --no-build -- export private/demo/pump.docx private/demo/edit
+```
+
+Edit `private/demo/edit/body.md` using [the sample](fixtures/sample.md) as a syntax reference. Leave the snapshot and hash together. Then run the following commands.
+
+```sh
+dotnet run --project src/RoundTrip --no-build -- check private/demo/edit private/demo/edit/body.md
+dotnet run --project src/RoundTrip --no-build -- import private/demo/edit private/demo/rebuilt.docx
+```
+
+Open the rebuilt copy in Word. Select all, update fields and choose **Update entire table** when prompted. Recheck pagination and repeat if needed. Save the reviewed document and export that copy to a fresh folder before the next Markdown edit. There is no merge for simultaneous Word and Markdown changes.
+
+## Documentation
+
+| Task | Guide |
+| --- | --- |
+| Edit headings, captions, images, notes or locked objects | [Converter guide](src/RoundTrip/README.md) |
+| Understand what changes or can be lost | [Tradeoffs and evidence](docs/tradeoffs.md) |
+| Run checks and interpret the sample | [Fixture guide](fixtures/README.md) and [answer key](fixtures/expected.md) |
+| Run the private Windows pilot | [Windows review](docs/windows-review.md) |
+| Rebuild the standalone unsigned launch check | [WindowsCheck](checks/windows-check/README.md) |
+| Review design decisions and remaining milestones | [Project plan](pandoc-plan.md) |
+
+## Working with templates
+
+Keep source documents, extracted XML, style maps, review folders and pilot archives under ignored `private/`. The [PowerShell extractor](scripts/Export-TemplateParts.ps1) reads a template and writes selected XML and a part inventory. It retains ordinary document text. Treat the output as sensitive. Extraction is optional and separate from conversion.

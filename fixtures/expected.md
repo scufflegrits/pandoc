@@ -1,7 +1,9 @@
 # Expected Results for `sample.md`
 
-Status: draft for review. The numbers are what Word should show after import,
-and again after Ctrl+A, F9. Numbers use a non-breaking hyphen and are followed by
+This is the acceptance key for the [sample](sample.md). On Mac, both style
+profiles reproduced the 15 captions and 10 reference results using synthetic
+documents. The remaining layout details and five edits are review targets.
+Check the numbers immediately after import and again after updating fields. Numbers use a non-breaking hyphen and are followed by
 two spaces.
 
 ## Headings
@@ -113,5 +115,6 @@ Apply each edit to a fresh copy of `sample.md`.
 
 ## Not covered
 
-Locked placeholders, such as marked figures, need a matching Word source and are
-tested with the Word documents.
+Locked placeholders require their own source snapshot. Use the
+[locked-object checks](../src/RoundTrip/README.md#locked-objects) for those cases.
+For Word review steps and known limitations, see the [fixture guide](README.md).
