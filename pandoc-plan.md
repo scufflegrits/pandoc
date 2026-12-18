@@ -151,7 +151,16 @@ them as lossless:
 6. Add `Template-A.docx` and `Template-B.docx` as separate
    baseline-template fixtures. Record independent style-graph fingerprints,
    body/section topology, field inventory, and package-part inventories; do
-   not assume the templates are interchangeable.
+   not assume the templates are interchangeable. Keep the real templates and
+   everything derived from them out of the public repository.
+7. Build synthetic baseline templates for development. A Python generator writes
+   the OOXML directly, independently of the Open XML SDK used by the patcher.
+   Word for Mac then opens each file, updates fields, and saves a separate copy;
+   keep both the generated and Word-saved variants as fixtures. Public fixtures
+   use invented style names and definitions. Variants built from real style
+   definitions stay in the ignored `private/` directory.
+8. Treat synthetic results as development evidence only. The real templates
+   must pass the same tests on Windows before release.
 
 ### Acceptance Criteria
 
@@ -164,10 +173,14 @@ them as lossless:
 
 ### Required Runtime
 
-- PowerShell 7.4.0 or later. The current development environment is
-  PowerShell 7.7.1; test the supported baseline and current runtime.
-- .NET 8.0 or later for `DocxPatcher`.
-- A pinned, checksummed native Windows Pandoc 3.13 build.
+- Development on macOS (Apple silicon); release on Windows. A release requires
+  the full regression suite to pass on Windows. Word COM finalization is
+  Windows-only.
+- PowerShell 7.4.0 or later; test the supported baseline and the current
+  runtime on each platform.
+- .NET 10 (LTS) for `DocxPatcher`.
+- The same pinned Pandoc 3.13 version on macOS and Windows, with a separate
+  recorded checksum for each platform's binary.
 - The existing `Template-B.docx` for new-document initialization or a
   separately approved style-migration mode.
 - The .NET Open XML SDK assembly, version pinned in the repository or restored
@@ -182,14 +195,14 @@ them as lossless:
 4. Have the PowerShell wrapper locate the built patcher executable or DLL and
    fail with a clear setup message if it is unavailable.
 5. Record executable, Lua-filter, patcher, template, and dependency hashes in
-   each conversion manifest.
+   the artifact assigned to each by the Phase 2 manifest schema.
 6. Pin the Open XML SDK package and transitive dependencies with a lock file.
 7. Compare the detected Pandoc version semantically as a .NET `Version` value
    against the pinned minimum; do not use a string-prefix comparison. Record
-   the complete `pandoc --version` output and SHA-256 of the resolved
-   `pandoc.exe` in the immutable inventory. The pinned minimum must match the
-   actual deployed binary series; the current local binary is Pandoc 3.13.
-8. Target `net8.0` in `src/DocxPatcher/DocxPatcher.csproj` and set
+   the complete `pandoc --version` output and SHA-256 of the resolved Pandoc
+   executable in the anchor and build manifests, never in the immutable
+   inventory. The pinned minimum must match the actual deployed binary series.
+8. Target `net10.0` in `src/DocxPatcher/DocxPatcher.csproj` and set
    `<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>` so the
    Open XML SDK dependency graph is reproducible.
 
@@ -230,7 +243,8 @@ DocxPatcher inventory --input <template-or-source.docx> --output <inventory.json
 
 `Program.cs` first implements only hostile-package preflight and inventory.
 It must not modify the input package or invoke Pandoc, Lua, Microsoft Word, or
-the patch command. The first two invocations are:
+the patch command. Develop it against the synthetic templates first. The first
+two real-template invocations, run on Windows, are:
 
 ```text
 DocxPatcher inventory --input Source-Templates/Template-A.docx --output baselines/Source-Templates/Template-A.inventory.json
@@ -303,12 +317,8 @@ The immutable inventory has this minimum shape:
     "sha256": "..."
   },
   "toolchain": {
-    "pandocVersion": "3.13...",
-    "pandocSha256": "...",
     "openXmlSdk": "...",
-    "patcherSha256": "...",
-    "luaFilterSha256": "...",
-    "templateSha256": "..."
+    "patcherSha256": "..."
   },
   "parts": [],
   "styles": [],
@@ -316,6 +326,11 @@ The immutable inventory has this minimum shape:
   "warnings": []
 }
 ```
+
+The inventory records only the source and the tools that read it. The anchor
+manifest records the export Pandoc version, platform, and hash, plus the export
+Lua-filter hash. The build manifest records the import Pandoc version, platform,
+and hash, import-filter hash, patcher hash, and any template hash.
 
 The anchor manifest must contain its parent inventory hash, a random
 `documentInstanceId` and `exportInstanceId`, strict schema version, Markdown
@@ -348,7 +363,9 @@ hash is an authentication mechanism.
 3. Run Pandoc once against that staged copy with `docx+styles`. The export Lua
    filter recognizes only the temporary style plus exact sentinel payload,
    replaces it with the corresponding Markdown envelope, and removes the
-   sentinel from visible content. A spike must prove the sentinel survives
+   sentinel from visible content. The patcher generates anchor IDs before this
+   pass; Lua emits each envelope as `pandoc.RawBlock('markdown', ...)` so that
+   `raw_html` stays disabled; the wrapper validates the result afterward. A spike must prove the sentinel survives
    Pandoc parsing without changing adjacent paragraph semantics.
 4. Never infer identity from text, style, or document order. Rendering anchors
    independently is a fallback only for a construct for which the one-pass
@@ -469,7 +486,8 @@ Implement `lua/docx-export.lua` with these responsibilities:
 - A named custom paragraph style is emitted and read back with the same style
   name.
 - A named character style is emitted and read back with the same style name.
-- The wrapper, not Lua, emits stable, validated anchor envelopes.
+- Lua emits the anchor envelopes; the wrapper validates every envelope against
+  the anchor manifest before publishing the Markdown.
 - Unsupported content is reported and left outside editable anchors.
 
 ## 9. Phase 5: Run Focused Feasibility Spikes
@@ -489,6 +507,8 @@ Do not implement the full patcher until these independent experiments pass.
    main-document payload changes.
 5. Inject failures before and after each backup/publish step and prove the
    documented recovery state.
+6. Prove that envelopes emitted as raw Markdown blocks reach the output intact
+   and in position with `raw_html` disabled. This is a pass/fail gate.
 
 ### Spike A: Custom Style Round Trip
 
@@ -784,10 +804,11 @@ Document:
 
 ## 15. Release Sequence
 
-1. Implement the `net8.0` `DocxPatcher` project, locked dependencies,
+1. Implement the `net10.0` `DocxPatcher` project, locked dependencies,
    read-only preflight, and read-only inventory command.
-2. Run inventory against both source templates first, then build and inventory the
-   Phase 0 fixtures. Use their generated inventories to establish baseline
+2. Run inventory against the synthetic templates, then build and inventory the
+   Phase 0 fixtures. Run it against both source templates on Windows as soon as
+   they are available. Use their generated inventories to establish baseline
    package, style, bookmark, numbering, section, field, and opaque-range
    expectations.
 3. Complete hostile-package policy, byte-identical no-edit, and anchor
