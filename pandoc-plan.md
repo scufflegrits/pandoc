@@ -433,5 +433,7 @@ Each ends with a review before the next begins.
   checks have different scopes, described in the [fixture guide](fixtures/README.md).
 - Word retained the synthetic nested table, marked picture, chart and embedded
   DOCX. Locked-item checks passed before and after a Word save.
-- Windows executables and package checksums were inspected locally. No
-  Windows execution or original-template acceptance result has been recorded.
+- Windows lab execution succeeded for the synthetic sample. Two Word COM
+  cycles per style profile yielded matching Markdown, 15 caption numbers
+  and 10 reference values. One COM launch required a retry. The original
+  templates and work PC still need separate acceptance runs.

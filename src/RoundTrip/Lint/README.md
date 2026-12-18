@@ -76,7 +76,11 @@ JSON uses camelCase with `document`, `status`, `summary`, `errors`, `warnings`, 
 
 ## Future Word-assisted verification
 
-The following is a proposed extension. The current command has no Word automation flag.
+The current lint command has no Word automation flag. A separate Windows
+[COM review script](../../../checks/Invoke-WordFieldReview.ps1) now records
+field values and comment anchors. Run it on an annotated copy and read
+the [review instructions](../../../docs/windows-review.md#repeatable-word-com-field-check).
+The following steps describe future integration with the linter.
 
 1. Keep the static scan as the baseline. Give an optional Word adapter a disposable copy, a source hash and the JSON findings. Never open the original for automated editing. Keep the pre-update copy for comparison.
 2. On Mac, invoke Word through AppleScript. Open the exact copy, verify its full path, then update individual document fields from the last index to the first. Earlier experiments found that updating the collection alone left some results stale. Direct Word commands avoid simulated F9 keystrokes. If Apple events are denied, ask the user to check **System Settings → Privacy & Security → Automation** for the requesting app's Microsoft Word permission.

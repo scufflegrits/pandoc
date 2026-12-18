@@ -39,4 +39,37 @@ Read `results.txt`, then each export's `export-report.md` and any `warnings.txt`
 
 The runner compares exports 1 and 2 after masking the snapshot hash in locked markers. Marker type and ordinal still count. It also checks the original file hash after successful cycles. Matching Markdown cannot prove that formatting, media bytes, fields or package parts survived. Record any visible discrepancy and the affected cycle. Share only a sanitized summary outside the private workspace.
 
-The Windows pilot remains unverified. On Mac, Word fields were updated individually in reverse order. Those passes do not establish a Windows F9 count.
+Synthetic documents passed two Word cycles per style profile on the Windows lab VM. Original-template and work-PC acceptance remain pending. On Mac, Word fields were updated individually in reverse order. Those passes do not establish a Windows F9 count.
+
+## Repeatable Word COM field check
+
+Run [Invoke-WordFieldReview.ps1](../checks/Invoke-WordFieldReview.ps1) in PowerShell 7.4 or later from a signed-in Windows desktop with Word installed. For the offline kit, use the script beside RoundTrip.exe. The script is a separate check. The two-template runner still uses manual F9 for its visual review.
+
+Use a trusted local test copy. Work from a folder containing the script and the input document, with a new output name for each run.
+
+```powershell
+.\Invoke-WordFieldReview.ps1 -Source .\review.docx -Output .\updated.docx -Passes 2
+$run = Get-Content .\updated.docx.json -Raw | ConvertFrom-Json
+$run.status
+$run.passes | Select-Object number,pages,contents,lists
+$run.passes[-1].fields | Where-Object code -Match '^REF '
+$run.comments | Select-Object text,anchor
+```
+
+The script launches Word, disables macros and automatic link updates for the open operation, and opens a temporary copy. It updates unlocked main-document fields in reverse order and repaginates after each pass. The default is two passes. It saves the updated copy, checks the input hash and records the Word version, per-pass results, comments and anchors in JSON. The JSON includes document content. Treat it as private.
+
+A status of **Updated** confirms that automation finished. Compare values with the answer key and inspect the saved file. The script does not validate every result, update all header or footer stories, or measure manual prompts. On a VM, SSH can launch a noninteractive session where Word refuses COM access or returns no document. Run in the signed-in desktop session. No stored password or change to COM security settings is needed.
+
+For the full pump sample, compare saved reports from both cycles against the
+fixture answer key on a machine with Python 3. From the repository root, run
+
+```sh
+python3 checks/check_word_review.py first.docx.json second.docx.json
+```
+
+This compares the final pass's caption number set including duplicates and
+the ordered reference values. It cannot check which title belongs to each
+number, visual layout or the completeness of the contents field. Keep the
+JSON private. If Word reports a COM server startup failure, check desktop
+Word for a pending dialog and retry the same input with a new output name.
+Keep the failed JSON for diagnosis.

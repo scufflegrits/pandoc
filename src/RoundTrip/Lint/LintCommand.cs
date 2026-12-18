@@ -42,7 +42,7 @@ static class LintCommand
                 var main=doc.MainDocumentPart ?? throw new InvalidDataException("Missing Word document part");
                 new SourceLint(main,report.Findings).Scan();
             }
-            Console.WriteLine(report.Document+" — "+report.Summary);
+            Console.WriteLine(report.Document+" - "+report.Summary.Replace(" • ", " | "));
             Console.WriteLine("Heading numbers are inferred. Locate findings by title and excerpt.");
             foreach(var f in report.Findings)
             {
