@@ -1,0 +1,9 @@
+# Sensitive or local-only material: never commit
+private/
+*-Templates/
+template-parts/
+baselines/
+
+# Word lock files and macOS metadata
+~$*
+.DS_Store
