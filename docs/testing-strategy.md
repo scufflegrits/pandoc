@@ -102,3 +102,20 @@ or lost content. A problem confined to Mac Word automation can be recorded
 for later when the Windows checks pass.
 
 The [release roadmap](roadmap.md) defines the final checks for 1.0.
+
+## Repeat the Windows performance check
+
+From the repository root, run the [split checks](../fixtures/modular/README.md#split-export)
+with a fresh `--review-dir`. In the signed-in lab desktop, use the resulting
+unchanged `depth1` project and a new private destination. Use the absolute
+path of the extracted Pandoc 3.13 executable.
+
+~~~powershell
+.\checks\measure_windows.ps1 -Project .\private\split\depth1 -Destination .\private\timing -Exe .\tools\windows\RoundTrip.exe -Pandoc $env:PANDOC
+~~~
+
+The script launches Word. It makes two builds for each text length, checks
+the last paragraph after export, and refreshes fields twice per copy.
+Read `results.jsonl` for elapsed milliseconds, sampled CLI peak working
+set in bytes, DOCX size and actual Word page counts. Word time includes
+opening and saving a copy. Keep the entire folder private.

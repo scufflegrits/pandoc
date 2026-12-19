@@ -6,6 +6,26 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using W = DocumentFormat.OpenXml.Wordprocessing;
 
+if (args is [] or ["--help" or "-h" or "help"] or ["export" or "import", "--help" or "-h"])
+{
+    Console.WriteLine("""
+        RoundTrip — Word and Markdown
+          lint source.docx --report issues.html
+          export source.docx new-folder [--split chapter|1..6]
+          outline folder [--report outline.json]
+          check folder [--report check.json] [-Final]
+          flatten folder new-body.md
+          import folder new.docx [--report import.json] [-Final]
+          check folder folder/body.md
+
+        Omit --split for body.md. Split creates document.md and a source inventory.
+        Use normalize for unchanged content or restructure for intentional edits.
+        JSON import reports require a modular project. Use fresh output paths.
+        After editing in Word, export to a new folder. Word field refresh is separate.
+        """);
+    return;
+}
+
 if (args.FirstOrDefault()=="flatten")
 {
     Environment.ExitCode=RoundTrip.Outline.FlattenCommand.Run(args[1..]);
@@ -54,7 +74,11 @@ if (args is ["export", _, _, "--split", var depth])
     args = args[..3];
 }
 if (args.Length != 3 || args[0] is not ("export" or "import" or "check"))
-    throw new ArgumentException("export source.docx folder | import folder output.docx | check folder body.md");
+{
+    Console.Error.WriteLine("export source.docx folder | import folder output.docx | check folder body.md. See --help.");
+    Environment.ExitCode = 2;
+    return;
+}
 
 var export = args[0] == "export";
 var destination = Path.GetFullPath(export ? args[2] : args[1]);

@@ -56,6 +56,7 @@ Check that Pandoc prints version 3.13 and RoundTrip prints the linter usage.
 
 ```powershell
 & $env:PANDOC --version
+.\RoundTrip.exe --help
 .\RoundTrip.exe lint --help
 ```
 
@@ -78,10 +79,30 @@ no repair prompt. Check that the table and picture survived. Keep work
 documents and results outside Git. Close this PowerShell window when done.
 Use the [work PC checklist](../../checks/windows-check/pccheck.md) to record results.
 
+## Try split export
+
+Keep the same PowerShell window in `tools\windows` after setup. The
+[synthetic Handbook](../../fixtures/modular/Handbook.docx) includes the
+mapped cover and logo slot needed for this example. Run one line at a time.
+
+~~~powershell
+$demo = Join-Path $work 'Handbook'
+.\RoundTrip.exe export ..\..\fixtures\modular\Handbook.docx $demo --split 2
+.\RoundTrip.exe check $demo -Final
+.\RoundTrip.exe import $demo "$work\Handbook-rebuilt.docx" -Final
+~~~
+
+Expect nine files, ten headings, zero warnings and a new Word document.
+Open `$demo\document.md` to see the settings and chapter links. To try an
+edit, change the mode to `restructure` and outdent Startup. Check again
+and import to a new name. Maintenance should become chapter 4 after Word
+refreshes its fields. Keep the [work PC acceptance review](../../docs/windows-review.md#modular-release-checklist)
+separate from this synthetic check.
+
 ## Package contents and provenance
 
 - RoundTrip was built from the [converter source](../../src/RoundTrip/)
-  at revision a5d4988 plus the Milestone 4 split export changes in this update
+  at revision a570b5b plus the Phase 5A help and logo changes in this update
   with .NET SDK 10.0.405 for Windows x64. The executable is unsigned.
   The bundled runtime is 10.0.16. See [licenses](licenses/) for .NET,
   System.IO.Packaging 8.0.1 and Open XML SDK 3.3.0 notices.

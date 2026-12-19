@@ -58,7 +58,7 @@ to write the body without the settings. [Check](../src/RoundTrip/README.md#check
 validates internal links and simple inline image paths across modules.
 [Modular Word import](../src/RoundTrip/README.md#import-a-modular-handbook)
 supports the synthetic Handbook subset, including simple bullets, decimal
-steps, `**bold**` and `*italic*`. Preserve standalone locked markers exactly. Use [split export](../src/RoundTrip/README.md#export-a-modular-handbook) for a modular project. Logo placement is planned.
+steps, `**bold**` and `*italic*`. Preserve standalone locked markers exactly. Use [split export](../src/RoundTrip/README.md#export-a-modular-handbook) for a modular project. A [local logo](../src/RoundTrip/README.md#replace-the-corporate-logo) requires a named picture slot.
 
 Put document settings in the YAML header of `document.md`. The example
 uses a relative logo path. Omit that setting to keep the source logo.
@@ -67,7 +67,7 @@ uses a relative logo path. Omit that setting to keep the source logo.
 ---
 format_version: 1
 mode: restructure
-template: "pump-handbook"
+template: "handbook"
 title: "Pump Handbook"
 document_number: "DEMO-001"
 cage_code: "00123"

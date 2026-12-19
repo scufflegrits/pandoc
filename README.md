@@ -6,6 +6,16 @@ RoundTrip exports a Word document to editable Markdown and rebuilds a new DOCX f
 
 Use the generated example for development. The converter accepts some tracked changes, removes body comments and splits merged data cells. Keep the original DOCX and review the [conversion limits](docs/tradeoffs.md) before editing.
 
+## Work with separate chapters
+
+After [setting up the Windows tools](tools/windows/README.md#run-from-a-checkout),
+run `.\RoundTrip.exe --help` in `tools\windows`. For a supported Handbook,
+try the [included Word sample](tools/windows/README.md#try-split-export) or follow the [split example](src/RoundTrip/README.md#export-a-modular-handbook).
+Use `normalize` to keep the content and order or `restructure` to edit the
+outline, settings and [logo](src/RoundTrip/README.md#replace-the-corporate-logo).
+After saving Word edits, export again into a new folder. Follow the
+[work PC review](docs/windows-review.md#modular-release-checklist) before release.
+
 ## Preview a modular outline
 
 From the repository root, run the [Handbook example](fixtures/modular/valid/Handbook/document.md)

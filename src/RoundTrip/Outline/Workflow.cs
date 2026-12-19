@@ -12,7 +12,8 @@ record Change(string Kind, string Target, Location? Origin = null,
 static class Workflow
 {
     public static SourceInventory? Check(ProjectReader reader, Project project, List<Module> modules, string root,
-        bool final, Dictionary<string, Location> media, List<Change> changes, List<Diagnostic> findings)
+        bool final, Dictionary<string, Location> media, List<Change> changes, List<Diagnostic> findings,
+        Action<CorporateLogo>? captureLogo = null)
     {
         if (final)
             for (int i = 0; i < findings.Count; i++)
@@ -42,6 +43,25 @@ static class Workflow
             if (key is "format_version" or "mode") continue;
             if (!map.Settings.TryGetValue(key, out var old) || old != setting.Value)
                 changes.Add(new("edited", key, setting.Origin, old, setting.Value));
+            if (key == "corporate_logo")
+            {
+                if (project.Settings["mode"].Value == "normalize") continue;
+                try
+                {
+                    var logo = CorporateLogo.Read(reader, setting);
+                    using var doc = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(
+                        reader.ResolveFile(".roundtrip/source.docx", setting.Origin ?? new("document.md", 1)), false);
+                    CorporateLogo.Validate(doc);
+                    captureLogo?.Invoke(logo);
+                }
+                catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException
+                        or UnauthorizedAccessException or OutlineError or InvalidOperationException)
+                {
+                    findings.Add(new("META003", "error", setting.Origin, "corporate_logo: " + e.Message,
+                        "Use a local PNG or JPEG and a named cover slot, or omit corporate_logo."));
+                }
+                continue;
+            }
             if (map.CoverMappings != null && old != setting.Value &&
                 (!map.CoverMappings.ContainsKey(key) || string.IsNullOrWhiteSpace(setting.Value)))
                 findings.Add(new("META002", "error", setting.Origin,

@@ -176,6 +176,33 @@ remove the two spaces before Startup to promote it to a chapter. A fresh
 depth-two export will also separate its newly promoted children. After
 editing in Word, export to a new folder. There is no automatic merge.
 
+### Replace the corporate logo
+
+Leave `corporate_logo` out to keep the original picture. To replace it,
+use a trusted Word source with a single uncropped inline cover picture
+named `CorporateLogo` in Word's Selection Pane. Put the new file in the
+project and add these settings to the existing front matter.
+
+~~~yaml
+mode: restructure
+corporate_logo: 'media/company-logo.png'
+~~~
+
+To use an absolute path, choose a dedicated local branding folder for
+this PowerShell session with `$env:ROUNDTRIP_BRANDING = 'C:\Branding'`.
+Set `corporate_logo: 'C:\Branding\company-logo.jpg'`. Keep paths single
+quoted. Use a fixed local drive on Windows. Network paths, URLs, links,
+junctions and paths outside the selected root are refused. Keep reports
+private because they can contain the path.
+
+Run `check` before import. Use a PNG or JPEG up to 16 MiB and 40 megapixels.
+Checks examine dimensions, file structure and PNG chunk checksums. They
+do not decode every pixel. Import embeds a new image part, fits the image
+inside the old box and verifies the bytes after saving. Inspect the result
+in Word. A fresh export retains the embedded picture without recording a
+local path. Replacing a picture does not remove old image data from the
+package.
+
 ## Import a modular Handbook
 
 The pilot requires Pandoc 3.13, the Lua filter, `document.md` and a

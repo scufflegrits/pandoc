@@ -50,6 +50,85 @@ The runner compares exports 1 and 2 after masking the snapshot hash in locked ma
 
 Synthetic documents passed two Word cycles per style profile on the Windows lab VM. Original-template and work-PC acceptance remain pending. On Mac, Word fields were updated individually in reverse order. Those passes do not establish a Windows F9 count.
 
+## Modular release checklist
+
+Run on the authorized Windows work PC only. Keep originals, copies, template
+settings, checksums, reports and generated files in approved private storage.
+Use the [Windows setup](../tools/windows/README.md#run-from-a-checkout) to
+verify checksums and set `PANDOC`. Complete the two single-file cycles above.
+Then repeat the following for each template using a fresh local directory
+outside Git. Start in `tools\windows` and adjust the example path. Run one
+command at a time and stop on a nonzero exit code.
+
+~~~powershell
+$rt = (Resolve-Path .\RoundTrip.exe).Path
+Set-Location C:\PrivateReview\TemplateA
+& $rt lint .\source.docx --report .\issues.html
+& $rt export .\source.docx .\first --split 2
+& $rt export .\source.docx .\repeat --split 2
+~~~
+
+Resolve lint errors before exporting. Read both export reports and inspect
+the settings in `first\document.md`. If the cover lacks the
+[Handbook mappings](../src/RoundTrip/README.md#mapped-cover-values),
+record the incompatibility and stop that case. A style map alone does
+not configure the cover. Never invent metadata or edit the source map to
+get a passing result.
+
+Compare the two exports. Expect no output from `Compare-Object`.
+
+~~~powershell
+function Get-AuthoredFiles([string]$Folder) {
+    $root = (Resolve-Path -LiteralPath $Folder).Path
+    Get-ChildItem -LiteralPath $root -File -Recurse -Force | ForEach-Object {
+        $path = [IO.Path]::GetRelativePath($root, $_.FullName).Replace('\','/')
+        if ($path -eq 'document.md' -or $path -match '^(chapters|appendices|media)/') {
+            "$path $((Get-FileHash -LiteralPath $_.FullName).Hash)"
+        }
+    }
+}
+Compare-Object (Get-AuthoredFiles .\first) (Get-AuthoredFiles .\repeat) -CaseSensitive
+~~~
+
+1. **Normalize** — Leave `first` unchanged. Run the following commands.
+
+~~~powershell
+& $rt check .\first -Final
+& $rt import .\first .\normalized.docx --report .\normalized.json -Final
+~~~
+
+2. **Restructure** — In `repeat\document.md`, change the mode to
+   `restructure`, promote a subsection and change a mapped value. Record
+   expected changes locally. Check affected links and any required
+   [logo](../src/RoundTrip/README.md#replace-the-corporate-logo).
+
+~~~powershell
+& $rt check .\repeat -Final
+& $rt import .\repeat .\edited.docx --report .\edited.json -Final
+~~~
+
+3. Review both reports. Open each output in Word and follow the field and
+   visual checks above. Save and close the reviewed copies. Export each
+   again to a fresh directory.
+
+~~~powershell
+& $rt export .\normalized.docx .\normalized-again --split 2
+& $rt export .\edited.docx .\edited-again --split 2
+Compare-Object (Get-AuthoredFiles .\first) (Get-AuthoredFiles .\normalized-again) -CaseSensitive
+Compare-Object (Get-AuthoredFiles .\repeat) (Get-AuthoredFiles .\edited-again) -CaseSensitive
+~~~
+
+4. Explain every difference. New exports start in normalize mode. A promoted
+   child may now have its own file. Check text, image bytes, links, IDs,
+   ordering, captions and metadata against the intended layout. Check the
+   original remains unchanged. Any unexplained loss, incorrect field,
+   repair prompt or missing acceptance check keeps release open.
+
+Share only a sanitized result for each template. Include the two-cycle
+result, repeatability, normalize, restructure, Word review and re-export
+as pass, fail or blocked, plus tool versions and relevant rule codes.
+Exclude paths, excerpts, screenshots, real identifiers and documents.
+
 ## Repeatable Word COM field check
 
 Run [Invoke-WordFieldReview.ps1](../checks/Invoke-WordFieldReview.ps1) in PowerShell 7.4 or later from a signed-in Windows desktop with Word installed. For the offline kit, use the script beside RoundTrip.exe. The script is a separate check. The two-template runner still uses manual F9 for its visual review.

@@ -4,6 +4,17 @@ Run `lint` on the source DOCX to find likely conversion problems while you can s
 
 Use trusted local documents. This is a conversion review tool, not a security scanner. The reports contain document text. Store them and any annotated copies with the same care as the original.
 
+## Before splitting into chapters
+
+From `tools\windows`, run
+`.\RoundTrip.exe lint .\pump.docx --report .\issues.html` with a fresh path.
+Expect one DOCX201 warning under Procedure. In Word, review each tracked
+edit before accepting the exported text. Use the heading title and excerpt
+when inferred numbering differs from Word. Resolve errors and rerun lint
+on a saved copy. Then [export the project](../README.md#export-a-modular-handbook)
+and run `check` with `-Final`. A clean source lint cannot confirm a supported
+cover profile, an edited outline or the final layout.
+
 ## Windows pilot
 
 Extract the lab kit, open PowerShell in the extracted folder and use a fresh directory for each review. Use its style map only with the two bundled synthetic probes. Omit the environment variable for the public pump sample. Real templates require a separate map on the authorized work PC.

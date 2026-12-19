@@ -181,7 +181,7 @@ digital signature to the finished document on the work PC.
 
 ### Optional corporate logo
 
-In 1.0, let an author set `corporate_logo` in the YAML header of
+The [pilot](../src/RoundTrip/README.md#replace-the-corporate-logo) accepts `corporate_logo` in the YAML header of
 `document.md`. Resolve relative paths from the folder containing
 `document.md`. A private project on the work PC can also point to a
 local file outside the project, for example

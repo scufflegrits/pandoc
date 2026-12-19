@@ -13,6 +13,7 @@ sealed partial class ModularImport(string root, string output, string? jsonPath)
     readonly string report = Path.ChangeExtension(output, ".report.md");
     readonly Dictionary<string,string> originalRefs = [];
     readonly Dictionary<string,string> media = [];
+    CorporateLogo? logo;
     Project project = null!;
     SourceInventory source = null!;
     List<BodyLine> lines = [];
@@ -35,7 +36,7 @@ sealed partial class ModularImport(string root, string output, string? jsonPath)
         findings.AddRange(project.Warnings);
         Dictionary<string, Location> images = [];
         findings.AddRange(ProjectChecks.Validate(reader, project, modules, root, images, changes));
-        var inventory = Workflow.Check(reader, project, modules, root, final, images, changes, findings);
+        var inventory = Workflow.Check(reader, project, modules, root, final, images, changes, findings, value => logo = value);
         source = inventory!;
         var errors = findings.Where(f => f.Severity == "error").ToList();
         if (errors.Count != 0)
@@ -87,6 +88,7 @@ sealed partial class ModularImport(string root, string output, string? jsonPath)
             var match = Regex.Match(field.Instruction?.Value ?? "", @"^\s*REF\s+Rt_(\w+)");
             if (match.Success) originalRefs[match.Groups[1].Value] = field.InnerText;
         }
+        logo?.Apply(doc, false);
         if (source.CoverMappings != null)
         {
             CoverProfile.Check(doc, source, source.Settings, project.Settings);
@@ -96,7 +98,7 @@ sealed partial class ModularImport(string root, string output, string? jsonPath)
         var edits = new Dictionary<Text,string>();
         foreach (var (key, setting) in project.Settings)
         {
-            if (key is "mode" or "format_version") continue;
+            if (key is "mode" or "format_version" or "corporate_logo") continue;
             if (source.Settings.TryGetValue(key, out var old) && old == setting.Value) continue;
             if (key is not ("title" or "document_number" or "revision" or "marking" or "cage_code") ||
                 string.IsNullOrWhiteSpace(old) || string.IsNullOrWhiteSpace(setting.Value))
@@ -124,6 +126,7 @@ sealed partial class ModularImport(string root, string output, string? jsonPath)
             {
                 if (source.CoverMappings != null)
                     CoverProfile.Check(doc, source, project.Settings.ToDictionary(x => x.Key, x => x.Value.Value));
+                logo?.Apply(doc, true);
                 WordVerification.Check(doc.MainDocumentPart!, lines, Headings, media, originalRefs, changes, protectedBlocks);
             }
             stageName = "publication";

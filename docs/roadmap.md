@@ -4,11 +4,11 @@
 
 **Release 1.0 · Milestone 5 is in progress.**
 
-[Milestone 4 passed](milestones/1.0-m4.md) for the synthetic Handbook.
-Split export builds the outline, section files and source inventory.
-Both layouts survived a save in Windows Word and a fresh export.
+[Phase 5A passed](milestones/1.0-m5a.md). The Windows package, synthetic
+Word layouts, local logo replacement and performance checks passed in the lab.
 
-**Next up** — Verify the release package and prepare the work PC checks.
+**Next up** — [Phase 5B on the work PC](windows-review.md#modular-release-checklist).
+Release 1.0 remains open until both real templates pass.
 
 ## Release 1.0 progress
 
@@ -25,14 +25,15 @@ Both layouts survived a save in Windows Word and a fresh export.
 
 | Phase | Objective | Status |
 | --- | --- | --- |
-| 5A | Finish CLI guidance, verify the package and measure Windows performance | ⏭️ Next |
-| 5B | Verify both real templates and workflows on the authorized work PC | ⬜ Planned |
+| [5A](milestones/1.0-m5a.md) | Finish CLI guidance, verify the package and measure Windows performance | ✅ Complete |
+| 5B | Verify both real templates and workflows on the authorized work PC | ⏭️ Next |
 
 ## What remains
 
-- **Phase 5A** — Check local logo placement, help, distribution and performance.
 - **Phase 5B** — Complete the [release checks](#release-10-boundary) on the work PC.
-  Keep the original templates and the resulting documents there.
+  Verify both workflows, refresh fields and compare fresh exports. Keep
+  originals and results there. Report any unsupported cover as a blocker.
+  The pilot currently extracts only the tagged Handbook profile.
 
 See the [implementation plan](modular-markdown.md#milestones-15) for the
 detailed sequence and the [testing strategy](testing-strategy.md) for

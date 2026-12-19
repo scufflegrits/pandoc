@@ -144,6 +144,12 @@ where relevant. Remove private paths and document details before sharing.
 | Word reconstruction | |
 | Opened in desktop Word without repair | |
 
+## Modular release check
+
+Once the sample works, use the [work PC checklist](../../docs/windows-review.md#modular-release-checklist)
+for both real templates. Record only pass or fail, tool versions and rule
+codes outside the authorized PC.
+
 ## Future checks
 
 The [local web application](../../docs/web-workspace.md) will need separate
