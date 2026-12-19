@@ -99,6 +99,49 @@ An unsupported command never counts as a correct validation failure.
   even when the chosen mode blocks them. The test runner checks the
   decision independently of the report text.
 
+## Milestone 3 reconstruction tests
+
+Use the same dependencies and CLI as the assembly suite. From the repository
+root, check the synthetic controls first, then run the import tests.
+
+~~~sh
+python3 checks/check_reconstruction.py --fixtures-only
+python3 checks/check_reconstruction.py
+python3 checks/check_modular_content.py
+~~~
+
+~~~powershell
+python checks/check_reconstruction.py --exe .\tools\windows\RoundTrip.exe --fixtures-only
+python checks/check_reconstruction.py --exe .\tools\windows\RoundTrip.exe
+python checks/check_modular_content.py --exe .\tools\windows\RoundTrip.exe
+~~~
+
+Here `--fixtures-only` runs the Phase 2 final check for each workflow and
+verifies the Word comparator. It requires a working CLI. The complete run
+also calls `import PROJECT OUTPUT.docx -Final` with standard input closed.
+The [initial failures](../../docs/milestones/1.0-m3a.md) are now covered by the
+[Phase 3B results](../../docs/milestones/1.0-m3b.md). The 16 workflow cases produce
+eight verified DOCX files and eight expected refusals. Four additional
+CAGE cases test a labeled value, a standalone value, inheritance and a
+blocked normalization edit. The [content tests](../../checks/check_modular_content.py)
+check protected blocks, related payloads, invalid markers and formatting.
+
+For desktop review, add `--review-dir` with a fresh private folder. The
+additional staged-loss test requires the .NET 10 SDK and builds a temporary
+copy that deletes the parts table or changes a chart value before verification.
+
+~~~sh
+python3 checks/check_reconstruction.py --review-dir private/handbook-review
+python3 checks/check_staged_loss.py private/handbook-review
+~~~
+
+The tests create a disposable DOCX from the synthetic shell, give it two
+identically titled headings with distinct bookmarks and bind its checksum
+to the map. They check the project stays unchanged. The Markdown
+report beside `OUTPUT.docx` is `OUTPUT.report.md`. Both successful and
+blocked attempts must identify the workflow, change kind and targets.
+Desktop field review and fault injection run separately.
+
 ### Pending Word cases
 
 For [workflow comparisons](expected/workflows.json), start with a clean
@@ -127,8 +170,8 @@ hand-authored body control with media paths relative to the project root.
 Use metadata/document.md as a separate replacement outline. Check the same
 numbering, exact revision string including the leading zero, and the
 document settings described in the [plan](../../docs/modular-markdown.md).
-The metadata block must never appear as body text. The stale field number
-and post-assembly table deletion require Word reconstruction in Phase 3.
+The metadata block must never appear as body text. Use the stale-number result for the desktop field check. The separate
+fault-injection test covers post-assembly deletion in both modes.
 
 ## First baseline
 

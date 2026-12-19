@@ -10,10 +10,11 @@ evidence. This roadmap sets priorities. Later versions express a proposed
 order, with no delivery dates. The [Markdown authoring reference](markdown-specification.md)
 distinguishes working features from proposals.
 
-**Release 1.0 — [Phase 2D complete](milestones/1.0-m2d.md).** Both builds
-passed the source comparison, workflow and [reference checks](milestones/1.0-m2c.md).
-Next, [Phase 2E](modular-markdown.md#milestone-2-sub-phases) repeats the
-full regression suite on both platforms before Milestone 2 closes.
+**Release 1.0 — Milestone 3 in progress.** [Milestone 2 passed](milestones/1.0-m2.md).
+The [Handbook pilot](milestones/1.0-m3b.md) now supports
+[optional CAGE codes, protected objects and simple formatting](milestones/1.0-m3c.md).
+Next, verify cover values across profile-defined destinations, including
+headers, footers and document properties.
 Use the
 [milestone report template](milestone-report.md) for future reviews.
 

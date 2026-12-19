@@ -18,7 +18,10 @@ The example has no source snapshot, so a draft warning is expected.
 [Final validation](src/RoundTrip/README.md#compare-a-project-with-its-source) requires a source inventory.
 To [assemble the body](src/RoundTrip/README.md#assemble-a-markdown-body), run
 `./tools/windows/RoundTrip.exe flatten fixtures/modular/valid/Handbook handbook.md`.
-Word conversion still uses the single-file workflow.
+[Modular Word import](src/RoundTrip/README.md#import-a-modular-handbook)
+is available for the synthetic pilot with a saved snapshot and map. The
+checked-in outline alone cannot generate Word output. Word export still
+uses the single-file workflow.
 
 ## Check a Word source first
 

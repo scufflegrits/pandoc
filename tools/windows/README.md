@@ -81,7 +81,7 @@ Use the [work PC checklist](../../checks/windows-check/pccheck.md) to record res
 ## Package contents and provenance
 
 - RoundTrip was built from the [converter source](../../src/RoundTrip/)
-  at revision 697dcbc plus the Phase 2C and 2D validation changes in this update
+  at revision 07ffb80 plus the Phase 3B and 3C modular import changes in this update
   with .NET SDK 10.0.405 for Windows x64. The executable is unsigned.
   The bundled runtime is 10.0.16. See [licenses](licenses/) for .NET,
   System.IO.Packaging 8.0.1 and Open XML SDK 3.3.0 notices.

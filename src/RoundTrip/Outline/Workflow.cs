@@ -6,7 +6,7 @@ record Change(string Kind, string Target, Location? Origin = null);
 
 static class Workflow
 {
-    public static void Check(ProjectReader reader, Project project, List<Module> modules, string root,
+    public static SourceInventory? Check(ProjectReader reader, Project project, List<Module> modules, string root,
         bool final, Dictionary<string, Location> media, List<Change> changes, List<Diagnostic> findings)
     {
         if (final)
@@ -17,14 +17,14 @@ static class Workflow
         catch (OutlineError e)
         {
             findings.Add(new("SRC001", "error", e.Origin, e.Message, "Restore the matching original snapshot and map."));
-            return;
+            return null;
         }
         CheckMarkers(modules, map?.Locked ?? [], final, findings, changes);
         if (map == null)
         {
             findings.Add(new("SRC002", "warning", new("document.md", 1),
                 "Draft only. No source inventory was compared.", "Restore .roundtrip before final validation."));
-            return;
+            return null;
         }
 
         foreach (var (key, value) in map.Settings)
@@ -60,6 +60,7 @@ static class Workflow
                 findings.Add(new("MODE001", "error", c.Origin ?? new("document.md", 1),
                     $"Normalization cannot accept {c.Kind} content or settings ({c.Target}).",
                     "Restore the original or choose mode: restructure for intentional edits."));
+        return map;
     }
 
     static void CheckMarkers(List<Module> modules, string[] locked, bool final,

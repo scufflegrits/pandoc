@@ -2,9 +2,13 @@
 
 [Release roadmap](roadmap.md) · Release 1.0
 
-Status — [Milestone 1](milestones/1.0-m1.md) passed. The [outline preview](../src/RoundTrip/README.md#outline-preview),
+Status — [Milestone 1](milestones/1.0-m1.md) and [Milestone 2](milestones/1.0-m2.md) passed. The [outline preview](../src/RoundTrip/README.md#outline-preview),
 [body assembly](milestones/1.0-m2b.md), [reference and media checks](milestones/1.0-m2c.md)
-and [source comparison](milestones/1.0-m2d.md) are available. Word reconstruction and split export remain planned.
+and [source comparison](milestones/1.0-m2d.md) are available. The [Word reconstruction tests](milestones/1.0-m3a.md)
+now pass for the [Phase 3B pilot](milestones/1.0-m3b.md).
+[Phase 3C](milestones/1.0-m3c.md) adds optional CAGE codes, protected
+objects and simple formatting. Wider Word
+coverage and split export remain planned.
 
 The goal is to let an editor move a chapter, promote a subsection or reorder
 appendices by editing one clickable outline. Keep the existing single-file
@@ -93,6 +97,7 @@ mode: restructure
 title: "Pump Handbook"
 subtitle: "Installation and service"
 document_number: "DEMO-001"
+cage_code: "00123"
 revision: "01"
 revision_date: "2026-12-18"
 status: "Draft"
@@ -452,7 +457,7 @@ fails the test, even when total counts match.
 
 ## Milestone 2 sub-phases
 
-Use the [test commands and proposed report contract](../fixtures/modular/README.md#phase-2-assembly-tests)
+Use the [test commands and report contract](../fixtures/modular/README.md#phase-2-assembly-tests)
 to run each group independently. Keep the previous groups passing.
 
 | Sub-phase | Deliverable |

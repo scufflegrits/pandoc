@@ -29,7 +29,7 @@ static class Sections
         var old=source.OfType<Paragraph>().Select(p=>p.ParagraphProperties?.SectionProperties)
             .OfType<SectionProperties>().Append(end).ToList();
         var previous=Array.FindIndex(source,Title);
-        var template=previous<0 ? end : ((Paragraph)source[previous-1]).ParagraphProperties!.SectionProperties!;
+        var template=previous > 0 ? (source[previous-1] as Paragraph)?.ParagraphProperties?.SectionProperties ?? end : end;
         var current=(SectionProperties)template.CloneNode(true);
         var mainSections=output.SelectMany(x=>x.Descendants<SectionProperties>()).Append(current).ToArray();
         foreach(var section in mainSections) section.RemoveAllChildren<PageNumberType>();

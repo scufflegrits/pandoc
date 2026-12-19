@@ -145,6 +145,49 @@ workflow blocks the edit. The comparison identifies changed modules by
 digest. It cannot verify rendered Word content. Keep reports private.
 `flatten` remains a body preview and does not enforce the source comparison.
 
+## Import a modular Handbook
+
+The pilot requires Pandoc 3.13, the Lua filter, `document.md` and a
+[verified source inventory](#compare-a-project-with-its-source). The
+checked-in Handbook only contains Markdown and media. Use the
+[reconstruction tests](../../fixtures/modular/README.md#milestone-3-reconstruction-tests)
+to generate complete disposable examples. For a prepared project, run
+
+~~~powershell
+.\tools\windows\RoundTrip.exe import .\Handbook ".\Rebuilt Handbook.docx" -Final
+~~~
+
+Choose an existing destination folder with both the DOCX and
+`Rebuilt Handbook.report.md` names free. Import refuses a project containing
+both `body.md` and `document.md`. It checks the project, rebuilds a temporary
+copy, verifies the staged Word package and publishes a new file. Review
+the Markdown report on success or refusal. If the report path is unavailable,
+read the console error. Keep reports with the same care as source documents.
+
+Use explicit unique heading and caption IDs, plain one-line paragraphs,
+simple pipe tables, captioned PNGs in `media/`, and the pilot appendix
+styles. Cover edits require a unique standalone plain text value for
+each changed title, document number, revision or marking.
+
+Use optional `cage_code: "00123"` in frontmatter for a synthetic example.
+Omitting the key inherits the source setting. Normalization blocks edits.
+Restructuring can replace an existing standalone code or a single plain
+text value such as `CAGE Code: 00001` on the cover, preserving its label.
+Import requires a matching saved value and does not insert a new cover
+field or perform a registry lookup. The importer
+does not update matching headers, footers or document properties yet.
+
+Use `**bold**`, `*italic*`, simple bullets and decimal steps. Keep each
+paragraph or list item on one line. Nested emphasis, multiline items and
+arbitrary Word formatting remain outside the pilot.
+
+Keep each protected marker on a line by itself. The importer compares the
+saved block and linked package parts with the verified source. Tests cover
+a nested table, a marked figure, a chart and an embedded Word document.
+A missing marker blocks final output. Duplicate or unknown markers block
+draft and final imports. A changed protected object blocks publication.
+Open a copy in Word to update fields and review pagination.
+
 ## Command reference
 
 | Command arguments | Effect |
@@ -154,9 +197,10 @@ digest. It cannot verify rendered Word content. Keep reports private.
 | `outline folder [--report result.json]` | Preview a modular project without changing its Markdown |
 | `export source.docx folder` | Creates a fresh directory with `body.md`, `source.docx`, `source.sha256`, `export-report.md` and extracted media when present |
 | `check folder candidate.md [-Final]` | Validates the candidate against the snapshot and attempts a temporary assembly |
+| `import modular-folder output.docx [-Final]` | Rebuild the supported modular pilot and write a Markdown report |
 | `import folder output.docx [-Final]` | Reads `folder/body.md`, verifies the snapshot and writes a new DOCX |
 
-Place `-Final` last. A failure exits nonzero. Check and import write
+Place `-Final` last. A failure exits nonzero. Single-file check and import write
 `warnings.txt` after initial validation. If validation stops early, the report
 may still belong to a previous run. Read the console diagnostic first.
 Keep `image.lua` beside the built program. Set `PANDOC` to an absolute path

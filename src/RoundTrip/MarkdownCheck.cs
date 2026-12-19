@@ -3,12 +3,14 @@ using DocumentFormat.OpenXml.Wordprocessing;
 
 static class MarkdownCheck
 {
-    public static void Validate(string path, Styles styles)
+    public static void Validate(string path, Styles styles, IReadOnlyList<RoundTrip.Outline.WordHeading>? headings = null)
     {
         var lines = File.ReadAllLines(path).Select((s,i)=>(text:s.Trim(),line:i+1))
             .Where(x=>x.text.Length>0).ToArray();
         var targets=new Dictionary<string,string>();
         var references=new List<(int line,string kind,string id)>();
+        if (headings != null)
+            foreach (var h in headings) targets.TryAdd(h.Id,"Section");
         int toc=0, section=0;
         bool chapter=false;
         string appendix="";

@@ -7,12 +7,13 @@ using Blip = DocumentFormat.OpenXml.Drawing.Blip;
 static class Assembly
 {
     public static void Rebuild(StyleProfile profile,Locked locked,string folder, string token, Body body, MainDocumentPart main, OpenXmlElement[] source,
-        SectionProperties[] sections, MainDocumentPart draft)
+        SectionProperties[] sections, MainDocumentPart draft,
+        IReadOnlyList<RoundTrip.Outline.WordHeading>? headings = null)
     {
         var edited=draft.Document.Body!;
         var refs=new References(token,main,draft);
         string? marking=null;
-        int sub=0;
+        int sub=0, headingIndex=0;
         var nextId = body.Descendants<DocumentFormat.OpenXml.Drawing.Wordprocessing.DocProperties>()
             .Select(d=>d.Id!.Value).DefaultIfEmpty().Max();
         var images = new Dictionary<string,Paragraph>();
@@ -77,7 +78,14 @@ static class Assembly
                 p.RemoveAllChildren<BookmarkEnd>();
                 if(style=="Heading1") sub=0;
                 if(style=="Heading2") sub++;
-                if(!text.Contains(token+"appendix-title="))
+                if (headings != null)
+                {
+                    if (headingIndex >= headings.Count || headings[headingIndex].Title != heading)
+                        throw new InvalidDataException("Unexpected or changed heading in Word draft.");
+                    var h = headings[headingIndex++];
+                    refs.Target(p, h.Id, h.Number, false);
+                }
+                else if(!text.Contains(token+"appendix-title="))
                 {
                     if(appendix && style=="Heading1") slug+="-appendix"+char.ToLowerInvariant(text[^1]);
                     refs.Target(p,slug,(appendix?supplements.Prefix:chapter.ToString())+(style=="Heading2"?"."+sub:""),false);
@@ -173,6 +181,8 @@ static class Assembly
                 throw new InvalidDataException("Misplaced caption or image: "+text);
             output.Add(p.CloneNode(true));
         }
+        if (headings != null && headingIndex != headings.Count)
+            throw new InvalidDataException("Missing heading in Word draft.");
         supplements.Finish();
         if ((section!=2 && section!=0) || chapter==0) throw new InvalidDataException("Missing section markers or chapter");
         foreach (var node in output)

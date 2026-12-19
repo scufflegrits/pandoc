@@ -26,7 +26,7 @@ sealed class ProjectReader(string root)
     const string manifest = "document.md";
     static readonly string[] groups = ["Chapters", "Appendices", "Excluded"];
     static readonly string[] keys = ["format_version","mode","template","title","subtitle","document_number",
-        "revision","revision_date","status","organization","author","prepared_by","approved_by","marking","corporate_logo"];
+        "revision","revision_date","status","organization","cage_code","author","prepared_by","approved_by","marking","corporate_logo"];
     static readonly UTF8Encoding utf8 = new(false, true);
     readonly Dictionary<string, Include> included = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, string[]> directories = new(StringComparer.Ordinal);

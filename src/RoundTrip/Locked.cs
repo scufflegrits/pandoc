@@ -45,6 +45,38 @@ sealed class Locked
         }
     }
 
+    // Preserve each locked block and the parts reachable through its relationships.
+    public Dictionary<string,string> Inventory(MainDocumentPart main) =>
+        originals.ToDictionary(x => x.Key, x => Fingerprint(main, x.Value));
+
+    public static string Fingerprint(MainDocumentPart main, OpenXmlElement block)
+    {
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(
+            System.Security.Cryptography.HashAlgorithmName.SHA256);
+        void Add(string text)
+        {
+            hash.AppendData(System.Text.Encoding.UTF8.GetBytes(text));
+            hash.AppendData([0]);
+        }
+        HashSet<Uri> seen = [];
+        void Visit(OpenXmlPart part)
+        {
+            Add(part.Uri.ToString());
+            if (!seen.Add(part.Uri)) return;
+            Add(part.ContentType);
+            using (var stream = part.GetStream(FileMode.Open, FileAccess.Read))
+                hash.AppendData(System.Security.Cryptography.SHA256.HashData(stream));
+            foreach (var child in part.Parts.OrderBy(x => x.RelationshipId, StringComparer.Ordinal))
+            {
+                Add(child.RelationshipId);
+                Visit(child.OpenXmlPart);
+            }
+        }
+        Add(block.OuterXml);
+        foreach (var id in Relationships(block).Distinct()) Visit(main.GetPartById(id));
+        return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
     public void Project()
     {
         foreach(var (key,node) in originals)

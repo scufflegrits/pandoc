@@ -1,3 +1,4 @@
+using RoundTrip.Outline;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Blip = DocumentFormat.OpenXml.Drawing.Blip;
@@ -35,6 +36,8 @@ var destination = Path.GetFullPath(export ? args[2] : args[1]);
 var folder = export ? destination + ".stage-" + Guid.NewGuid().ToString("N") : destination;
 var token = Guid.NewGuid().ToString("N");
 var projection=new Projection(token);
+ModularImport? modular = args[0] == "import" && File.Exists(Path.Combine(folder, "document.md"))
+    ? new ModularImport(folder, Path.GetFullPath(args[2])) : null;
 var snapshot = Path.Combine(folder, "source.docx");
 var markdown = Path.Combine(folder, "body.md");
 var temp = Directory.CreateTempSubdirectory();
@@ -59,10 +62,16 @@ try
         Directory.CreateDirectory(folder);
         File.Copy(args[1],snapshot);
     }
+    if (modular != null)
+    {
+        modular.Prepare(temp.FullName, final);
+        snapshot = Path.Combine(temp.FullName, "source.docx");
+        markdown = Path.Combine(temp.FullName, "body.md");
+    }
     var hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(snapshot)));
     var map = Path.Combine(folder,"source.sha256");
     if (export) File.WriteAllText(map,hash);
-    else if (File.ReadAllText(map)!=hash) throw new InvalidDataException("Snapshot changed");
+    else if (modular == null && File.ReadAllText(map)!=hash) throw new InvalidDataException("Snapshot changed");
 
     File.Copy(snapshot,scratch);
     Locked locked;
@@ -112,15 +121,17 @@ try
         }
         else
         {
-            MarkdownCheck.Validate(args[0]=="check" ? args[2] : markdown, main.StyleDefinitionsPart!.Styles!);
+            modular?.CaptureLocked(locked, main);
+            modular?.ApplyCover(body, front);
+            MarkdownCheck.Validate(args[0]=="check" ? args[2] : markdown, main.StyleDefinitionsPart!.Styles!, modular?.Headings);
             var input=Draft.Prepare(locked,args[0]=="check"?args[2]:markdown,temp.FullName,token,final,
-                Path.Combine(folder,"warnings.txt"));
+                Path.Combine(modular == null ? folder : temp.FullName,"warnings.txt"));
             var intermediate = Path.Combine(temp.FullName,"edited.docx");
             ConvertFile("-f",dialect+"+raw_html","-t","docx","--sandbox","--lua-filter",
                 Path.Combine(AppContext.BaseDirectory,"image.lua"),"-o",intermediate,
                 input);
             using var edited = WordprocessingDocument.Open(intermediate,false);
-            Assembly.Rebuild(profile,locked,folder, token, body, main, blocks, sections, edited.MainDocumentPart!);
+            Assembly.Rebuild(profile,locked,folder, token, body, main, blocks, sections, edited.MainDocumentPart!, modular?.Headings);
         }
     }
     if (export)
@@ -139,10 +150,12 @@ try
                 throw new InvalidDataException("Lost locked item "+key);
         Directory.Move(folder,destination);
     }
-    if(args[0]=="import") File.Copy(scratch,args[2]);
+    if (modular != null) modular.Publish(scratch);
+    else if(args[0]=="import") File.Copy(scratch,args[2]);
 }
 catch (Exception error)
 {
+    modular?.ReportFailure(error);
     Console.Error.WriteLine(error.Message);
     Environment.ExitCode = 1;
 }

@@ -56,7 +56,9 @@ Use [outline](../src/RoundTrip/README.md#outline-preview) to inspect the
 order, numbering and declared settings. Use [flatten](../src/RoundTrip/README.md#assemble-a-markdown-body)
 to write the body without the settings. [Check](../src/RoundTrip/README.md#check-a-modular-project)
 validates internal links and simple inline image paths across modules.
-Modular Word conversion and logo placement are planned.
+[Modular Word import](../src/RoundTrip/README.md#import-a-modular-handbook)
+supports the synthetic Handbook subset, including simple bullets, decimal
+steps, `**bold**` and `*italic*`. Preserve standalone locked markers exactly. Split export and logo placement are planned.
 
 Put document settings in the YAML header of `document.md`. The example
 uses a relative logo path. Omit that setting to keep the source logo.
@@ -68,6 +70,7 @@ mode: restructure
 template: "pump-handbook"
 title: "Pump Handbook"
 document_number: "DEMO-001"
+cage_code: "00123"
 revision: "01"
 marking: "EXAMPLE ONLY"
 corporate_logo: "media/company-logo.png"
@@ -86,6 +89,10 @@ corporate_logo: "media/company-logo.png"
 
 - [Legacy setup](chapters/legacy.md)
 ```
+
+The optional `cage_code` is text. Quote it to keep leading zeros. The example
+uses a dummy value. Omit the key to keep the source value. See the
+[cover rules](../src/RoundTrip/README.md#import-a-modular-handbook).
 
 Each file starts with one H1 such as `# Verification {#verification}`.
 The outline controls order. Indent by two spaces to nest a file. The
