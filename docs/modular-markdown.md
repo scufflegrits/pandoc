@@ -3,7 +3,7 @@
 [Release roadmap](roadmap.md) · Release 1.0
 
 Status — [Milestone 1](milestones/1.0-m1.md) passed. The [outline preview](../src/RoundTrip/README.md#outline-preview)
-is available. Modular assembly, Word reconstruction and split export remain planned.
+and [Phase 2B body assembly](milestones/1.0-m2b.md) are available. Word reconstruction and split export remain planned.
 
 The goal is to let an editor move a chapter, promote a subsection or reorder
 appendices by editing one clickable outline. Keep the existing single-file

@@ -45,12 +45,15 @@ set PANDOC to the absolute executable path. Use the same build as above.
 ```sh
 python3 checks/check_assembly.py --fixtures-only
 python3 checks/check_assembly.py --phase B
+python3 checks/check_flatten.py
 python3 checks/check_assembly.py
 ```
 
 For the packaged Windows CLI use
 
 ```powershell
+python checks/check_assembly.py --phase B --exe .\tools\windows\RoundTrip.exe
+python checks/check_flatten.py (Resolve-Path .\tools\windows\RoundTrip.exe).Path
 python checks/check_assembly.py --exe .\tools\windows\RoundTrip.exe
 ```
 

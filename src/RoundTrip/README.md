@@ -64,10 +64,29 @@ Exit 2 means invalid command arguments or an unwritable report. A requested
 JSON report includes settings, source locations, headings, excluded files,
 counts and findings. Keep it private if the project contains sensitive data.
 
+## Assemble a Markdown body
+
+From the repository root, choose a new file in an existing folder.
+
+~~~powershell
+.\tools\windows\RoundTrip.exe flatten .\fixtures\modular\valid\Handbook .\handbook.md
+~~~
+
+The output follows the active outline, adjusts heading depth and assigns
+appendix letters. It omits the project settings. Simple inline image links
+point back to local files relative to the output folder. Keep the images
+in place and choose the same drive. No files are copied or overwritten.
+The project root's `body.md` is reserved for single-file conversion.
+
+Exit 2 indicates invalid arguments or destination. Exit 1 indicates a
+project or file operation failure. Exit 0 means assembly succeeded.
+Check links and images separately until cross-file validation is available.
+
 ## Command reference
 
 | Command arguments | Effect |
 | --- | --- |
+| `flatten folder new-output.md` | Write the active Markdown body for review |
 | `outline folder [--report result.json]` | Preview a modular project without changing its Markdown |
 | `export source.docx folder` | Creates a fresh directory with `body.md`, `source.docx`, `source.sha256`, `export-report.md` and extracted media when present |
 | `check folder candidate.md [-Final]` | Validates the candidate against the snapshot and attempts a temporary assembly |

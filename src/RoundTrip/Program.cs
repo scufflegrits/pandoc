@@ -5,6 +5,12 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using W = DocumentFormat.OpenXml.Wordprocessing;
 
+if (args.FirstOrDefault()=="flatten")
+{
+    Environment.ExitCode=RoundTrip.Outline.FlattenCommand.Run(args[1..]);
+    return;
+}
+
 if (args.FirstOrDefault()=="outline")
 {
     if (Console.IsOutputRedirected) Console.OutputEncoding = new System.Text.UTF8Encoding(false);
