@@ -2,15 +2,14 @@
 
 ## Current status
 
-**Release 1.0 · Milestone 3 is in progress. Phase 3E is next.**
+**Release 1.0 · Milestone 3 is in progress. Phase 3F is next.**
 
-[Phase 3D passed](milestones/1.0-m3d.md). The pilot can rebuild a Word
+[Phase 3E passed](milestones/1.0-m3e.md). The pilot can rebuild a Word
 document from a modular Markdown project and keep mapped cover values,
 headers, footers and document properties in sync. A prepared source
 inventory is still required. Automatic split export comes in Milestone 4.
 
-**Next up** — Check that conversion reports explain what changed and
-that a failed publication leaves existing files intact.
+**Next up** — Check field refresh, navigation and layout in desktop Word.
 
 ## Release 1.0 progress
 
@@ -31,14 +30,11 @@ that a failed publication leaves existing files intact.
 | [3B](milestones/1.0-m3b.md) | Rebuild the modular Handbook and verify the staged Word file | ✅ Complete |
 | [3C](milestones/1.0-m3c.md) | Preserve protected objects, CAGE codes and basic formatting | ✅ Complete |
 | [3D](milestones/1.0-m3d.md) | Synchronize mapped cover values, headers, footers and properties | ✅ Complete |
-| 3E | Verify conversion reports and handle publication failures | ⏭️ Next |
-| 3F | Complete the Windows Word review and close Milestone 3 | ⬜ Planned |
+| [3E](milestones/1.0-m3e.md) | Verify conversion reports and handle publication failures | ✅ Complete |
+| 3F | Complete the Windows Word review and close Milestone 3 | ⏭️ Next |
 
 ## What remains
 
-- **Phase 3E** — Check [conversion reports](modular-markdown.md#conversion-report)
-  for successful and blocked builds. Test locked destinations, unwritable
-  folders and interrupted writes. Verify that no partial DOCX is published.
 - **Phase 3F** — Run the full Windows regression suite. In desktop Word,
   check navigation, numbering, links, layout and field refresh. The Phase 3D
   save checks left visual review and independent footer recalculation open.

@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 static class Draft
 {
-    public static string Prepare(Locked locked,string path,string temp,string token,bool final,string report)
+    public static string Prepare(Locked locked,string path,string temp,string token,bool final,string report, Action<string>? onWarning = null)
     {
         var lines=File.ReadAllLines(path);
         var warnings=new List<string>();
@@ -31,7 +31,9 @@ static class Draft
         }
         locked.Validate(lines,warnings);
         File.WriteAllLines(report,warnings);
-        foreach(var warning in warnings) Console.Error.WriteLine(warning);
+        foreach(var warning in warnings)
+            if (onWarning == null) Console.Error.WriteLine(warning);
+            else onWarning(warning);
         if(final && warnings.Count>0) throw new InvalidDataException("Final output blocked by warnings");
         var input=Path.Combine(temp,"draft.md");
         File.WriteAllLines(input,lines);

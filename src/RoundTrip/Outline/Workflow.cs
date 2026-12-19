@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace RoundTrip.Outline;
 
 record Change(string Kind, string Target, Location? Origin = null,
-    string? Before = null, string? After = null)
+    string? Before = null, string? After = null, string? From = null, string? To = null, string? Reason = null)
 {
     public string Description => $"{Kind} {Target}" +
         (After == null ? "" : $" from '{Before ?? "(unset)"}' to '{After}'");
@@ -141,8 +141,10 @@ static class Workflow
             var at = entry?.Origin ?? new Location(source.Path, 1);
             bool unexplained = !omitted && !activePaths.Contains(source.Path);
             string kind = unexplained ? "unresolved" : "removed";
-            changes.Add(new(kind, source.Id, at));
-            foreach (var child in source.Children) changes.Add(new(kind, child, at));
+            string reason = omitted ? "Explicitly excluded in the outline." :
+                unexplained ? "Source section is missing from the outline." : "Section identity changed.";
+            foreach (var id in source.Children.Prepend(source.Id))
+                changes.Add(new(kind, id, at, From:source.Path, To:omitted ? $"Excluded at {at}" : "absent", Reason:reason));
             if (unexplained && !project.Warnings.Any(w => w.Code == "OUT101" && w.Origin?.File == source.Path))
                 findings.Add(new("SRC003", final ? "error" : "warning", at,
                     $"Unaccounted source section '{source.Id}'.", "Restore it or explicitly list it under Excluded."));
@@ -159,7 +161,9 @@ static class Workflow
             }
             bool relocated = source.Parent != parent || source.Group != file.Group ||
                 source.Path != file.Path || moved.Contains(id);
-            if (relocated) changes.Add(new("relocated", id, file.Origin));
+            if (relocated) changes.Add(new("relocated", id, file.Origin,
+                From:$"{source.Group}/{source.Parent ?? "root"} #{Array.IndexOf(map.Sections, source)+1} ({source.Path})",
+                To:$"{file.Group}/{parent ?? "root"} #{current.FindIndex(c => c.Module == module)+1} ({file.Path})"));
             if (!module.Digest.Equals(source.Sha256, StringComparison.OrdinalIgnoreCase))
                 changes.Add(new("edited", id, at));
             else if (!relocated) changes.Add(new("preserved", id, at));

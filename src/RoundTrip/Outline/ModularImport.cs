@@ -6,7 +6,7 @@ namespace RoundTrip.Outline;
 
 record WordHeading(string Title, string Id, string Number, string Style);
 
-sealed class ModularImport(string root, string output)
+sealed partial class ModularImport(string root, string output, string? jsonPath) : IDisposable
 {
     readonly List<Change> changes = [];
     readonly List<Diagnostic> findings = [];
@@ -23,23 +23,20 @@ sealed class ModularImport(string root, string output)
 
     public void Prepare(string temp, bool final)
     {
-        string parent = Path.GetDirectoryName(output)!;
-        if (!Directory.Exists(parent) || Path.GetRelativePath(root, output)
-                .Split(Path.DirectorySeparatorChar)[0].Equals(".roundtrip", StringComparison.OrdinalIgnoreCase))
-            throw new IOException("Choose an existing output folder outside the source snapshot.");
-        if (!output.EndsWith(".docx", StringComparison.OrdinalIgnoreCase) ||
-            File.Exists(output) || Directory.Exists(output) || File.Exists(report) || Directory.Exists(report))
-            throw new IOException("Choose a new .docx and an unused .report.md destination.");
+        isFinal = final;
+        CheckDestinations();
         canReport = true;
         if (File.Exists(Path.Combine(root, "body.md")))
             throw new InvalidDataException("Ambiguous project: found both document.md and body.md.");
         var reader = new ProjectReader(root);
         project = reader.Read();
         var modules = ProjectLayout.Read(reader, project).ToList();
+        sections = modules.SelectMany(m => m.Headings).Select(h => h.Heading).ToList();
         findings.AddRange(project.Warnings);
         Dictionary<string, Location> images = [];
         findings.AddRange(ProjectChecks.Validate(reader, project, modules, root, images, changes));
         var inventory = Workflow.Check(reader, project, modules, root, final, images, changes, findings);
+        source = inventory!;
         var errors = findings.Where(f => f.Severity == "error").ToList();
         if (errors.Count != 0)
             throw new InvalidDataException(string.Join(Environment.NewLine, errors.Select(e => $"{e.Origin}: {e.Message} {e.Fix}")));
@@ -130,51 +127,11 @@ sealed class ModularImport(string root, string output)
                 WordVerification.Check(doc.MainDocumentPart!, lines, Headings, media, originalRefs, changes, protectedBlocks);
             }
             stageName = "publication";
-            using var stream = new FileStream(report, FileMode.CreateNew, FileAccess.Write);
-            canReport = false;
-            try
-            {
-                WriteReport(stream, "Published", null);
-                File.Move(stage, output, false);
-            }
-            catch (Exception e)
-            {
-                stream.SetLength(0);
-                stream.Position = 0;
-                WriteReport(stream, "Blocked", e.Message);
-                throw;
-            }
+            using var reports = StageReports(true);
+            File.Move(stage, output, false);
+            published = true;
+            reports.Publish();
         }
         finally { File.Delete(stage); }
-    }
-
-    public void ReportFailure(Exception error)
-    {
-        if (!canReport) return;
-        try
-        {
-            using var stream = new FileStream(report, FileMode.CreateNew, FileAccess.Write);
-            WriteReport(stream, "Blocked", error.Message);
-        }
-        catch (Exception e) { Console.Error.WriteLine($"Cannot write report: {e.Message}"); }
-    }
-
-    void WriteReport(Stream stream, string outcome, string? error)
-    {
-        using var writer = new StreamWriter(stream, leaveOpen:true);
-        writer.WriteLine($"# Word import — {outcome}");
-        writer.WriteLine();
-        writer.WriteLine($"Stage: {stageName}  ");
-        writer.WriteLine($"Build: {typeof(ModularImport).Assembly.ManifestModule.ModuleVersionId}  ");
-        writer.WriteLine($"Runtime: {Environment.OSVersion}, {pandoc}  ");
-        writer.WriteLine($"Template: {project?.Settings.GetValueOrDefault("template")?.Value ?? "unavailable"} (version unavailable)  ");
-        writer.WriteLine($"Project format: {project?.Settings.GetValueOrDefault("format_version")?.Value ?? "unknown"}  ");
-        writer.WriteLine($"Mode: {project?.Settings["mode"].Value ?? "unknown"}");
-        writer.WriteLine($"Source SHA-256: {source?.SourceSha256 ?? "unverified"}");
-        writer.WriteLine("Word field refresh and pagination pending.");
-        writer.WriteLine();
-        foreach (var c in changes) writer.WriteLine($"- {c.Description} {c.Origin}");
-        foreach (var f in findings) writer.WriteLine($"- {f.Code} {f.Origin} {f.Message} {f.Fix}");
-        if (error != null) writer.WriteLine(error);
     }
 }

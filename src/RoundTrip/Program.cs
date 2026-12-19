@@ -28,6 +28,18 @@ if (args.FirstOrDefault()=="lint")
 
 var final=args.LastOrDefault()=="-Final";
 if(final) args=args[..^1];
+string? importReport = null;
+if (args is ["import", _, _, "--report", var reportPath])
+{
+    if (!File.Exists(Path.Combine(args[1],"document.md")))
+    {
+        Console.Error.WriteLine("--report requires a modular project with document.md.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    importReport = reportPath;
+    args = args[..3];
+}
 if (args.Length != 3 || args[0] is not ("export" or "import" or "check"))
     throw new ArgumentException("export source.docx folder | import folder output.docx | check folder body.md");
 
@@ -37,7 +49,7 @@ var folder = export ? destination + ".stage-" + Guid.NewGuid().ToString("N") : d
 var token = Guid.NewGuid().ToString("N");
 var projection=new Projection(token);
 ModularImport? modular = args[0] == "import" && File.Exists(Path.Combine(folder, "document.md"))
-    ? new ModularImport(folder, Path.GetFullPath(args[2])) : null;
+    ? new ModularImport(folder, Path.GetFullPath(args[2]), importReport) : null;
 var snapshot = Path.Combine(folder, "source.docx");
 var markdown = Path.Combine(folder, "body.md");
 var temp = Directory.CreateTempSubdirectory();
@@ -125,7 +137,8 @@ try
             modular?.ApplyCover(doc, body, front);
             MarkdownCheck.Validate(args[0]=="check" ? args[2] : markdown, main.StyleDefinitionsPart!.Styles!, modular?.Headings);
             var input=Draft.Prepare(locked,args[0]=="check"?args[2]:markdown,temp.FullName,token,final,
-                Path.Combine(modular == null ? folder : temp.FullName,"warnings.txt"));
+                Path.Combine(modular == null ? folder : temp.FullName,"warnings.txt"),
+                modular == null ? null : modular.DraftWarning);
             var intermediate = Path.Combine(temp.FullName,"edited.docx");
             ConvertFile("-f",dialect+"+raw_html","-t","docx","--sandbox","--lua-filter",
                 Path.Combine(AppContext.BaseDirectory,"image.lua"),"-o",intermediate,
@@ -161,6 +174,7 @@ catch (Exception error)
 }
 finally
 {
+    modular?.Dispose();
     temp.Delete(true);
     if (export && Directory.Exists(folder)) Directory.Delete(folder,true);
 }

@@ -186,3 +186,11 @@ The sample, 22 diagnostics, seven protected-object checks and three expected
 warnings matched. Repeat import and relationship renaming compared equal.
 Paragraph deletion, swapped REF instructions, changed image bytes and
 chart removal were detected.
+
+## Publication checks
+
+Run `python checks/check_publication.py` from the repository root. On Windows
+append `--exe tools/windows/RoundTrip.exe`. On the development Mac also run
+`python checks/check_interruption.py` with the SDK and Pandoc available.
+It modifies disposable builds to interrupt publication, simulate a full
+disk and introduce a competing writer.

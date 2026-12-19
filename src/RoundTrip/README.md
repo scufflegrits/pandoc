@@ -162,7 +162,7 @@ Choose an existing destination folder with both the DOCX and
 both `body.md` and `document.md`. It checks the project, rebuilds a temporary
 copy, verifies the staged Word package and publishes a new file. Review
 the Markdown report on success or refusal. If the report path is unavailable,
-read the console error. Keep reports with the same care as source documents.
+read the console error. Add `--report result.json` before `-Final` for an additional machine-readable report at a fresh path. Each file is published separately. After an interruption, check for a verified DOCX without reports and use fresh names to retry. Keep reports with the same care as source documents.
 
 Use explicit unique heading and caption IDs, plain one-line paragraphs,
 simple pipe tables, captioned PNGs in `media/`, and the pilot appendix
@@ -236,7 +236,7 @@ and proposed values, so treat them like the source.
 | `outline folder [--report result.json]` | Preview a modular project without changing its Markdown |
 | `export source.docx folder` | Creates a fresh directory with `body.md`, `source.docx`, `source.sha256`, `export-report.md` and extracted media when present |
 | `check folder candidate.md [-Final]` | Validates the candidate against the snapshot and attempts a temporary assembly |
-| `import modular-folder output.docx [-Final]` | Rebuild the supported modular pilot and write a Markdown report |
+| `import modular-folder output.docx [--report result.json] [-Final]` | Rebuild the supported modular pilot and write a Markdown report |
 | `import folder output.docx [-Final]` | Reads `folder/body.md`, verifies the snapshot and writes a new DOCX |
 
 Place `-Final` last. A failure exits nonzero. Single-file check and import write
