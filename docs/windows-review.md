@@ -1,5 +1,8 @@
 # Windows review
 
+See the [testing strategy](testing-strategy.md) for when to run these checks
+and which results to record.
+
 The Windows x64 pilot checks unsigned execution and two Word round trips for each of two originals. The private kit includes self-contained .NET executables, Pandoc 3.13, Lua, a local style map, the review script and checksums. The repository contains the [runner source](../checks/Invoke-WindowsReview.ps1). The runner expects the other kit files beside it.
 
 ## Before starting

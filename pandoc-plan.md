@@ -408,6 +408,17 @@ Each ends with a review before the next begins.
 
 ## 13. Roadmap
 
+The [release roadmap](docs/roadmap.md) sets priorities and links each
+release to its plan or brief.
+
+The [modular Markdown implementation plan](docs/modular-markdown.md) starts
+with Milestone 0 to establish test fixtures and a single-file baseline
+before implementing the clickable outline, Word reconstruction and split export.
+The first release covers normalization and restructuring with a conversion
+report. Creating a document from a template alone is planned separately.
+
+### Notes for the [unscheduled backlog](docs/backlog.md)
+
 1. Comments in Markdown, between paired markers directly before the paragraph,
    table, or figure they belong to:
 

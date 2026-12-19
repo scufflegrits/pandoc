@@ -37,9 +37,14 @@ Open the rebuilt copy in Word. Select all, update fields and choose **Update ent
 | Edit headings, captions, images, notes or locked objects | [Converter guide](src/RoundTrip/README.md) |
 | Understand what changes or can be lost | [Tradeoffs and evidence](docs/tradeoffs.md) |
 | Run checks and interpret the sample | [Fixture guide](fixtures/README.md) and [answer key](fixtures/expected.md) |
+| Decide what to test on the Mac and Windows | [Testing strategy](docs/testing-strategy.md) |
+| Check whether the CLI runs on a work PC | [Work PC checklist](pccheck.md) |
 | Run the private Windows pilot | [Windows review](docs/windows-review.md) |
 | Rebuild the standalone unsigned launch check | [WindowsCheck](checks/windows-check/README.md) |
-| Review design decisions and remaining milestones | [Project plan](pandoc-plan.md) |
+| See release priorities and planned capabilities | [Release roadmap](docs/roadmap.md) |
+| Explore the proposed offline browser interface | [Local web application plan](docs/web-workspace.md) |
+| Resume development or record a milestone | [Project instructions](AGENTS.md) and [report template](docs/milestone-report.md) |
+| Review design decisions and remaining milestones | [Engineering plan](pandoc-plan.md) and [1.0 implementation plan](docs/modular-markdown.md) |
 
 ## Working with templates
 

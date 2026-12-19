@@ -1,0 +1,13 @@
+# Unscheduled ideas
+
+Use this list for ideas without a release assignment. Add a short description,
+the user benefit and any prerequisite. When an item is scheduled, move it to
+its [release brief](roadmap.md) and remove it here.
+
+| Idea | Benefit | What to settle first |
+| --- | --- | --- |
+| Preserve review comments in Markdown | Keep review notes attached when content moves. | Test comment anchors on paragraphs, tables and figures. See the [marker proposal](../pandoc-plan.md#13-roadmap). |
+| Update references typed as ordinary text | Reduce stale section and caption numbers. | Distinguish a real reference from unrelated prose and flag ambiguous matches. |
+| Preserve tracked changes | Carry review history through conversion. | Define how insertions, deletions and author details survive edits. |
+| Run Windows checks from the Mac with one command | Reduce manual copying and collect results consistently. | Prove the manual package checks and interactive Word session first. |
+| [Optional section prerequisites](document-quality.md#optional-section-prerequisites) | Warn when a site guide omits a directly required procedure. | Use the selected outline. Keep this advisory, one level deep and out of Word. |

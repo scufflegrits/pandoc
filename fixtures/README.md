@@ -1,5 +1,8 @@
 # Fixtures and checks
 
+See the [modular Markdown controls](modular/README.md) for the Milestone 0
+baseline, document comparison probes and the first outline test.
+
 The [sample](sample.md) contains invented pump data. Its [answer key](expected.md) defines the target numbers, references, layout checks and five edits. Keep both files in sync. Run commands from the repository root with the [development prerequisites](../README.md#try-the-sample).
 
 ## Independent count

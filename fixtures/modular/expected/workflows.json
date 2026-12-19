@@ -1,0 +1,11 @@
+[
+  {"case":"unchanged","normalize":"allow","restructure":"allow","report":"preserved","target":"startup"},
+  {"case":"stale-number","sourceEdit":"Display Table 99 for the existing tbl-parts field in Startup","normalize":"allow","restructure":"allow","report":"corrected","target":"tbl-parts"},
+  {"case":"insert","outline":"reorganization/insert.md","normalize":"block","restructure":"allow","report":"added","target":"shutdown"},
+  {"case":"promote","outline":"reorganization/promote.md","normalize":"block","restructure":"allow","report":"relocated","target":"startup"},
+  {"case":"exclude","outline":"reorganization/exclude.md","normalize":"block","restructure":"allow","report":"removed","target":"operation","alsoRemoved":["startup","fig-layout"]},
+  {"case":"retitle","settings":{"title":"Pump Maintenance Handbook","document_number":"DEMO-002"},"normalize":"block","restructure":"allow","report":"edited","target":"document_number"},
+  {"case":"excluded-target","outline":"invalid/excluded-target.md","normalize":"block","restructure":"block","report":"unresolved","target":"maintenance"},
+  {"case":"unlisted","outline":"invalid/unlisted.md","normalize":"block","restructure":"block","report":"unresolved","target":"introduction"},
+  {"case":"unexpected-loss","stagedEdit":"Delete the spare parts table after assembly","normalize":"block","restructure":"block","report":"unresolved","target":"tbl-parts"}
+]

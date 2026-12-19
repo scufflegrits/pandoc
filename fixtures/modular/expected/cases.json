@@ -1,0 +1,51 @@
+{
+  "invalid": {
+    "excluded-target": ["chapters/startup.md", 3, "maintenance", "document.md", 14],
+    "unlisted": ["chapters/introduction.md", "warn draft, block final"],
+    "missing": [
+      5,
+      "absent.md"
+    ],
+    "duplicate": [
+      5,
+      "operation.md",
+      4
+    ],
+    "escape": [
+      5,
+      "../../outside.md"
+    ],
+    "depth": [
+      5,
+      "nesting"
+    ],
+    "cycle": [
+      5,
+      "document.md"
+    ]
+  },
+  "reorganization": {
+    "demote": ["2.2 Maintenance", "2.2.1 Safety checks"],
+    "exclude": ["2 Maintenance", "2.1 Safety checks"],
+    "insert": ["2.2 Shutdown", "3 Maintenance"],
+    "promote": [
+      "3 Startup",
+      "3.1 Safety checks",
+      "4 Maintenance",
+      "4.1 Safety checks"
+    ],
+    "swap": [
+      "A Parts",
+      "A1 Inventory",
+      "B Test Data",
+      "B1 Results"
+    ]
+  },
+  "references": {
+    "shutdown": ["maintenance"],
+    "startup": [
+      "maintenance",
+      "tbl-parts"
+    ]
+  }
+}
