@@ -1,5 +1,9 @@
 # Will RoundTrip run on my work PC?
 
+**Have only the Git checkout?** Follow the [Windows tools guide](tools/windows/README.md)
+to run RoundTrip, Pandoc and a full sample conversion without the private kit.
+For a minimal launch test alone, use the standalone check below.
+
 Use your normal Windows account. Checks A through E test whether the PC
 allows the packaged tools to run. The document test then checks whether
 they work together. No administrator access should be needed.
@@ -22,7 +26,8 @@ if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $expected) {
 
 Look for `Result: program started successfully`. Keep the local path
 private. If blocked, record the message and stop. This tests only the
-standalone .NET executable. Checks C through E and the document test
+standalone .NET executable. The public guide also covers checks C and D
+using the extracted Pandoc path. Check E and the pilot template test
 require the private kit. Keep its own copy of WindowsCheck in place
 because the kit verifies its own checksums.
 

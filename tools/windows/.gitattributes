@@ -1,0 +1,7 @@
+*.exe binary
+*.docx binary
+*.zip binary
+*.gz binary
+*.lua text eol=lf
+SHA256SUMS text eol=lf
+licenses/* text eol=lf
