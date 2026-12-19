@@ -40,6 +40,19 @@ if (args is ["import", _, _, "--report", var reportPath])
     importReport = reportPath;
     args = args[..3];
 }
+SplitExport? split = null;
+if (args is ["export", _, _, "--split", var depth])
+{
+    if (depth == "chapter") depth = "1";
+    if (depth.Length != 1 || depth[0] is < '1' or > '6' || final)
+    {
+        Console.Error.WriteLine("Use --split chapter or --split 1 through 6.");
+        Environment.ExitCode = 1;
+        return;
+    }
+    split = new SplitExport(depth[0] - '0');
+    args = args[..3];
+}
 if (args.Length != 3 || args[0] is not ("export" or "import" or "check"))
     throw new ArgumentException("export source.docx folder | import folder output.docx | check folder body.md");
 
@@ -101,6 +114,7 @@ try
         if (export)
         {
             File.WriteAllText(Path.Combine(folder,"export-report.md"),Review.Accept(blocks)+"\n"+string.Join("\n",locked.Keys.Select(k=>"- Locked "+k)));
+            split?.ReadCover(doc, front);
             while (body.FirstChild != blocks.First()) body.FirstChild!.Remove();
 
             locked.Project();
@@ -109,6 +123,7 @@ try
             foreach(var t in blocks.OfType<W.Table>()) projection.TableBlocks(t);
             foreach (var p in blocks.OfType<W.Paragraph>())
             {
+                split?.Remember(p);
                 if (!Supplements.Project(p,token) && (p.Descendants<FieldCode>().Any() || p.Elements<SimpleField>().Any()))
                 {
                     var visible = string.Concat(p.Descendants<W.Text>().Select(t=>t.Text));
@@ -161,6 +176,7 @@ try
         foreach(var key in locked.Keys)
             if(File.ReadLines(markdown).Count(line=>line==Locked.Marker(key))!=1)
                 throw new InvalidDataException("Lost locked item "+key);
+        split?.Write(folder, hash, locked.Keys.ToArray());
         Directory.Move(folder,destination);
     }
     if (modular != null) modular.Publish(scratch);

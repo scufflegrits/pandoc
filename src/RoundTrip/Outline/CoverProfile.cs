@@ -11,7 +11,7 @@ static class CoverProfile
     record Slot(string Location, string Value, object Identity, Action<string> Write);
 
     public static void Check(WordprocessingDocument doc, SourceInventory map,
-        Dictionary<string,string> expected, Dictionary<string,Setting>? edits = null)
+        Dictionary<string,string> expected, Dictionary<string,Setting>? edits = null, bool extract = false)
     {
         var main = doc.MainDocumentPart ?? throw new InvalidDataException("Missing Word document part.");
         var body = main.Document.Body ?? throw new InvalidDataException("Missing Word body.");
@@ -27,8 +27,9 @@ static class CoverProfile
         List<Action> pending = [];
         foreach (var (key, selectors) in map.CoverMappings!)
         {
+            expected.TryGetValue(key, out string? value);
             if (key is "template" or "mode" or "format_version" or "corporate_logo" ||
-                !expected.TryGetValue(key, out string? value) || string.IsNullOrWhiteSpace(value) ||
+                (!extract && string.IsNullOrWhiteSpace(value)) ||
                 selectors == null || selectors.Length == 0 || selectors.Any(string.IsNullOrWhiteSpace))
                 throw new InvalidDataException($"Invalid or incomplete cover mapping for {key}.");
 
@@ -38,6 +39,12 @@ static class CoverProfile
             var slots = selectors.Select(Resolve).ToList();
             if (slots.Any(s => !used.Add(s.Identity)))
                 throw new InvalidDataException($"Repeated Word destination for {key}.");
+            if (extract)
+            {
+                value = slots[0].Value;
+                if (string.IsNullOrWhiteSpace(value)) throw new InvalidDataException($"Blank {key}.");
+                expected.Add(key, value);
+            }
             if (slots.Any(s => s.Value != value))
                 throw new InvalidDataException($"Conflicting {key}. Expected '{value}'. " +
                     string.Join(", ", slots.Select(s => $"{s.Location} = '{s.Value}'")));

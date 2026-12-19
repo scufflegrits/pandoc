@@ -194,3 +194,11 @@ append `--exe tools/windows/RoundTrip.exe`. On the development Mac also run
 `python checks/check_interruption.py` with the SDK and Pandoc available.
 It modifies disposable builds to interrupt publication, simulate a full
 disk and introduce a competing writer.
+
+## Split export
+
+Run `python checks/check_split.py` after building locally or add
+`--exe tools/windows/RoundTrip.exe` on Windows. Add `--review-dir` with a
+new private directory to keep the synthetic source and both layouts.
+Use `rebuilt1.docx` and `promoted.docx` for the Word review. Expect
+revisions 01 and 02 respectively and Maintenance numbers 3 and 4.

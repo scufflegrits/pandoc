@@ -123,7 +123,7 @@ Keep `source.docx`, `source.sha256` and `document.map.json` together in
 values. A partial or mismatched snapshot blocks even a draft. Keep the
 original files safe. This consistency check assumes a trusted inventory.
 The [synthetic tests](../../fixtures/modular/README.md#phase-2-assembly-tests)
-create temporary inventories. Split export from Word remains planned.
+create temporary inventories. Split export creates the inventory automatically.
 
 Choose a mode in the YAML header of `document.md`.
 
@@ -144,6 +144,37 @@ Review `settings`, `changes` and `findings` in the JSON report even when a
 workflow blocks the edit. The comparison identifies changed modules by
 digest. It cannot verify rendered Word content. Keep reports private.
 `flatten` remains a body preview and does not enforce the source comparison.
+
+## Export a modular Handbook
+
+From the repository root, use a fresh destination for every export.
+
+~~~powershell
+.\tools\windows\RoundTrip.exe export .\Handbook.docx .\Working --split 2
+.\tools\windows\RoundTrip.exe outline .\Working
+.\tools\windows\RoundTrip.exe check .\Working -Final
+.\tools\windows\RoundTrip.exe import .\Working .\Rebuilt.docx -Final
+~~~
+
+Use `--split chapter` or `--split 1` for chapters and appendix titles.
+Depths 2 through 6 also separate headings through that level. Deeper
+headings stay in their parent's file. The depth option does not add Word
+styles to the source template. Preserve the generated heading IDs.
+Images have content-based names so Word can rename its internal parts.
+Keep the hidden `.roundtrip` directory with the project.
+
+Read `export-report.md`. The supported Handbook has a Title tag with
+matching header and property, a labeled document number, revision and
+marking destinations and optional CompanyCode. Conflicting copies stop
+export. Without this profile, expect a draft with missing settings.
+The supplied pump sample demonstrates this limit. A draft check does
+not certify that the source can be rebuilt.
+
+Keep `mode: normalize` for an unchanged rebuild. To change the outline
+or mapped settings, set `mode: restructure` in `document.md`. For example,
+remove the two spaces before Startup to promote it to a chapter. A fresh
+depth-two export will also separate its newly promoted children. After
+editing in Word, export to a new folder. There is no automatic merge.
 
 ## Import a modular Handbook
 
@@ -234,6 +265,7 @@ and proposed values, so treat them like the source.
 | `check folder [--report result.json] [-Final]` | Check a modular draft or validate against its source inventory |
 | `flatten folder new-output.md` | Write the active Markdown body for review |
 | `outline folder [--report result.json]` | Preview a modular project without changing its Markdown |
+| `export source.docx folder --split chapter` | Create a modular project. A number from 1 to 6 also works. |
 | `export source.docx folder` | Creates a fresh directory with `body.md`, `source.docx`, `source.sha256`, `export-report.md` and extracted media when present |
 | `check folder candidate.md [-Final]` | Validates the candidate against the snapshot and attempts a temporary assembly |
 | `import modular-folder output.docx [--report result.json] [-Final]` | Rebuild the supported modular pilot and write a Markdown report |

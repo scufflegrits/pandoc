@@ -2,12 +2,13 @@
 
 ## Current status
 
-**Release 1.0 · Milestone 4 is in progress.**
+**Release 1.0 · Milestone 5 is in progress.**
 
-[Milestone 3 passed](milestones/1.0-m3.md) for the synthetic Handbook.
-Prepared projects rebuild in Word with updated references and reports.
+[Milestone 4 passed](milestones/1.0-m4.md) for the synthetic Handbook.
+Split export builds the outline, section files and source inventory.
+Both layouts survived a save in Windows Word and a fresh export.
 
-**Next up** — Generate the project directly from a Word file.
+**Next up** — Verify the release package and prepare the work PC checks.
 
 ## Release 1.0 progress
 
@@ -17,24 +18,21 @@ Prepared projects rebuild in Word with updated references and reports.
 | [1](#milestone-1-breakdown) | Read a modular outline and preview the document structure | ✅ Complete |
 | [2](#milestone-2-breakdown) | Assemble Markdown and validate content, links and images | ✅ Complete |
 | [3](#milestone-3-breakdown) | Rebuild and verify a Word document | ✅ Complete |
-| [4](#milestone-4-breakdown) | Export Word into separate Markdown files | 🟡 In progress |
-| 5 | Verify release readiness and finish user guides | ⬜ Planned |
+| [4](#milestone-4-breakdown) | Export Word into separate Markdown files | ✅ Complete |
+| [5](#milestone-5-breakdown) | Verify release readiness and finish user guides | 🟡 In progress |
 
-## Milestone 4 breakdown
+## Milestone 5 breakdown
 
 | Phase | Objective | Status |
 | --- | --- | --- |
-| 4A | Export a validated project and compare repeated exports | ⏭️ Next |
-| 4B | Rebuild both layouts and check fresh exports and Word results | ⬜ Planned |
+| 5A | Finish CLI guidance, verify the package and measure Windows performance | ⏭️ Next |
+| 5B | Verify both real templates and workflows on the authorized work PC | ⬜ Planned |
 
 ## What remains
 
-- **Milestone 4** — Generate `document.md`, separate section files, media
-  and the source inventory from Word. Extract recognized cover settings
-  and mappings. Rebuild and export again to check that content survives.
-- **Milestone 5** — Finish CLI help, examples, linter guidance and the
-  Windows checklist. Measure performance, test the distribution package
-  and complete the [release checks](#release-10-boundary).
+- **Phase 5A** — Check local logo placement, help, distribution and performance.
+- **Phase 5B** — Complete the [release checks](#release-10-boundary) on the work PC.
+  Keep the original templates and the resulting documents there.
 
 See the [implementation plan](modular-markdown.md#milestones-15) for the
 detailed sequence and the [testing strategy](testing-strategy.md) for
@@ -89,6 +87,13 @@ Each had one completion report. Milestone 2 follows the original phase plan.
 | [3D](milestones/1.0-m3d.md) | Synchronize mapped cover values, headers, footers and properties | ✅ Complete |
 | [3E](milestones/1.0-m3e.md) | Verify conversion reports and handle publication failures | ✅ Complete |
 | [3F](milestones/1.0-m3.md) | Complete the Windows Word review and close Milestone 3 | ✅ Complete |
+
+### Milestone 4 breakdown
+
+| Phase | Objective | Status |
+| --- | --- | --- |
+| [4A](milestones/1.0-m4.md#phase-4a) | Export a validated project and compare repeated exports | ✅ Complete |
+| [4B](milestones/1.0-m4.md#phase-4b) | Rebuild both layouts and check fresh exports and Word results | ✅ Complete |
 
 ## Future releases
 

@@ -17,7 +17,7 @@ sealed class Projection(string token)
         return line.Replace(@"\[caption needed\]","[caption needed]");
     }
 
-    static string? Key(Paragraph p)=>p.Elements<BookmarkStart>().Select(b=>b.Name?.Value)
+    public static string? Key(Paragraph p)=>p.Elements<BookmarkStart>().Select(b=>b.Name?.Value)
         .FirstOrDefault(v=>v?.StartsWith("Rt_")==true)?[3..].Replace('_','-');
 
     public string CaptionId(Paragraph p)

@@ -2,7 +2,7 @@
 
 RoundTrip exports a Word document to editable Markdown and rebuilds a new DOCX from the edited body and a saved copy of the source. It uses .NET 10, the Open XML SDK, Pandoc 3.13 and Lua.
 
-**Status as of 2026-12-18** — Windows pilot ready. Two Word for Mac cycles produced identical Markdown for each of two synthetic documents built with different template definitions. The original templates still need two cycles each on Windows. Complete package safety checks and loss reporting remain open.
+**Status as of 2026-12-19** — Windows pilot with optional split export. Two Word for Mac cycles produced identical Markdown for each of two synthetic documents built with different template definitions. The original templates still need two cycles each on Windows. Complete package safety checks and loss reporting remain open.
 
 Use the generated example for development. The converter accepts some tracked changes, removes body comments and splits merged data cells. Keep the original DOCX and review the [conversion limits](docs/tradeoffs.md) before editing.
 
@@ -20,8 +20,7 @@ To [assemble the body](src/RoundTrip/README.md#assemble-a-markdown-body), run
 `./tools/windows/RoundTrip.exe flatten fixtures/modular/valid/Handbook handbook.md`.
 [Modular Word import](src/RoundTrip/README.md#import-a-modular-handbook)
 is available for the synthetic pilot with a saved snapshot and map. The
-checked-in outline alone cannot generate Word output. Word export still
-uses the single-file workflow.
+checked-in outline alone cannot generate Word output. Use [split export](src/RoundTrip/README.md#export-a-modular-handbook) to create a complete project from the supported Handbook profile. Omit `--split` for the single-file workflow.
 
 ## Check a Word source first
 

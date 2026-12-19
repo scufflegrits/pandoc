@@ -1,0 +1,176 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
+
+namespace RoundTrip.Outline;
+
+sealed class SplitExport(int depth)
+{
+    readonly Dictionary<string, string> settings = [];
+    readonly Dictionary<string, string[]> mappings = [];
+    readonly Queue<string?> headings = [];
+    readonly HashSet<string> reserved = new(StringComparer.OrdinalIgnoreCase);
+
+    public void ReadCover(WordprocessingDocument doc, Paragraph front)
+    {
+        var tags = front.ElementsBefore().Append(front).SelectMany(p => p.Descendants<Tag>())
+            .Select(t => t.Val?.Value).ToHashSet();
+        if (!tags.Contains("Title")) return;
+        settings.Add("template", "handbook");
+        mappings.Add("title", ["coverTag:Title", "headerTag:Title", "coreTitle"]);
+        mappings.Add("document_number", ["coverCell:Document number", "headerTag:Number"]);
+        mappings.Add("revision", ["coverTag:Revision", "headerTag:Revision", "property:PilotRevision", "footerField:PilotRevision"]);
+        mappings.Add("marking", ["coverTag:Marking", "footerTag:Marking"]);
+        if (tags.Contains("CompanyCode"))
+            mappings.Add("cage_code", ["coverTag:CompanyCode", "headerTag:CompanyCode"]);
+        CoverProfile.Check(doc, new(1, "", settings, [], [], [], mappings), settings, extract:true);
+    }
+
+    public void Remember(Paragraph p)
+    {
+        string style = p.ParagraphProperties?.ParagraphStyleId?.Val?.Value ?? "";
+        string? key = Projection.Key(p);
+        if (key != null) reserved.Add(key);
+        if (Regex.IsMatch(style, @"^(Heading[1-6]|SupplementTitle|Supplement[A-Z]Level[12])$"))
+        {
+            var native = p.Elements<BookmarkStart>().Select(b => b.Name?.Value)
+                .FirstOrDefault(n => n?.StartsWith("_Ref", StringComparison.Ordinal) == true);
+            key ??= native == null ? null : "ref-" + native[4..];
+            if (key != null) reserved.Add(key);
+            headings.Enqueue(key);
+        }
+    }
+
+    string NewId(string title)
+    {
+        string stem = Regex.Replace(title.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+        if (stem.Length == 0) stem = "section";
+        if (stem.Length > 30) stem = stem[..30];
+        string id = stem;
+        for (int n = 2; !reserved.Add(id); n++) id = $"{stem}-{n}";
+        return id;
+    }
+
+    public void Write(string root, string hash, string[] locked)
+    {
+        string body = Path.Combine(root, "body.md");
+        var lines = File.ReadAllLines(body);
+        Dictionary<string, string> names = [];
+        string media = Path.Combine(root, "media");
+        if (Directory.Exists(media))
+        {
+            string original = media + ".original";
+            Directory.Move(media, original);
+            Directory.CreateDirectory(media);
+            foreach (var path in Directory.GetFiles(original))
+            {
+                string name = SourceInventory.Digest(path).ToLowerInvariant() + Path.GetExtension(path).ToLowerInvariant();
+                names.Add(Path.GetFileName(path), name);
+                if (!File.Exists(Path.Combine(media, name))) File.Move(path, Path.Combine(media, name));
+                else File.Delete(path);
+            }
+            Directory.Delete(original);
+        }
+        int end = Array.IndexOf(lines, "<!-- toc:end -->");
+        if (end < 0) throw new InvalidDataException("Missing generated contents boundary.");
+        List<string> outline = ["---", "format_version: 1", "mode: normalize"];
+        outline.AddRange(settings.Select(s => $"{s.Key}: {JsonSerializer.Serialize(s.Value)}"));
+        outline.AddRange(["---", "", "# Chapters", ""]);
+        string group = "chapters";
+        string? file = null;
+        int baseLevel = 0;
+        bool landscape = false;
+        List<string> section = [];
+        void Flush()
+        {
+            if (file == null) return;
+            while (section.Count > 0 && section[^1] == "") section.RemoveAt(section.Count-1);
+            File.WriteAllText(Path.Combine(root, file), string.Join("\n", section) + "\n");
+            section.Clear();
+        }
+
+        foreach (string line in lines.Skip(end + 1))
+        {
+            var h = Regex.Match(line, @"^(#{1,6}) (.+?)(?: \{(appendix(?:-title)?)=[A-Z]\})?$");
+            if (!h.Success)
+            {
+                if (file == null && string.IsNullOrWhiteSpace(line)) continue;
+                if (file == null) throw new InvalidDataException("Move body text under the first chapter before splitting.");
+                if (line == "<!-- section:start orientation=landscape -->") landscape = true;
+                if (line == "<!-- section:end -->") landscape = false;
+                section.Add(Regex.Replace(line, @"(!\[[^\]]*\]\()(?:\./)?media/([^)]+)\)",
+                    m => m.Groups[1].Value + "../media/" + names[Uri.UnescapeDataString(m.Groups[2].Value)] + ")"));
+                continue;
+            }
+            if (!headings.TryDequeue(out string? key)) throw new InvalidDataException("Unexpected projected heading: " + line);
+            string title = h.Groups[2].Value;
+            string id = key ?? NewId(title);
+            bool appendix = h.Groups[3].Value == "appendix-title";
+            if (appendix && group == "chapters")
+            {
+                group = "appendices";
+                outline.AddRange(["", "# Appendices", ""]);
+            }
+            int level = h.Groups[1].Length + (group == "appendices" && !appendix ? 1 : 0);
+            if (level <= depth)
+            {
+                if (landscape) throw new InvalidDataException($"Split at {title} crosses landscape boundaries. Choose a coarser split.");
+                Flush();
+                baseLevel = level;
+                Directory.CreateDirectory(Path.Combine(root, group));
+                string name = Regex.IsMatch(id, "^(con|prn|aux|nul|com[1-9]|lpt[1-9])$", RegexOptions.IgnoreCase)
+                    ? "section-" + id : id;
+                file = $"{group}/{name}.md";
+                ProjectReader.ValidatePath(file, new("body.md", 1));
+                if (File.Exists(Path.Combine(root, file))) throw new InvalidDataException("Duplicate section path " + file);
+                outline.Add(new string(' ', 2*(level-1)) + $"- [{title}]({file})");
+            }
+            if (file == null) throw new InvalidDataException("Start with a chapter heading.");
+            section.Add(new string('#', level-baseLevel+1) + $" {title} {{#{id}}}");
+        }
+        Flush();
+        if (headings.Count != 0) throw new InvalidDataException("A source heading was lost during projection.");
+        File.WriteAllText(Path.Combine(root, "document.md"), string.Join("\n", outline) + "\n");
+        File.Delete(body);
+        string state = Directory.CreateDirectory(Path.Combine(root, ".roundtrip")).FullName;
+        foreach (var name in new[]{"source.docx","source.sha256"})
+            File.Move(Path.Combine(root, name), Path.Combine(state, name));
+        Validate(root, state, hash, locked);
+    }
+
+    void Validate(string root, string state, string hash, string[] locked)
+    {
+        var reader = new ProjectReader(root);
+        var project = reader.Read();
+        var modules = ProjectLayout.Read(reader, project).ToList();
+        List<SourceSection> sections = [];
+        string[] parents = new string[6];
+        foreach (var module in modules)
+        {
+            var f = module.File;
+            string[] ids = module.Headings.Select(h =>
+                ProjectChecks.Identifier.Match(module.Lines[h.Heading.Origin.Line-1]).Groups[1].Value).ToArray();
+            parents[f.Depth] = ids[0];
+            var captions = module.Lines.Where(l => ProjectChecks.Caption.IsMatch(l))
+                .Select(l => ProjectChecks.Identifier.Match(l).Groups[1].Value).Where(id => id.Length > 0);
+            var refs = Regex.Matches(string.Join("\n",module.Lines), @"\]\(#([^)]+)\)").Select(m => m.Groups[1].Value);
+            sections.Add(new(ids[0], f.Path, f.Depth == 0 ? null : parents[f.Depth-1], f.Group,
+                module.Digest, ids[1..], captions.ToArray(), refs.ToArray()));
+        }
+        Dictionary<string, Location> images = [];
+        List<Change> changes = [];
+        var findings = ProjectChecks.Validate(reader, project, modules, root, images, changes);
+        var media = images.ToDictionary(x => x.Key, x => SourceInventory.Digest(reader.ResolveFile(x.Key, x.Value)));
+        var inventory = new SourceInventory(1, hash, settings, sections.ToArray(), media, locked, mappings);
+        File.WriteAllText(Path.Combine(state,"document.map.json"), JsonSerializer.Serialize(inventory,
+            new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true }));
+        Workflow.Check(new ProjectReader(root), project, modules, root, false, images, changes, findings);
+        foreach (var finding in findings)
+        {
+            string message = $"{finding.Origin}: {finding.Message} {finding.Fix}";
+            if (finding.Severity == "error") throw new InvalidDataException(message);
+            File.AppendAllText(Path.Combine(root,"export-report.md"), "\n" + message);
+        }
+    }
+}
