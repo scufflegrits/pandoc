@@ -4,7 +4,29 @@ Use your normal Windows account. Checks A through E test whether the PC
 allows the packaged tools to run. The document test then checks whether
 they work together. No administrator access should be needed.
 
-## Get ready
+## Quick start with just the repository
+
+For check B alone, open PowerShell at the root of your work PC checkout.
+The standalone program is unsigned and needs no SDK, private kit or Word.
+Use it only where your workplace permits unsigned programs.
+
+```powershell
+git pull --ff-only
+$exe = '.\checks\windows-check\WindowsCheck.exe'
+$expected = ((Get-Content -LiteralPath "$exe.sha256" -Raw) -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $expected) {
+    throw 'WindowsCheck checksum mismatch'
+}
+& $exe
+```
+
+Look for `Result: program started successfully`. Keep the local path
+private. If blocked, record the message and stop. This tests only the
+standalone .NET executable. Checks C through E and the document test
+require the private kit. Keep its own copy of WindowsCheck in place
+because the kit verifies its own checksums.
+
+## Get ready for the full kit
 
 1. On the Mac, find `private/WindowsReview-x64.zip` under the repository
    root. The private package is distributed separately from the public code.
