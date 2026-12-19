@@ -38,7 +38,7 @@ Open the rebuilt copy in Word. Select all, update fields and choose **Update ent
 | Understand what changes or can be lost | [Tradeoffs and evidence](docs/tradeoffs.md) |
 | Run checks and interpret the sample | [Fixture guide](fixtures/README.md) and [answer key](fixtures/expected.md) |
 | Decide what to test on the Mac and Windows | [Testing strategy](docs/testing-strategy.md) |
-| Check whether the CLI runs on a work PC | [Work PC checklist](pccheck.md) |
+| Check whether the CLI runs on a work PC | [Work PC checklist](checks/windows-check/pccheck.md) |
 | Run the Windows CLI and a sample from a checkout | [Windows x64 tools](tools/windows/README.md) |
 | Run the private Windows pilot | [Windows review](docs/windows-review.md) |
 | Rebuild the standalone unsigned launch check | [WindowsCheck](checks/windows-check/README.md) |

@@ -1,12 +1,29 @@
 # Will RoundTrip run on my work PC?
 
-**Have only the Git checkout?** Follow the [Windows tools guide](tools/windows/README.md)
-to run RoundTrip, Pandoc and a full sample conversion without the private kit.
-For a minimal launch test alone, use the standalone check below.
+## Test the supplied pump.docx
 
-Use your normal Windows account. Checks A through E test whether the PC
-allows the packaged tools to run. The document test then checks whether
-they work together. No administrator access should be needed.
+The repository includes [pump.docx](../../tools/windows/pump.docx) beside
+`RoundTrip.exe`. Use your regular Windows account. From the repository
+root, run these commands in PowerShell to test the linter alone.
+
+```powershell
+Set-Location .\tools\windows
+Remove-Item Env:ROUNDTRIP_STYLES -ErrorAction SilentlyContinue
+$report = Join-Path $env:TEMP ("pump-" + [guid]::NewGuid() + ".html")
+.\RoundTrip.exe lint .\pump.docx --report $report
+$LASTEXITCODE
+Write-Output $report
+```
+
+Expect exit code 0 and **1 warning** (DOCX201) in section 2, Procedure.
+The sample contains a deliberate tracked edit. Open the printed path and
+look for **1 finding shown**. Each HTML file is a snapshot. After updating
+the executable, generate a new report and open that file.
+
+For the full sample conversion, start at the repository root and follow
+the [Windows tools guide](../../tools/windows/README.md). It uses the same
+`pump.docx` for lint and export. No private kit, style map or file rename
+is needed. Record your results [below](#record-the-results).
 
 ## Quick start with just the repository
 
@@ -102,58 +119,12 @@ runs WindowsCheck and prints the Pandoc version. Look for
 `Launch check only. Template cycles pending.` A new `Review-` folder
 contains `results.txt`. Stop if a checksum fails and obtain a fresh kit.
 
-## Test one document
+## Optional private template review
 
-Use a trusted, disposable copy of a DOCX based on one of the supported
-pilot templates. The kit does not include an original document. Name the
-copy `test.docx`, put it beside the executable and close it in Word.
-For a repeat run, use a fresh extraction folder and another disposable copy.
-
-### Check the Word source
-
-```powershell
-$env:ROUNDTRIP_STYLES = (Resolve-Path .\styles.json).Path
-$env:PANDOC = (Resolve-Path .\pandoc.exe).Path
-.\RoundTrip.exe lint .\test.docx --report .\issues.html
-$LASTEXITCODE
-```
-
-| Exit code | What to do |
-| --- | --- |
-| 0 | Open `issues.html`, review any warnings and continue. |
-| 1 | The linter ran and found document problems. Review the report, correct the copy and repeat with a fresh report name. |
-| 2 | The scan could not finish. Check the error, input path, permissions and style map before retrying. |
-
-The report can contain document text. Keep it with the test copy.
-
-### Export, check and rebuild
-
-Run each block separately. **Continue only if the exit code is 0.**
-Record any warnings, even when the command succeeds.
-
-```powershell
-.\RoundTrip.exe export .\test.docx .\test-export
-$LASTEXITCODE
-```
-
-Check that `test-export\body.md` exists. Leave the snapshot and hash
-in the export folder. For this first test, leave the Markdown unchanged.
-
-```powershell
-.\RoundTrip.exe check .\test-export .\test-export\body.md
-$LASTEXITCODE
-```
-
-```powershell
-.\RoundTrip.exe import .\test-export .\rebuilt.docx
-$LASTEXITCODE
-```
-
-Open `rebuilt.docx` in desktop Word. If Word asks to repair the file or
-load external content, stop and record the prompt. Otherwise compare the
-headings, tables and pictures with the source. This confirms a basic
-round trip. Use the [full Windows review](docs/windows-review.md) for
-field updates, layout checks and two cycles with each template.
+For the private pilot only, use disposable copies of the two supported
+templates and follow the [Windows review](../../docs/windows-review.md).
+The private style map applies to those templates. Keep the public pump
+sample separate.
 
 ## Record the results
 
@@ -176,7 +147,7 @@ where relevant. Remove private paths and document details before sharing.
 
 ## Future checks
 
-The [local web application](docs/web-workspace.md) will need separate
+The [local web application](../../docs/web-workspace.md) will need separate
 checks for packaged Python, a local web server and browser access to
 localhost. Test Word automation separately if needed. The CLI already
 launches Pandoc as a child process during conversion, so record any

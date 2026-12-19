@@ -12,7 +12,8 @@ record LintReport(string Document, List<Finding> Findings)
     public int Info => Findings.Count-Errors-Warnings;
     public string Status => Errors>0 ? "Conversion blockers found" :
         Warnings>0 ? "Review recommended" : "No known blockers found";
-    public string Summary => $"{Status} • {Errors} errors • {Warnings} warnings • {Info} informational";
+    static string CountLabel(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
+    public string Summary => $"{Status} • {CountLabel(Errors, "error")} • {CountLabel(Warnings, "warning")} • {Info} informational";
 }
 
 static class LintCommand

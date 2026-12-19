@@ -59,7 +59,7 @@ function filter(){
   }
   group.hidden=!shown;count+=shown;
  }
- document.getElementById('count').textContent=count+' findings shown';
+ document.getElementById('count').textContent=count+(count===1?' finding shown':' findings shown');
 }
 for(const button of buttons)button.onclick=()=>{
  for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));

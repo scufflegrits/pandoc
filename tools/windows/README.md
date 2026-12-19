@@ -59,11 +59,12 @@ $LASTEXITCODE
 Inspect the report and open the rebuilt document in desktop Word. Expect
 no repair prompt. Check that the table and picture survived. Keep work
 documents and results outside Git. Close this PowerShell window when done.
-Use the [work PC checklist](../../pccheck.md) to record results.
+Use the [work PC checklist](../../checks/windows-check/pccheck.md) to record results.
 
 ## Package contents and provenance
 
-- RoundTrip was built from [revision 3dafbb5](https://github.com/scufflegrits/pandoc/tree/3dafbb5/src/RoundTrip)
+- RoundTrip was built from the [converter source](../../src/RoundTrip/)
+  at revision 72cba43 plus the linter count correction in this update
   with .NET SDK 10.0.405 for Windows x64. The executable is unsigned.
   The bundled runtime is 10.0.16. See [licenses](licenses/) for .NET,
   System.IO.Packaging 8.0.1 and Open XML SDK 3.3.0 notices.

@@ -7,6 +7,11 @@ The [sample](sample.md) contains invented pump data. Its [answer key](expected.m
 
 ## Independent count
 
+To check the linter summary and the HTML report's filtered count, run
+`node checks/check_lint_counts.mjs` after a Debug build. On Windows, use
+`node checks/check_lint_counts.mjs .\tools\windows\RoundTrip.exe` to test
+the packaged build. Node.js is only needed for this development check.
+
 ```sh
 python3 checks/check_sample.py
 ```
