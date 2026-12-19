@@ -54,8 +54,9 @@ Keep exported locked markers intact and with their source project.
 
 Use [outline](../src/RoundTrip/README.md#outline-preview) to inspect the
 order, numbering and declared settings. Use [flatten](../src/RoundTrip/README.md#assemble-a-markdown-body)
-to write the body without the settings. Modular Word conversion, logo placement
-and cross-file reference validation are planned.
+to write the body without the settings. [Check](../src/RoundTrip/README.md#check-a-modular-project)
+validates internal links and simple inline image paths across modules.
+Modular Word conversion and logo placement are planned.
 
 Put document settings in the YAML header of `document.md`. The example
 uses a relative logo path. Omit that setting to keep the source logo.
@@ -93,7 +94,9 @@ Resolve images relative to their Markdown file. The first appendix gets
 letter A and its first local H2 becomes A1. Excluded files stay on disk.
 
 Use `normalize` to preserve identity and structure or `restructure` for
-intentional edits. See [document settings](modular-markdown.md#document-settings)
+intentional edits. [Source comparison](../src/RoundTrip/README.md#compare-a-project-with-its-source)
+uses the saved inventory for omitted settings. An explicit blank marking
+blocks final validation. See [document settings](modular-markdown.md#document-settings)
 for additional cover fields and [outline rules](modular-markdown.md#outline-and-file-rules)
 for validation.
 

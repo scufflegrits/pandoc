@@ -13,6 +13,12 @@ From the repository root, run
 This [outline preview](../../src/RoundTrip/README.md#outline-preview) uses
 only the executable and Markdown. Pandoc extraction is for conversion.
 
+To [check links and images](../../src/RoundTrip/README.md#check-a-modular-project), run
+`.\tools\windows\RoundTrip.exe check .\fixtures\modular\valid\Handbook`.
+Expect a draft warning because this example has no source snapshot.
+See [source comparison](../../src/RoundTrip/README.md#compare-a-project-with-its-source)
+for the requirements of `-Final`.
+
 To assemble the same example, run
 `.\tools\windows\RoundTrip.exe flatten .\fixtures\modular\valid\Handbook .\handbook.md`.
 Choose a new filename each time. See [assembly limits](../../src/RoundTrip/README.md#assemble-a-markdown-body).
@@ -75,7 +81,7 @@ Use the [work PC checklist](../../checks/windows-check/pccheck.md) to record res
 ## Package contents and provenance
 
 - RoundTrip was built from the [converter source](../../src/RoundTrip/)
-  at revision 4898589 plus the Phase 2B assembly changes in this update
+  at revision 697dcbc plus the Phase 2C and 2D validation changes in this update
   with .NET SDK 10.0.405 for Windows x64. The executable is unsigned.
   The bundled runtime is 10.0.16. See [licenses](licenses/) for .NET,
   System.IO.Packaging 8.0.1 and Open XML SDK 3.3.0 notices.

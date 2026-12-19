@@ -7,13 +7,16 @@ record NumberedHeading(string Number, string Title, Location Origin);
 static class OutlineCommand
 {
     static bool FileError(Exception e) => e is IOException or InvalidDataException
-        or ArgumentException or UnauthorizedAccessException or NotSupportedException;
+        or System.Text.RegularExpressions.RegexMatchTimeoutException or ArgumentException or UnauthorizedAccessException or NotSupportedException;
 
-    public static int Run(string[] args)
+    public static int Run(string[] args, bool check)
     {
+        string operation = check ? "check" : "outline";
+        bool final = check && args is [_, .., "-Final"];
+        if (final) args = args[..^1];
         if (args is ["-h" or "--help"] || args is not ([_] or [_, "--report", _]))
         {
-            Console.WriteLine("RoundTrip outline <project-folder> [--report result.json]");
+            Console.WriteLine($"RoundTrip {operation} <project-folder> [--report result.json]{(check ? " [-Final]" : "")}");
             return args is ["-h" or "--help"] ? 0 : 2;
         }
         string? report = args.Length == 3 ? args[2] : null;
@@ -26,6 +29,7 @@ static class OutlineCommand
         List<Include> excluded = [];
         List<Diagnostic> findings = [];
         Dictionary<string, Setting> settings = [];
+        List<Change> changes = [];
         int active = 0;
         try
         {
@@ -33,14 +37,21 @@ static class OutlineCommand
             if (!Directory.Exists(root)) throw new InvalidDataException("Choose a project folder containing document.md.");
             var reader = new ProjectReader(root);
             var project = reader.Read();
-            headings = ProjectLayout.Read(reader, project)
+            var modules = ProjectLayout.Read(reader, project).ToList();
+            headings = modules
                 .SelectMany(module => module.Headings)
                 .Select(item => new NumberedHeading(item.Number, item.Heading.Title, item.Heading.Origin))
                 .ToList();
             settings = project.Settings;
             excluded = project.Files.Where(f => f.Group == "Excluded").ToList();
             active = project.Files.Count - excluded.Count;
-            findings = project.Warnings;
+            findings.AddRange(project.Warnings);
+            if (check)
+            {
+                Dictionary<string, Location> media = [];
+                findings.AddRange(ProjectChecks.Validate(reader, project, modules, root, media, changes));
+                Workflow.Check(reader, project, modules, root, final, media, changes, findings);
+            }
         }
         catch (OutlineError e)
         {
@@ -58,10 +69,12 @@ static class OutlineCommand
                 var result = new
                 {
                     formatVersion = 1,
-                    operation = "outline",
+                    operation,
+                    final,
                     outcome = failed ? "error" : "ok",
                     outputs = new[] { Path.GetFileName(report) },
                     settings,
+                    changes,
                     headings,
                     excluded,
                     counts = new { files = active, headings = headings.Count, excluded = excluded.Count },
@@ -81,10 +94,14 @@ static class OutlineCommand
         foreach (var file in excluded) Console.WriteLine($"Excluded: {file.Path}  {file.Origin}");
         foreach (var (key, item) in settings)
             Console.WriteLine($"{key}: {item.Value}  ({item.Origin?.ToString() ?? "default"})");
+        foreach (var change in changes.Where(c => c.Kind != "preserved"))
+            Console.WriteLine($"{change.Kind}: {change.Target}");
         foreach (var f in findings)
         {
             var output = f.Severity == "error" ? Console.Error : Console.Out;
-            output.WriteLine($"{f.Severity} {f.Code} {f.Origin}: {f.Message} {f.Fix}");
+            string section = f.Section == null ? "" : $" ({f.Section})";
+            output.WriteLine($"{f.Severity} {f.Code} {f.Origin}{section}: {f.Message} {f.Fix}");
+            foreach (var at in f.Related ?? []) output.WriteLine($"  Related: {at}");
         }
         if (failed) return 1;
         static string Count(int n, string noun) => $"{n} {noun}{(n == 1 ? "" : "s")}";

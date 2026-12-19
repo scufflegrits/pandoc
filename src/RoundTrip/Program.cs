@@ -11,10 +11,11 @@ if (args.FirstOrDefault()=="flatten")
     return;
 }
 
-if (args.FirstOrDefault()=="outline")
+bool modularCheck = args is ["check", _, "--report", ..] or ["check", _] or ["check", _, "-Final"];
+if (args.FirstOrDefault()=="outline" || modularCheck)
 {
     if (Console.IsOutputRedirected) Console.OutputEncoding = new System.Text.UTF8Encoding(false);
-    Environment.ExitCode=RoundTrip.Outline.OutlineCommand.Run(args[1..]);
+    Environment.ExitCode=RoundTrip.Outline.OutlineCommand.Run(args[1..], modularCheck);
     return;
 }
 

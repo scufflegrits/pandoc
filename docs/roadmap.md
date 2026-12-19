@@ -10,10 +10,10 @@ evidence. This roadmap sets priorities. Later versions express a proposed
 order, with no delivery dates. The [Markdown authoring reference](markdown-specification.md)
 distinguishes working features from proposals.
 
-**Release 1.0 — [Phase 2B complete](milestones/1.0-m2b.md).** Both builds
-passed the assembly cases from [Phase 2A](milestones/1.0-m2a.md).
-Next, [Phase 2C](modular-markdown.md#milestone-2-sub-phases) will check
-cross-file references and media and identify the source line for each issue.
+**Release 1.0 — [Phase 2D complete](milestones/1.0-m2d.md).** Both builds
+passed the source comparison, workflow and [reference checks](milestones/1.0-m2c.md).
+Next, [Phase 2E](modular-markdown.md#milestone-2-sub-phases) repeats the
+full regression suite on both platforms before Milestone 2 closes.
 Use the
 [milestone report template](milestone-report.md) for future reviews.
 

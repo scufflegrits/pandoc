@@ -46,23 +46,29 @@ static class MarkdownAssembly
     }
 
     // Leave inline code spans alone. Image files remain in the project.
-    static readonly Regex Images = new(
-        @"(?<ticks>`+)[^`]*?\k<ticks>|(?<!\\)!\[[^\]]*\]\((?<path>[^()\s]+)\)",
+    internal static readonly Regex Tokens = new(
+        @"<!--.*?-->|(?<ticks>`+)[^`]*?\k<ticks>|(?<!\\)!\[[^\]]*\]\((?<path>[^()\s]+)\)|(?<![!\\])\[(?<label>[^\]]*)\]\(#(?<id>[^()\s]+)\)",
         RegexOptions.None, TimeSpan.FromSeconds(1));
+
+    internal static string ImagePath(string raw, string folder, string root, Location at)
+    {
+        string decoded = Uri.UnescapeDataString(raw);
+        if (decoded.Contains(':') || decoded.Contains('\\') || Path.IsPathRooted(decoded))
+            throw at.Error($"Expected a local project image: {raw}");
+        string source = Path.GetFullPath(decoded, folder);
+        string relative = Path.GetRelativePath(root, source);
+        if (relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw at.Error($"Image outside project: {raw}");
+        return source;
+    }
 
     static string RebaseImages(string text, string folder, string root, string destination, Location at)
     {
-        return Images.Replace(text, match =>
+        return Tokens.Replace(text, match =>
         {
             var part = match.Groups["path"];
             if (!part.Success) return match.Value;
-            string decoded = Uri.UnescapeDataString(part.Value);
-            if (decoded.Contains(':') || decoded.Contains('\\') || Path.IsPathRooted(decoded))
-                throw at.Error($"Expected a local project image: {part.Value}");
-            string source = Path.GetFullPath(decoded, folder);
-            string relative = Path.GetRelativePath(root, source);
-            if (relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-                throw at.Error($"Image outside project: {part.Value}");
+            string source = ImagePath(part.Value, folder, root, at);
             string path = Path.GetRelativePath(destination, source);
             if (Path.IsPathRooted(path)) throw at.Error("Choose an output location on the same drive as the media.");
             string link = string.Join("/", path.Split(Path.DirectorySeparatorChar).Select(Uri.EscapeDataString));

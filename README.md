@@ -12,6 +12,10 @@ From the repository root, run the [Handbook example](fixtures/modular/valid/Hand
 on Windows with `./tools/windows/RoundTrip.exe outline fixtures/modular/valid/Handbook`
 or from source with `dotnet run --project src/RoundTrip -- outline fixtures/modular/valid/Handbook`.
 The [preview](src/RoundTrip/README.md#outline-preview) reads Markdown only.
+To [check references and images](src/RoundTrip/README.md#check-a-modular-project), run
+`./tools/windows/RoundTrip.exe check fixtures/modular/valid/Handbook`.
+The example has no source snapshot, so a draft warning is expected.
+[Final validation](src/RoundTrip/README.md#compare-a-project-with-its-source) requires a source inventory.
 To [assemble the body](src/RoundTrip/README.md#assemble-a-markdown-body), run
 `./tools/windows/RoundTrip.exe flatten fixtures/modular/valid/Handbook handbook.md`.
 Word conversion still uses the single-file workflow.

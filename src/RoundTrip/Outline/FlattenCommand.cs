@@ -27,7 +27,11 @@ static class FlattenCommand
 
             var reader = new ProjectReader(root);
             var project = reader.Read();
-            var modules = ProjectLayout.Read(reader, project);
+            var modules = ProjectLayout.Read(reader, project).ToList();
+            var errors = ProjectChecks.Validate(reader, project, modules, root);
+            foreach (var error in errors)
+                Console.Error.WriteLine($"{error.Origin} ({error.Section}): {error.Message} {error.Fix}");
+            if (errors.Count != 0) return 1;
             Publish(output, MarkdownAssembly.Lines(modules, root, destination));
             foreach (var warning in project.Warnings)
                 Console.Error.WriteLine($"warning {warning.Code} {warning.Origin}: {warning.Message} {warning.Fix}");

@@ -7,3 +7,6 @@ baselines/
 # Word lock files and macOS metadata
 ~$*
 .DS_Store
+
+# Python check helpers
+__pycache__/

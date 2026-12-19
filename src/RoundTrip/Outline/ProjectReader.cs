@@ -15,7 +15,8 @@ sealed class OutlineError(Location origin, string message) : Exception(message)
     public Location Origin { get; } = origin;
 }
 
-record Diagnostic(string Code, string Severity, Location? Origin, string Message, string Fix);
+record Diagnostic(string Code, string Severity, Location? Origin, string Message, string Fix,
+    string? Section = null, Location[]? Related = null);
 record Setting(string Value, Location? Origin);
 record Include(string Path, string Label, string Group, int Depth, Location Origin);
 record Project(Dictionary<string, Setting> Settings, List<Include> Files, List<Diagnostic> Warnings);
@@ -43,13 +44,26 @@ sealed class ProjectReader(string root)
     {
         if (!path.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
             throw at.Error($"Expected a local Markdown file: {path}");
-        string dir = root;
+        return ResolveFile(path, at);
+    }
+
+    public static void ValidatePath(string path, Location at)
+    {
         foreach (var part in path.Split('/'))
         {
             if (part.Length == 0 || part.EndsWith('.') || part.EndsWith(' ') ||
                 part.Any(char.IsControl) || part.IndexOfAny("<>:\"\\|?*".ToCharArray()) >= 0 ||
                 Regex.IsMatch(part, @"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\.|$)", RegexOptions.IgnoreCase))
                 throw at.Error($"Invalid project path: {path}");
+        }
+    }
+
+    public string ResolveFile(string path, Location at)
+    {
+        ValidatePath(path, at);
+        string dir = root;
+        foreach (var part in path.Split('/'))
+        {
             if (!Directory.Exists(dir)) throw at.Error($"Missing directory for {path}");
             var matches = Entries(dir).Where(f => string.Equals(Path.GetFileName(f), part, StringComparison.OrdinalIgnoreCase)).ToArray();
             if (matches.Length == 0) throw at.Error($"Missing file or folder: {path}");
@@ -190,6 +204,9 @@ sealed class ProjectReader(string root)
             }
         }
     }
+
+    public string ReadText(Include file) => File.ReadAllText(Resolve(file.Path, file.Origin), utf8)
+        .ReplaceLineEndings("\n");
 
     public string[] ReadModule(Include file) => File.ReadAllLines(Resolve(file.Path, file.Origin), utf8);
 }

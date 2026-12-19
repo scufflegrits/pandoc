@@ -56,7 +56,7 @@ The optional [header](../../docs/modular-markdown.md#document-settings)
 supports flat, one-line settings. Use plain strings, single quotes for literal
 values or JSON-style double quotes. The format version is the integer 1.
 Preview shows the declared values or defaults. It does not read a Word
-profile, enforce mode-specific edits or validate references or images yet.
+profile, enforce mode-specific edits or validate references or images. Use the modular check below for links and images.
 
 Exit 0 includes warnings about stale labels and unlisted Markdown files in
 content folders. Exit 1 means the outline or an input file needs correction.
@@ -80,12 +80,76 @@ The project root's `body.md` is reserved for single-file conversion.
 
 Exit 2 indicates invalid arguments or destination. Exit 1 indicates a
 project or file operation failure. Exit 0 means assembly succeeded.
-Check links and images separately until cross-file validation is available.
+Flatten checks links and images before writing. Use check for a JSON report.
+
+## Check a modular project
+
+~~~powershell
+.\tools\windows\RoundTrip.exe check .\fixtures\modular\valid\Handbook --report .\review.json
+~~~
+
+Omit `--report .\review.json` for console output only. Choose a new report
+filename. Exit 0 means no blocking findings, 1 means validation failed and
+2 means invalid usage or a report write failure.
+
+For example, if Startup links to `[Section](#maintenance)` and you move
+Maintenance to Excluded, the report points to the link in Startup and the
+exclusion in `document.md`. Each reference or image finding includes the
+section, project file, line and a suggested fix. Related locations identify
+conflicting IDs or target definitions.
+
+Use unique `{#id}` values on headings and Figure or Table captions. Use
+`[Section](#id)`, `[Table](#id)` or `[Figure](#id)` to check target types.
+A title-based link works only when unambiguous. Word bookmark comparisons
+ignore case, treat hyphens like underscores and compare the first 37 ID
+characters after reserving space for `Rt_`.
+
+Use simple inline images such as `![Layout](../media/layout.png)`. Encode
+spaces as `%20`. The check verifies local file paths, spelling and case.
+It does not inspect image contents or cover all Markdown syntax, such as
+reference-style images or image titles.
+
+### Compare a project with its source
+
+The sample Handbook has no source snapshot. Its draft check warns that no
+source comparison ran. For a project with a source inventory, use
+
+~~~powershell
+.\tools\windows\RoundTrip.exe check .\Handbook --report .\comparison.json -Final
+~~~
+
+Keep `source.docx`, `source.sha256` and `document.map.json` together in
+`Handbook/.roundtrip/`. Check compares the DOCX SHA-256 with both saved
+values. A partial or mismatched snapshot blocks even a draft. Keep the
+original files safe. This consistency check assumes a trusted inventory.
+The [synthetic tests](../../fixtures/modular/README.md#phase-2-assembly-tests)
+create temporary inventories. Split export from Word remains planned.
+
+Choose a mode in the YAML header of `document.md`.
+
+- `normalize` is the default. It blocks changes to source settings, module
+  text, order, hierarchy, paths and media. Text comparison normalizes line
+  endings. Even a Markdown formatting edit can change the module digest.
+- `restructure` allows intentional changes. Keep explicit heading IDs stable
+  when moving files. Put omitted modules under `# Excluded` and keep them
+  on disk so the report distinguishes omissions from missing files.
+
+Omitted settings inherit source values. Final checks require a snapshot,
+title, document number, revision and marking. Unlisted files and missing
+locked markers trigger draft warnings and block final validation.
+Unknown or duplicate locked markers and unmatched landscape section
+boundaries block both. Close each landscape section in the file that opens it.
+
+Review `settings`, `changes` and `findings` in the JSON report even when a
+workflow blocks the edit. The comparison identifies changed modules by
+digest. It cannot verify rendered Word content. Keep reports private.
+`flatten` remains a body preview and does not enforce the source comparison.
 
 ## Command reference
 
 | Command arguments | Effect |
 | --- | --- |
+| `check folder [--report result.json] [-Final]` | Check a modular draft or validate against its source inventory |
 | `flatten folder new-output.md` | Write the active Markdown body for review |
 | `outline folder [--report result.json]` | Preview a modular project without changing its Markdown |
 | `export source.docx folder` | Creates a fresh directory with `body.md`, `source.docx`, `source.sha256`, `export-report.md` and extracted media when present |

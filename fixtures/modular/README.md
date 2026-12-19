@@ -44,19 +44,22 @@ set PANDOC to the absolute executable path. Use the same build as above.
 
 ```sh
 python3 checks/check_assembly.py --fixtures-only
-python3 checks/check_assembly.py --phase B
-python3 checks/check_flatten.py
 python3 checks/check_assembly.py
+python3 checks/check_flatten.py
+python3 checks/check_workflows.py
+python3 checks/check_references.py
 ```
 
 For the packaged Windows CLI use
 
 ```powershell
-python checks/check_assembly.py --phase B --exe .\tools\windows\RoundTrip.exe
-python checks/check_flatten.py (Resolve-Path .\tools\windows\RoundTrip.exe).Path
 python checks/check_assembly.py --exe .\tools\windows\RoundTrip.exe
+python checks/check_flatten.py (Resolve-Path .\tools\windows\RoundTrip.exe).Path
+python checks/check_workflows.py (Resolve-Path .\tools\windows\RoundTrip.exe).Path
+python checks/check_references.py (Resolve-Path .\tools\windows\RoundTrip.exe).Path
 ```
 
+The full run covers phases B, C and D. The three companion scripts add 21 focused checks.
 The [runner](../../checks/check_assembly.py) prepares 48 disposable projects.
 Use `--phase B`, `--phase C` or `--phase D` to isolate a group.
 
@@ -91,7 +94,7 @@ An unsupported command never counts as a correct validation failure.
   [the negative cases](expected/diagnostics.json) for expected tokens,
   section titles and related locations. Report files relative to the project
   and lines starting at 1, including any YAML header.
-- The proposed comparison report uses `changes` entries with `kind` and
+- The comparison report uses `changes` entries with `kind` and
   `target` and effective `settings` entries with a `value`. Report edits
   even when the chosen mode blocks them. The test runner checks the
   decision independently of the report text.
