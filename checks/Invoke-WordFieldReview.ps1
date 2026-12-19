@@ -11,7 +11,8 @@
 param(
     [Parameter(Mandatory)][string]$Source,
     [Parameter(Mandatory)][string]$Output,
-    [ValidateRange(1,5)][int]$Passes=2
+    [ValidateRange(1,5)][int]$Passes=2,
+    [switch]$ReviewHandbook
 )
 $ErrorActionPreference='Stop'
 if (-not $IsWindows) { throw 'Desktop Word on Windows is required.' }
@@ -22,6 +23,7 @@ if ([IO.Path]::GetExtension($inputFile) -ne '.docx' -or [IO.Path]::GetExtension(
     throw 'Use DOCX files for both paths.'
 }
 if ((Test-Path -LiteralPath $report) -or (Test-Path -LiteralPath $target)) { throw 'Choose a fresh output name.' }
+if ($ReviewHandbook -and (Test-Path -LiteralPath "$target.pdf")) { throw 'Choose a fresh PDF path.' }
 $result=[ordered]@{
     status='Failed'
     inputHash=(Get-FileHash -LiteralPath $inputFile).Hash
@@ -65,6 +67,25 @@ try {
                 [ordered]@{code=$item.Code.Text.Trim(); value=$item.Result.Text; locked=$item.Locked}
             })
         })
+    }
+    if ($ReviewHandbook) {
+        $result.footers=@(foreach ($section in $doc.Sections) {
+            foreach ($footer in $section.Footers) {
+                if (!$footer.Exists) { continue }
+                foreach ($item in $footer.Range.Fields) {
+                    if (!$item.Locked -and $item.Update() -eq $false) { throw 'Footer refresh failed' }
+                    [ordered]@{code=$item.Code.Text.Trim(); value=$item.Result.Text}
+                }
+            }
+        })
+        $doc.Repaginate()
+        $result.navigation=@(foreach ($name in 'Rt_maintenance','Rt_tbl_parts') {
+            if (!$doc.Bookmarks.Exists($name)) { throw "Missing bookmark $name" }
+            $range=$doc.Bookmarks.Item($name).Range
+            $range.Select()
+            [ordered]@{name=$name; target=$word.Selection.Text; page=$word.Selection.Information(3)}
+        })
+        $doc.ExportAsFixedFormat("$target.pdf",17)
     }
     $doc.Save()
     $doc.Close([ref]$noSave)

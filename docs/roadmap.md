@@ -2,14 +2,12 @@
 
 ## Current status
 
-**Release 1.0 · Milestone 3 is in progress. Phase 3F is next.**
+**Release 1.0 · Milestone 4 is in progress.**
 
-[Phase 3E passed](milestones/1.0-m3e.md). The pilot can rebuild a Word
-document from a modular Markdown project and keep mapped cover values,
-headers, footers and document properties in sync. A prepared source
-inventory is still required. Automatic split export comes in Milestone 4.
+[Milestone 3 passed](milestones/1.0-m3.md) for the synthetic Handbook.
+Prepared projects rebuild in Word with updated references and reports.
 
-**Next up** — Check field refresh, navigation and layout in desktop Word.
+**Next up** — Generate the project directly from a Word file.
 
 ## Release 1.0 progress
 
@@ -18,26 +16,19 @@ inventory is still required. Automatic split export comes in Milestone 4.
 | [0](#milestone-0-breakdown) | Establish test documents and acceptance criteria | ✅ Complete |
 | [1](#milestone-1-breakdown) | Read a modular outline and preview the document structure | ✅ Complete |
 | [2](#milestone-2-breakdown) | Assemble Markdown and validate content, links and images | ✅ Complete |
-| [3](#milestone-3-breakdown) | Rebuild and verify a Word document | 🟡 In progress |
-| 4 | Export Word into separate Markdown files | ⬜ Planned |
+| [3](#milestone-3-breakdown) | Rebuild and verify a Word document | ✅ Complete |
+| [4](#milestone-4-breakdown) | Export Word into separate Markdown files | 🟡 In progress |
 | 5 | Verify release readiness and finish user guides | ⬜ Planned |
 
-## Milestone 3 breakdown
+## Milestone 4 breakdown
 
 | Phase | Objective | Status |
 | --- | --- | --- |
-| [3A](milestones/1.0-m3a.md) | Build reconstruction tests and confirm the original import failures | ✅ Complete |
-| [3B](milestones/1.0-m3b.md) | Rebuild the modular Handbook and verify the staged Word file | ✅ Complete |
-| [3C](milestones/1.0-m3c.md) | Preserve protected objects, CAGE codes and basic formatting | ✅ Complete |
-| [3D](milestones/1.0-m3d.md) | Synchronize mapped cover values, headers, footers and properties | ✅ Complete |
-| [3E](milestones/1.0-m3e.md) | Verify conversion reports and handle publication failures | ✅ Complete |
-| 3F | Complete the Windows Word review and close Milestone 3 | ⏭️ Next |
+| 4A | Export a validated project and compare repeated exports | ⏭️ Next |
+| 4B | Rebuild both layouts and check fresh exports and Word results | ⬜ Planned |
 
 ## What remains
 
-- **Phase 3F** — Run the full Windows regression suite. In desktop Word,
-  check navigation, numbering, links, layout and field refresh. The Phase 3D
-  save checks left visual review and independent footer recalculation open.
 - **Milestone 4** — Generate `document.md`, separate section files, media
   and the source inventory from Word. Extract recognized cover settings
   and mappings. Rebuild and export again to check that content survives.
@@ -87,6 +78,17 @@ Each had one completion report. Milestone 2 follows the original phase plan.
 | [2E](milestones/1.0-m2.md) | Repeat the full regression suite on macOS and the packaged Windows build | ✅ Complete |
 
 [Milestone 2 report](milestones/1.0-m2.md) · All 48 acceptance cases and 21 additional checks passed on both platforms.
+
+### Milestone 3 breakdown
+
+| Phase | Objective | Status |
+| --- | --- | --- |
+| [3A](milestones/1.0-m3a.md) | Build reconstruction tests and confirm the original import failures | ✅ Complete |
+| [3B](milestones/1.0-m3b.md) | Rebuild the modular Handbook and verify the staged Word file | ✅ Complete |
+| [3C](milestones/1.0-m3c.md) | Preserve protected objects, CAGE codes and basic formatting | ✅ Complete |
+| [3D](milestones/1.0-m3d.md) | Synchronize mapped cover values, headers, footers and properties | ✅ Complete |
+| [3E](milestones/1.0-m3e.md) | Verify conversion reports and handle publication failures | ✅ Complete |
+| [3F](milestones/1.0-m3.md) | Complete the Windows Word review and close Milestone 3 | ✅ Complete |
 
 ## Future releases
 

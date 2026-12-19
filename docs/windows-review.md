@@ -82,3 +82,15 @@ number, visual layout or the completeness of the contents field. Keep the
 JSON private. If Word reports a COM server startup failure, check desktop
 Word for a pending dialog and retry the same input with a new output name.
 Keep the failed JSON for diagnosis.
+
+## Synthetic Handbook review
+
+On the edited complex cover and promoted Startup outputs, run
+`checks/Invoke-WordFieldReview.ps1` with separate fresh `-Output` DOCX
+paths, `-Source`, `-Passes 2 -ReviewHandbook`. This optional switch
+updates footer fields, selects the Maintenance and parts table bookmarks
+and exports a PDF alongside each copy. Run
+`python checks/check_handbook_review.py complex.docx.json promoted.docx.json`
+with the actual output report paths in that order. Inspect both PDFs for
+clipping, chapter numbers, cover and appendix placement and captions.
+Keep copies, PDFs and JSON private.

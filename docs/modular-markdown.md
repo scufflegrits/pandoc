@@ -8,8 +8,7 @@ and [source comparison](milestones/1.0-m2d.md) are available. The [Word reconstr
 now pass for the [Phase 3B pilot](milestones/1.0-m3b.md).
 [Phase 3C](milestones/1.0-m3c.md) adds optional CAGE codes, protected
 objects and simple formatting. [Phase 3D](milestones/1.0-m3d.md) verifies
-mapped cover values, headers, footers and properties. Wider Word
-coverage and split export remain planned.
+mapped cover values, headers, footers and properties. [Milestone 3](milestones/1.0-m3.md) passed the pilot Word review. Split export comes next.
 
 The goal is to let an editor move a chapter, promote a subsection or reorder
 appendices by editing one clickable outline. Keep the existing single-file
