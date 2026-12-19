@@ -1,0 +1,55 @@
+[
+  {
+    "case": "missing-heading",
+    "file": "chapters/startup.md", "line": 3, "section": "Startup",
+    "replace": ["#maintenance", "#servicing"], "token": "servicing"
+  },
+  {
+    "case": "missing-table",
+    "file": "chapters/startup.md", "line": 3, "section": "Startup",
+    "replace": ["#tbl-parts", "#tbl-missing"], "token": "tbl-missing"
+  },
+  {
+    "case": "reference-type",
+    "file": "chapters/startup.md", "line": 3, "section": "Startup",
+    "replace": ["[Table]", "[Figure]"], "token": "tbl-parts"
+  },
+  {
+    "case": "duplicate-heading-id",
+    "file": "chapters/maintenance.md", "line": 3,
+    "replace": ["#service-safety", "#startup-safety"], "token": "startup-safety",
+    "related": ["chapters/startup.md",5]
+  },
+  {
+    "case": "duplicate-caption-id",
+    "file": "appendices/parts.md", "line": 5,
+    "replace": ["#tbl-parts", "#fig-layout"], "token": "fig-layout",
+    "related": ["chapters/operation.md",5]
+  },
+  {
+    "case": "bookmark-collision",
+    "file": "chapters/maintenance.md", "line": 3,
+    "replace": ["#service-safety", "#startup_safety"], "token": "startup_safety",
+    "related": ["chapters/startup.md",5]
+  },
+  {
+    "case": "missing-image",
+    "file": "chapters/operation.md", "line": 3, "section": "Operation",
+    "replace": ["layout.png", "absent.png"], "token": "absent.png"
+  },
+  {
+    "case": "outside-image",
+    "file": "chapters/operation.md", "line": 3, "section": "Operation",
+    "replace": ["../media/layout.png", "../../outside.png"], "token": "outside.png"
+  },
+  {
+    "case": "unclosed-section",
+    "file": "chapters/startup.md", "line": 3, "section": "Startup",
+    "replace": ["Review ", "<!-- section:start orientation=landscape -->\n\nReview "], "token": "section"
+  },
+  {
+    "case": "foreign-locked",
+    "file": "chapters/introduction.md", "line": 3,
+    "replace": ["This handbook covers the pump.", "<!-- locked:chart-0123456789ABCDEF-3 -->"], "token": "locked"
+  }
+]

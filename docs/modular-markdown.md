@@ -449,6 +449,19 @@ fails the test, even when total counts match.
    document in both modes on Windows. Follow the
    [testing strategy](testing-strategy.md) throughout development.
 
+## Milestone 2 sub-phases
+
+Use the [test commands and proposed report contract](../fixtures/modular/README.md#phase-2-assembly-tests)
+to run each group independently. Keep the previous groups passing.
+
+| Sub-phase | Deliverable |
+| --- | --- |
+| 2A | Prepare fixtures and executable acceptance tests. Confirm the CLI rejects the two new command forms for the expected reason. |
+| 2B | Implement body assembly and safe, repeatable flattening. |
+| 2C | Resolve references and media across files. Map diagnostics back to the original section, file and line. |
+| 2D | Compare the edited project with the source inventory. Test workflow rules and report decisions. |
+| 2E | Repeat the full regression suite on macOS and the packaged Windows build. Require all Phase 2 cases to pass. |
+
 ## Later milestone — Create from scratch
 
 See the [create-mode implementation plan](create-mode.md) and the

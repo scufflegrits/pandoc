@@ -37,7 +37,63 @@ junction check, point a test project's subdirectory at a separate synthetic
 content folder using New-Item -ItemType Junction. Including a file through
 that junction must fail at the referring outline line.
 
-## Pending cases
+## Phase 2 assembly tests
+
+From the repository root, use Python 3.10 or later with Pandoc on PATH or
+set PANDOC to the absolute executable path. Use the same build as above.
+
+```sh
+python3 checks/check_assembly.py --fixtures-only
+python3 checks/check_assembly.py --phase B
+python3 checks/check_assembly.py
+```
+
+For the packaged Windows CLI use
+
+```powershell
+python checks/check_assembly.py --exe .\tools\windows\RoundTrip.exe
+```
+
+The [runner](../../checks/check_assembly.py) prepares 48 disposable projects.
+Use `--phase B`, `--phase C` or `--phase D` to isolate a group.
+
+| Group | Cases | What must hold |
+| --- | ---: | --- |
+| B | 8 | Flatten the Handbook and five edited outlines, produce identical bytes twice and preserve existing output. |
+| C | 16 | Resolve cross-file links and media, handle renames and code fences, report both ends of conflicts and reject a broken flatten without writing output. |
+| D | 24 | Enforce source integrity, metadata, locked markers, section boundaries, draft and final rules and seven paired workflow decisions. |
+
+Exit 0 means all selected checks passed. Exit 1 means failed assertions or
+missing modular commands. Exit 2 means the setup or harness failed. The
+fixture-only run builds the inputs and tests the comparison helpers without
+running RoundTrip. It cannot establish feature support. The normal run first
+checks that the Phase 1 Handbook preview works. When it sees the legacy usage
+exception, it reports the command once and marks the dependent cases blocked.
+An unsupported command never counts as a correct validation failure.
+
+### Test contract
+
+- Pandoc creates a temporary DOCX from [the reviewed body](expected/flat.md).
+  The [map fixture](expected/source-map.json) supplies section identities,
+  settings and expected links. The runner fills in SHA-256 values before
+  applying edits. Text hashes use UTF-8 with LF endings. The temporary
+  DOCX is a source integrity control for Phase 2. It has no corporate
+  template, approval data or Word-rendered field results.
+- `flatten PROJECT OUTPUT.md` writes only the assembled body. Compare exact
+  text after normalizing line endings. Resolve image links from the output
+  folder. On refusal, preserve all existing files and identify the problem.
+- `check PROJECT --report FILE.json [-Final]` uses the outline report's
+  version 1 envelope. A blocked validation returns 1 and an error finding.
+  Include a code, severity, message, fix and source location. Refer to
+  [the negative cases](expected/diagnostics.json) for expected tokens,
+  section titles and related locations. Report files relative to the project
+  and lines starting at 1, including any YAML header.
+- The proposed comparison report uses `changes` entries with `kind` and
+  `target` and effective `settings` entries with a `value`. Report edits
+  even when the chosen mode blocks them. The test runner checks the
+  decision independently of the report text.
+
+### Pending Word cases
 
 For [workflow comparisons](expected/workflows.json), start with a clean
 Handbook Word control and the settings in metadata/document.md. Apply any
@@ -65,8 +121,8 @@ hand-authored body control with media paths relative to the project root.
 Use metadata/document.md as a separate replacement outline. Check the same
 numbering, exact revision string including the leading zero, and the
 document settings described in the [plan](../../docs/modular-markdown.md).
-The metadata block must never appear as body text. These cases are pending
-until their corresponding commands are implemented.
+The metadata block must never appear as body text. The stale field number
+and post-assembly table deletion require Word reconstruction in Phase 3.
 
 ## First baseline
 

@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "settings": {
+    "title": "Pump Handbook",
+    "document_number": "DEMO-001",
+    "revision": "01",
+    "marking": "EXAMPLE ONLY"
+  },
+  "sections": [
+    {"id":"introduction","path":"chapters/introduction.md","parent":null,"group":"Chapters"},
+    {"id":"operation","path":"chapters/operation.md","parent":null,"group":"Chapters","captions":["fig-layout"]},
+    {"id":"startup","path":"chapters/startup.md","parent":"operation","group":"Chapters","headings":["startup-safety"],"references":["maintenance","tbl-parts"]},
+    {"id":"maintenance","path":"chapters/maintenance.md","parent":null,"group":"Chapters","headings":["service-safety"]},
+    {"id":"test-data","path":"appendices/test-data.md","parent":null,"group":"Appendices","headings":["results"]},
+    {"id":"parts","path":"appendices/parts.md","parent":null,"group":"Appendices","headings":["inventory"],"captions":["tbl-parts"]}
+  ],
+  "media": ["media/layout.png"],
+  "locked": []
+}

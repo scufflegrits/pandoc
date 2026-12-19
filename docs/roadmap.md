@@ -10,9 +10,11 @@ evidence. This roadmap sets priorities. Later versions express a proposed
 order, with no delivery dates. The [Markdown authoring reference](markdown-specification.md)
 distinguishes working features from proposals.
 
-**Release 1.0 — [Milestone 1 passed](milestones/1.0-m1.md).** Both builds
-passed the [Milestone 0 baseline](milestones/1.0-m0.md) and outline checks.
-Milestone 2 is ready to start with Markdown assembly and validation. Use the
+**Release 1.0 — [Phase 2A complete](milestones/1.0-m2a.md).** Both builds
+passed the [Milestone 0 baseline](milestones/1.0-m0.md) and
+[Milestone 1 outline checks](milestones/1.0-m1.md). The new acceptance
+cases are red. Start [Phase 2B](modular-markdown.md#milestone-2-sub-phases)
+with Handbook flattening. Use the
 [milestone report template](milestone-report.md) for future reviews.
 
 | Release | User outcome | Stopping point |
