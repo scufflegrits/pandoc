@@ -122,7 +122,7 @@ try
         else
         {
             modular?.CaptureLocked(locked, main);
-            modular?.ApplyCover(body, front);
+            modular?.ApplyCover(doc, body, front);
             MarkdownCheck.Validate(args[0]=="check" ? args[2] : markdown, main.StyleDefinitionsPart!.Styles!, modular?.Headings);
             var input=Draft.Prepare(locked,args[0]=="check"?args[2]:markdown,temp.FullName,token,final,
                 Path.Combine(modular == null ? folder : temp.FullName,"warnings.txt"));

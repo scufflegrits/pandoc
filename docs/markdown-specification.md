@@ -103,7 +103,9 @@ letter A and its first local H2 becomes A1. Excluded files stay on disk.
 Use `normalize` to preserve identity and structure or `restructure` for
 intentional edits. [Source comparison](../src/RoundTrip/README.md#compare-a-project-with-its-source)
 uses the saved inventory for omitted settings. An explicit blank marking
-blocks final validation. See [document settings](modular-markdown.md#document-settings)
+blocks final validation. With [mapped cover values](../src/RoundTrip/README.md#mapped-cover-values),
+set each value once in YAML. The same revision can populate a tagged cover
+control, header, custom property and footer field. See [document settings](modular-markdown.md#document-settings)
 for additional cover fields and [outline rules](modular-markdown.md#outline-and-file-rules)
 for validation.
 

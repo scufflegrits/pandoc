@@ -108,12 +108,14 @@ root, check the synthetic controls first, then run the import tests.
 python3 checks/check_reconstruction.py --fixtures-only
 python3 checks/check_reconstruction.py
 python3 checks/check_modular_content.py
+python3 checks/check_cover.py
 ~~~
 
 ~~~powershell
 python checks/check_reconstruction.py --exe .\tools\windows\RoundTrip.exe --fixtures-only
 python checks/check_reconstruction.py --exe .\tools\windows\RoundTrip.exe
 python checks/check_modular_content.py --exe .\tools\windows\RoundTrip.exe
+python checks/check_cover.py --exe .\tools\windows\RoundTrip.exe
 ~~~
 
 Here `--fixtures-only` runs the Phase 2 final check for each workflow and
@@ -126,9 +128,13 @@ CAGE cases test a labeled value, a standalone value, inheritance and a
 blocked normalization edit. The [content tests](../../checks/check_modular_content.py)
 check protected blocks, related payloads, invalid markers and formatting.
 
+The [cover suite](../../checks/check_cover.py) checks synchronized updates,
+inherited settings, conflicting copies and invalid selectors. It includes
+both simple fields and the run-based form Word can write on save.
+
 For desktop review, add `--review-dir` with a fresh private folder. The
 additional staged-loss test requires the .NET 10 SDK and builds a temporary
-copy that deletes the parts table or changes a chart value before verification.
+copy that changes a mapped header, deletes the parts table or changes a chart value before verification.
 
 ~~~sh
 python3 checks/check_reconstruction.py --review-dir private/handbook-review

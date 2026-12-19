@@ -2,7 +2,12 @@ using System.Text.RegularExpressions;
 
 namespace RoundTrip.Outline;
 
-record Change(string Kind, string Target, Location? Origin = null);
+record Change(string Kind, string Target, Location? Origin = null,
+    string? Before = null, string? After = null)
+{
+    public string Description => $"{Kind} {Target}" +
+        (After == null ? "" : $" from '{Before ?? "(unset)"}' to '{After}'");
+}
 
 static class Workflow
 {
@@ -36,7 +41,11 @@ static class Workflow
         {
             if (key is "format_version" or "mode") continue;
             if (!map.Settings.TryGetValue(key, out var old) || old != setting.Value)
-                changes.Add(new("edited", key, setting.Origin));
+                changes.Add(new("edited", key, setting.Origin, old, setting.Value));
+            if (map.CoverMappings != null && old != setting.Value &&
+                (!map.CoverMappings.ContainsKey(key) || string.IsNullOrWhiteSpace(setting.Value)))
+                findings.Add(new("META002", "error", setting.Origin,
+                    $"Cannot apply blank or unmapped setting {key}.", "Restore the source value or use a mapped nonblank field."));
         }
         foreach (var key in new[] { "title", "document_number", "revision", "marking" })
         {

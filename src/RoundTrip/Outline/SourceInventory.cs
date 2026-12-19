@@ -11,7 +11,8 @@ record SourceSection(string Id, string Path, string? Parent, string Group, strin
 }
 
 record SourceInventory(int FormatVersion, string SourceSha256, Dictionary<string, string> Settings,
-    SourceSection[] Sections, Dictionary<string, string> Media, string[] Locked)
+    SourceSection[] Sections, Dictionary<string, string> Media, string[] Locked,
+    Dictionary<string,string[]>? CoverMappings = null)
 {
     public static string Digest(string path)
     {
@@ -59,6 +60,19 @@ record SourceInventory(int FormatVersion, string SourceSha256, Dictionary<string
         if (!actual.Equals(map.SourceSha256, StringComparison.OrdinalIgnoreCase))
             throw at.Error("The source map belongs to a different DOCX.");
         map.Validate(at);
+        if (map.CoverMappings != null)
+        {
+            try
+            {
+                using var package = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(
+                    reader.ResolveFile(doc.File, doc), false);
+                CoverProfile.Check(package, map, map.Settings);
+            }
+            catch (Exception e) when (e is InvalidDataException or DocumentFormat.OpenXml.Packaging.OpenXmlPackageException)
+            {
+                throw doc.Error(e.Message);
+            }
+        }
         return map;
     }
 

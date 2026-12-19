@@ -166,7 +166,9 @@ read the console error. Keep reports with the same care as source documents.
 
 Use explicit unique heading and caption IDs, plain one-line paragraphs,
 simple pipe tables, captioned PNGs in `media/`, and the pilot appendix
-styles. Cover edits require a unique standalone plain text value for
+styles. For a project with [cover mappings](#mapped-cover-values), review
+the proposed values in `check` before import. Without a mapping profile,
+cover edits require a unique standalone plain text value for
 each changed title, document number, revision or marking.
 
 Use optional `cage_code: "00123"` in frontmatter for a synthetic example.
@@ -174,8 +176,8 @@ Omitting the key inherits the source setting. Normalization blocks edits.
 Restructuring can replace an existing standalone code or a single plain
 text value such as `CAGE Code: 00001` on the cover, preserving its label.
 Import requires a matching saved value and does not insert a new cover
-field or perform a registry lookup. The importer
-does not update matching headers, footers or document properties yet.
+field or perform a registry lookup. Only explicitly mapped destinations
+are updated in headers, footers and document properties.
 
 Use `**bold**`, `*italic*`, simple bullets and decimal steps. Keep each
 paragraph or list item on one line. Nested emphasis, multiline items and
@@ -187,6 +189,43 @@ a nested table, a marked figure, a chart and an embedded Word document.
 A missing marker blocks final output. Duplicate or unknown markers block
 draft and final imports. A changed protected object blocks publication.
 Open a copy in Word to update fields and review pagination.
+
+### Mapped cover values
+
+Edit the values in the YAML header of `document.md`. Keep the source
+inventory unchanged. The optional `coverMappings` object in the trusted
+`.roundtrip/document.map.json` records which Word locations belong to
+each setting. It is separate from the paragraph style map. This fragment
+shows the synthetic profile used in [the cover tests](../../checks/check_cover.py).
+
+~~~json
+{
+  "coverMappings": {
+    "title": ["coverTag:Title", "headerTag:Title", "coreTitle"],
+    "document_number": ["coverCell:Document number", "headerTag:Number"],
+    "revision": ["coverTag:Revision", "headerTag:Revision", "property:PilotRevision", "footerField:PilotRevision"],
+    "marking": ["coverTag:Marking", "footerTag:Marking"],
+    "cage_code": ["coverTag:CompanyCode", "headerTag:CompanyCode"]
+  }
+}
+~~~
+
+| Selector | Word destination |
+| --- | --- |
+| `coverTag`, `headerTag`, `footerTag` | A content control with the exact tag in the cover, a referenced header or a referenced footer |
+| `coverCell` | The second cell of a two-cell cover row whose first cell exactly matches the label |
+| `coreTitle` | The built-in Title property |
+| `property` | A named custom text property |
+| `footerField` | A simple or run-based DOCPROPERTY field in a referenced footer, paired with the same custom property on that setting |
+
+Each selector must resolve once. Use a single text node for a control,
+cell or field result. Data-bound controls, nested fields and split result
+text are outside this pilot. The importer preserves field instructions.
+A missing location, conflicting source values or edits to an unmapped
+setting block the operation. Resolve conflicts in the source before
+creating a new inventory. The importer checks all mapped destinations
+again after saving and before publishing. Reports can include original
+and proposed values, so treat them like the source.
 
 ## Command reference
 

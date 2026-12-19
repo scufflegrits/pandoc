@@ -11,10 +11,10 @@ order, with no delivery dates. The [Markdown authoring reference](markdown-speci
 distinguishes working features from proposals.
 
 **Release 1.0 — Milestone 3 in progress.** [Milestone 2 passed](milestones/1.0-m2.md).
-The [Handbook pilot](milestones/1.0-m3b.md) now supports
-[optional CAGE codes, protected objects and simple formatting](milestones/1.0-m3c.md).
-Next, verify cover values across profile-defined destinations, including
-headers, footers and document properties.
+The [Phase 3D cover pilot](milestones/1.0-m3d.md) synchronizes mapped
+values across the cover, headers, footers and document properties.
+Next, check conversion reports and publication failures before the
+Windows navigation and visual review.
 Use the
 [milestone report template](milestone-report.md) for future reviews.
 

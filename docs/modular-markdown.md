@@ -7,7 +7,8 @@ Status — [Milestone 1](milestones/1.0-m1.md) and [Milestone 2](milestones/1.0-
 and [source comparison](milestones/1.0-m2d.md) are available. The [Word reconstruction tests](milestones/1.0-m3a.md)
 now pass for the [Phase 3B pilot](milestones/1.0-m3b.md).
 [Phase 3C](milestones/1.0-m3c.md) adds optional CAGE codes, protected
-objects and simple formatting. Wider Word
+objects and simple formatting. [Phase 3D](milestones/1.0-m3d.md) verifies
+mapped cover values, headers, footers and properties. Wider Word
 coverage and split export remain planned.
 
 The goal is to let an editor move a chapter, promote a subsection or reorder
@@ -161,6 +162,10 @@ profiles. The larger example shows optional fields to add as the profiles
 support them. Emit only recognized fields actually present in the source.
 Treat `template` as the profile identifier. Changing it does not migrate a
 document. A cover revision is separate from the revision history in the body.
+
+The [current importer](../src/RoundTrip/README.md#mapped-cover-values)
+reads an explicit profile from the source map. Automatic extraction is
+planned for split export.
 
 Each supported profile specifies how to find a value and its copies. For
 example, a title might use a tagged content control, the document number

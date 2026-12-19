@@ -83,12 +83,17 @@ sealed class ModularImport(string root, string output)
         protectedBlocks = locked.Inventory(main);
     }
 
-    public void ApplyCover(Body body, Paragraph front)
+    public void ApplyCover(WordprocessingDocument doc, Body body, Paragraph front)
     {
         foreach (var field in body.Descendants<SimpleField>())
         {
             var match = Regex.Match(field.Instruction?.Value ?? "", @"^\s*REF\s+Rt_(\w+)");
             if (match.Success) originalRefs[match.Groups[1].Value] = field.InnerText;
+        }
+        if (source.CoverMappings != null)
+        {
+            CoverProfile.Check(doc, source, source.Settings, project.Settings);
+            return;
         }
         var cover = body.Elements<Paragraph>().TakeWhile(p => p != front).Append(front).ToList();
         var edits = new Dictionary<Text,string>();
@@ -119,7 +124,11 @@ sealed class ModularImport(string root, string output)
         {
             using (staged) input.CopyTo(staged);
             using (var doc = WordprocessingDocument.Open(stage, false))
+            {
+                if (source.CoverMappings != null)
+                    CoverProfile.Check(doc, source, project.Settings.ToDictionary(x => x.Key, x => x.Value.Value));
                 WordVerification.Check(doc.MainDocumentPart!, lines, Headings, media, originalRefs, changes, protectedBlocks);
+            }
             stageName = "publication";
             using var stream = new FileStream(report, FileMode.CreateNew, FileAccess.Write);
             canReport = false;
@@ -164,7 +173,7 @@ sealed class ModularImport(string root, string output)
         writer.WriteLine($"Source SHA-256: {source?.SourceSha256 ?? "unverified"}");
         writer.WriteLine("Word field refresh and pagination pending.");
         writer.WriteLine();
-        foreach (var c in changes) writer.WriteLine($"- {c.Kind} {c.Target} {c.Origin}");
+        foreach (var c in changes) writer.WriteLine($"- {c.Description} {c.Origin}");
         foreach (var f in findings) writer.WriteLine($"- {f.Code} {f.Origin} {f.Message} {f.Fix}");
         if (error != null) writer.WriteLine(error);
     }

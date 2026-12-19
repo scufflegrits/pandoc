@@ -1,4 +1,4 @@
-"""Damage a table or chart in a disposable test build, never in the distributed program."""
+"""Damage a header, table or chart in a disposable test build, never in the distributed program."""
 import argparse
 import json
 import os
@@ -7,6 +7,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
+from check_cover import check_cover
 from check_modular_content import check_content
 from check_assembly import ROOT, Case, arrange, digest, invoke, prepare, require, snapshot, write
 
@@ -17,7 +18,12 @@ FAULT = """
     {
         using var damaged = WordprocessingDocument.Open(scratch, true);
         var main = damaged.MainDocumentPart!;
-        if (main.ChartParts.SingleOrDefault() is {} chart)
+        if (main.HeaderParts.FirstOrDefault(h => h.Header.Descendants<W.Tag>().Any()) is {} header)
+        {
+            header.Header.Descendants<W.Text>().First().Text = "BAD TITLE";
+            header.Header.Save();
+        }
+        else if (main.ChartParts.SingleOrDefault() is {} chart)
         {
             var point = chart.ChartSpace.Descendants<DocumentFormat.OpenXml.Drawing.Charts.NumericValue>().First();
             point.Text = "999";
@@ -64,6 +70,7 @@ def main():
         subprocess.run(["dotnet", "build", src, "-p:NuGetAudit=false", "-p:UseSharedCompilation=false"],
                        check=True, timeout=90)
         check_content(["dotnet", src/"bin/Debug/net10.0/RoundTrip.dll"], damaged=True)
+        check_cover(["dotnet", src/"bin/Debug/net10.0/RoundTrip.dll"], damaged=True)
         for mode in ("normalize", "restructure"):
             test(src/"bin/Debug/net10.0/RoundTrip.dll", args.review_dir/f"unchanged-{mode}.docx", directory, mode)
 

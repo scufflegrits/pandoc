@@ -95,7 +95,7 @@ static class OutlineCommand
         foreach (var (key, item) in settings)
             Console.WriteLine($"{key}: {item.Value}  ({item.Origin?.ToString() ?? "default"})");
         foreach (var change in changes.Where(c => c.Kind != "preserved"))
-            Console.WriteLine($"{change.Kind}: {change.Target}");
+            Console.WriteLine(change.Description);
         foreach (var f in findings)
         {
             var output = f.Severity == "error" ? Console.Error : Console.Out;
