@@ -54,7 +54,7 @@ because the kit verifies its own checksums.
    root. The private package is distributed separately from the public code.
 2. Transfer the ZIP by an approved method to a Windows x64 PC. Extract
    **all files** into a fresh, writable local folder. Keep the kit, documents
-   and results private. The kit contains template-specific information.
+   and results private. The refreshed kit includes synthetic probes only.
 3. Open PowerShell 7.4 or later in the extracted folder containing
    `RoundTrip.exe`. Run the commands below one at a time in that window.
 
@@ -121,10 +121,9 @@ contains `results.txt`. Stop if a checksum fails and obtain a fresh kit.
 
 ## Optional private template review
 
-For the private pilot only, use disposable copies of the two supported
-templates and follow the [Windows review](../../docs/windows-review.md).
-The private style map applies to those templates. Keep the public pump
-sample separate.
+Follow the [Windows review](../../docs/windows-review.md) with the two
+synthetic probes. Use a separate work-PC-only kit and matching map for
+real templates. The public pump sample needs no style map.
 
 ## Record the results
 

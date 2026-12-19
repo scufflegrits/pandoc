@@ -6,8 +6,9 @@ if development stops there.
 
 The [README](../README.md) describes what works today. The
 [engineering plan](../pandoc-plan.md) records converter design and Word review
-evidence. This roadmap sets priorities. Only 1.0 has a detailed implementation
-plan. Later versions express a proposed order, with no delivery dates.
+evidence. This roadmap sets priorities. Later versions express a proposed
+order, with no delivery dates. The [Markdown authoring reference](markdown-specification.md)
+distinguishes working features from proposals.
 
 **Current work — Release 1.0, Milestone 0 (open).** The Mac baseline passed
 and the first outline test failed as expected. Windows acceptance is pending.
@@ -21,6 +22,11 @@ Use the [milestone report template](milestone-report.md) to record the outcome.
 | [1.3 · Team distribution](team-distribution.md) | Hand a reproducible project to a teammate. | A second machine can verify and rebuild it offline. |
 | [2.0 · Local web application](web-workspace.md) | Launch a Python application on a Windows workstation and assemble a guide in the browser, offline. | Browser and command line produce equivalent documents and diagnostics. |
 
+After 1.0, evaluate [creation from Markdown](create-mode.md) alongside
+the site guide pilot. Prioritize independent templates, generated lists,
+revision history, image sizing and [emoji-labeled instructions](markdown-specification.md#semantic-formatting).
+Keep the 1.1 pilot independent of the create-mode delivery date.
+
 The first graphical interface will run on one person's computer. During
 1.x, keep the [command line usable from other programs](modular-markdown.md#calling-roundtrip-from-another-program).
 Python packaging and browser work belong to 2.0. Consider shared hosting
@@ -31,6 +37,11 @@ in 2.x only if the team needs it.
 Start with one source DOCX and a supported template profile. Keep the existing
 single-file workflow. Add modular export, a clickable outline, document settings,
 source linting, assembly checks and a report of actual changes.
+For supported templates, [extract cover values into Markdown](modular-markdown.md#word-cover-and-markdown-front-matter)
+and reuse the original Word cover layout when rebuilding. Use dummy cover
+images for development and the actual local template on the work PC.
+Allow an optional [local corporate logo](modular-markdown.md#optional-corporate-logo)
+when restructuring. Keep URL downloads in the backlog.
 
 - **Normalize** preserves authored content, order and identity while correcting
   supported styles, numbering and references with known targets.

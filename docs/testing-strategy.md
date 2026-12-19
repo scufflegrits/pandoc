@@ -81,7 +81,8 @@ These are measurements for future comparisons. No speed target has been set.
 The [Word field check](windows-review.md#repeatable-word-com-field-check)
 can update fields and record their results. A passing script cannot tell
 you whether a page looks right. Before release, use disposable copies of
-both original templates and follow the two-cycle Windows review. Check the
+both original templates on the authorized work PC and follow the two-cycle
+Windows review. Keep the lab VM limited to synthetic probes. Check the
 cover, headers, footers, page breaks, landscape pages, appendices, table
 of contents, lists of tables and figures, and cross-references. Record any
 repair prompts, stale values or layout changes.

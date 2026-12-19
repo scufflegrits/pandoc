@@ -1,0 +1,156 @@
+# RoundTrip Markdown authoring reference
+
+Use the status beside each feature to decide what you can write today.
+**Supported** means the current single-file converter handles the example.
+**Planned** describes a future feature. **Under consideration** means the
+syntax or scope still needs a decision. Use UTF-8 throughout.
+
+## Single-file projects · Supported
+
+Edit `body.md` in a Word export folder. Keep the snapshot, hash and media
+together. See the [working sample](../fixtures/sample.md) and
+[converter guide](../src/RoundTrip/README.md) for the complete workflow.
+
+### Headings, tables, figures and references
+
+Use one `#` for a chapter and add one per level. Leave numbers to Word.
+Place a table caption above the table and a figure caption below the image.
+Give referenced captions distinct IDs. Write the reference type as the link
+text. For section links, use the heading target from the exported contents.
+
+```markdown
+# Equipment
+
+## Layout
+
+See [Table](#tbl-parts) and [Figure](#fig-layout).
+
+Table: Parts list {#tbl-parts}
+
+| Part | Quantity |
+| ---- | -------- |
+| Pump | 1        |
+
+![Pump and tank](media/layout.png)
+
+Figure: Equipment layout {#fig-layout}
+
+Return to [Section](#layout).
+```
+
+### Appendices, layout and preserved content
+
+In the single-file format, use `# Test Data {appendix-title=A}` followed
+by `# Results {appendix=A}`. Use only letters supported by the template.
+Use `<!-- page-break -->` on a line by itself for a page break. For the
+supported landscape section, put `<!-- section:start orientation=landscape -->`
+before the content and `<!-- section:end -->` after it.
+
+The generated list between `<!-- toc:start -->` and `<!-- toc:end -->`
+helps readers navigate Markdown. Word uses its own contents field.
+Keep exported locked markers intact and with their source project.
+
+## Modular projects · Planned for 1.0
+
+Put document settings in the YAML header of `document.md`. The example
+uses a relative logo path. Omit that setting to keep the source logo.
+
+```markdown
+---
+format_version: 1
+mode: restructure
+template: "pump-handbook"
+title: "Pump Handbook"
+document_number: "DEMO-001"
+revision: "01"
+marking: "EXAMPLE ONLY"
+corporate_logo: "media/company-logo.png"
+---
+
+# Chapters
+
+- [Installation](chapters/installation.md)
+  - [Verification](chapters/verification.md)
+
+# Appendices
+
+- [Test Data](appendices/test-data.md)
+
+# Excluded
+
+- [Legacy setup](chapters/legacy.md)
+```
+
+Each file starts with one H1 such as `# Verification {#verification}`.
+The outline controls order. Indent by two spaces to nest a file. The
+file supplies its title. Link to it with `[Section](#verification)`.
+Resolve images relative to their Markdown file. The first appendix gets
+letter A and its first local H2 becomes A1. Excluded files stay on disk.
+
+Use `normalize` to preserve identity and structure or `restructure` for
+intentional edits. See [document settings](modular-markdown.md#document-settings)
+for additional cover fields and [outline rules](modular-markdown.md#outline-and-file-rules)
+for validation.
+
+## Semantic formatting
+
+**Planned after 1.0.**
+
+Write the emoji and a short text label in the Markdown itself. The opening
+line identifies the meaning for RoundTrip. The closing line ends the block.
+These examples propose the syntax for the first implementation.
+
+```markdown
+::: warning
+⚠️ **Warning** Disconnect power before removing the cover.
+:::
+
+::: caution
+🟠 **Caution** Changing this setting restarts the application.
+:::
+
+::: note
+📝 **Note** This step applies only to physical servers.
+:::
+
+::: tip
+💡 **Tip** Save the configuration before continuing.
+:::
+```
+
+In Word, omit the fences, apply the matching paragraph style and keep
+the emoji, bold label and text together. For example, the first block reads
+
+> ⚠️ **Warning** Disconnect power before removing the cover.
+
+Keep the text label legible in grayscale and when a font lacks the emoji.
+The block type determines the style. Flag a conflicting icon or label at its
+source line. Never infer a warning from an emoji used in ordinary prose.
+Preserve the authored icon exactly once when exporting back to Markdown.
+
+For technical instructions, put the labeled line before the literal text.
+The proposed pairings are 💻 **Command**, 📄 **Code**, 🖥️ **Screen output**
+and ⌨️ **User input**. Keep the label outside the code fence in Markdown
+and outside the copyable code in Word.
+
+````markdown
+::: command
+💻 **Command**
+
+```powershell
+Get-Service -Name Spooler
+```
+:::
+````
+
+## Creation and extensions
+
+| Status | Authoring choice |
+| --- | --- |
+| Planned after 1.0 | Use [create mode](create-mode.md) for an approved template, required metadata, generated lists and authored revision history without an original document. |
+| Planned after 1.0 | Keep short properties in YAML and longer revision entries in a Markdown table. Start with proportional image sizing. |
+| Under consideration | Explicit image widths, table column widths, odd-page starts and additional profile-specific styles. |
+| Under consideration | [Optional prerequisites](document-quality.md#optional-section-prerequisites) visible in Markdown and omitted from Word. |
+
+Document new template extensions here with their supported profiles, examples
+and expected Word output before treating them as portable authoring syntax.

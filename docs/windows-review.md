@@ -7,6 +7,12 @@ The Windows x64 pilot checks unsigned execution and two Word round trips for eac
 
 ## Before starting
 
+On the Mac and lab VM, use only synthetic files. The refreshed lab kit
+includes two synthetic probes. Its style map matches those probes only.
+For a real template review, prepare a separate kit on the work PC with
+the matching local style map and updated checksums. Keep real files,
+extracted parts, reports and that kit on the work PC.
+
 Use PowerShell 7.4 or later and desktop Word. Extract the whole kit into a private local folder. Use trusted disposable DOCX copies. The runner writes snapshots, media, document text and logs to disk. Keep the entire review folder private. The converter lacks a complete preflight for untrusted files.
 
 Open PowerShell in the extracted folder and run the launch check.
@@ -26,7 +32,7 @@ After the launch check, use the [source linter](../src/RoundTrip/Lint/README.md)
 Use two distinct input paths. The optional output directory must be new. Without `-Output`, the runner creates a timestamped folder in the current directory.
 
 ```powershell
-.\Invoke-WindowsReview.ps1 -First 'C:\Work\Copy1.docx' -Second 'C:\Work\Copy2.docx' -Output 'C:\Work\Review01'
+.\Invoke-WindowsReview.ps1 -First .\probe1.docx -Second .\probe2.docx -Output .\Review01
 ```
 
 The script exports each source, checks and imports the Markdown, then pauses. Repeat the following steps for both cycles of each document.

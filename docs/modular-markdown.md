@@ -89,9 +89,18 @@ compatibility case. New exports include the format version shown below.
 format_version: 1
 mode: restructure
 title: "Pump Handbook"
+subtitle: "Installation and service"
 document_number: "DEMO-001"
 revision: "01"
+revision_date: "2026-12-18"
+status: "Draft"
+organization: "Example Organization"
+corporate_logo: "media/company-logo.png"
+author: "Engineering Department"
+prepared_by: "Technical Documentation Team"
+approved_by: "Engineering Manager"
 marking: "EXAMPLE ONLY"
+template: "pump-handbook"
 ---
 ```
 
@@ -120,8 +129,95 @@ each mapped destination after reconstruction and fresh export. Keep
 table marking rows and marked figures independent of document settings.
 The snapshot still supplies layout, styles and protected objects.
 
-Test parsing and preview in Milestone 1, validation in Milestone 2,
-mapped Word output in Milestone 3 and extraction in Milestone 4.
+### Word cover and Markdown front matter
+
+On modular export, read the recognized cover values into the YAML header
+of `document.md`. Keep the original Word cover in the immutable source
+snapshot. On import, start with a copy of that cover and update only the
+mapped values that changed. Keep its fonts, tables, spacing, graphics and
+page layout. The YAML holds editable data. The source map records where
+each value came from and where it appears elsewhere in Word.
+
+Export each mapped value once and update all its destinations together.
+Leave everything else on the Word cover in place. No separate inventory,
+warnings or approval checks are required for unmapped cover elements.
+
+- **Mac and lab VM.** Use dummy images for logos, signature images, stamps,
+  graphics, barcodes and QR codes. Use sample text in text boxes. Match the
+  expected dimensions and placement so layout tests are useful.
+- **Work PC.** Use the local Word source or template containing the real
+  cover elements. Keep those assets out of Git. No YAML entries or manual
+  replacement of dummy images are needed when using the real template.
+
+For 1.0, support title, document number, revision and marking on the pilot
+profiles. The larger example shows optional fields to add as the profiles
+support them. Emit only recognized fields actually present in the source.
+Treat `template` as the profile identifier. Changing it does not migrate a
+document. A cover revision is separate from the revision history in the body.
+
+Each supported profile specifies how to find a value and its copies. For
+example, a title might use a tagged content control, the document number
+a labeled table cell and the revision a custom document property referenced
+by a footer field. Verify the expected tag, label or property before writing.
+Preserve field instructions so Word can refresh them. If the cover says
+revision 03 and the header says 02, show both locations and values. Block
+final output until the discrepancy is resolved. Never silently pick one.
+
+In `normalize`, block changed cover values and explain how to switch to
+`restructure`. In `restructure`, show the old and proposed values before
+applying edits. Digital signing and signature validation remain outside
+RoundTrip. A signature image is only a visual element. Apply any required
+digital signature to the finished document on the work PC.
+
+### Optional corporate logo
+
+In 1.0, let an author set `corporate_logo` in the YAML header of
+`document.md`. Resolve relative paths from the folder containing
+`document.md`. A private project on the work PC can also point to a
+local file outside the project, for example
+
+```yaml
+corporate_logo: 'C:\Branding\company-logo.png'
+```
+
+Use single quotes for Windows paths so backslashes stay literal. Keep
+machine-specific settings and real branding out of the public repository.
+This setting applies only to the logo. Existing outline path rules still
+apply. Limit external file access to a local branding folder explicitly
+chosen by the user. Reject network paths and links that escape allowed folders.
+
+- Omit the key to keep the Word cover exactly as supplied. Export leaves
+  the key unset by default. Never infer a local path from an embedded image.
+- In `restructure`, embed the selected PNG or JPEG at the logo position
+  identified by the template profile. Fit it inside the existing space
+  without stretching or cropping. Keep unrelated images unchanged, even
+  when they share the original image data. Record the change in the report.
+- In `normalize`, preserve the original logo. If a replacement would change
+  it, explain that the author must switch to `restructure`.
+- If the file is missing, unreadable, invalid or outside the allowed folders,
+  or if the template has no unambiguous logo position, stop the build and
+  identify the setting and remedy. Never silently substitute a dummy logo.
+- Keep builds offline. Reject URLs with guidance to save the image locally.
+  [URL support](backlog.md) is a future option.
+
+Test with two dummy logos of different proportions. Verify both path forms,
+the omitted setting and failure cases. Move the generated DOCX away from
+the image file and open it offline in Windows Word to confirm the logo is
+embedded and the cover layout is intact.
+
+### Cover milestones and tests
+
+1. **Read and preview.** Use synthetic cover examples first. Show the
+   effective values and their sources. Keep revision `"01"` intact.
+2. **Validate.** Test missing values, conflicting copies, unknown fields,
+   and the same title change in both modes.
+3. **Rebuild.** Use a hand-authored map to check that only approved text
+   changes. Compare cover layout, fields, dummy images, text boxes, headers
+   and footers against the source.
+4. **Export.** Extract the map and YAML from each supported profile.
+   Re-export the rebuilt Word file and compare values with the intended edits.
+5. **Review in Windows Word.** Refresh fields, verify the displayed values
+   and inspect both covers for clipping, shifted logos and extra pages.
 
 ## Outline and file rules
 
@@ -354,6 +450,12 @@ fails the test, even when total counts match.
 
 ## Later milestone — Create from scratch
 
+See the [create-mode implementation plan](create-mode.md) and the
+[Markdown authoring reference](markdown-specification.md). During 1.0, keep
+source comparisons separate from outline assembly and output verification.
+Keep template layout separate from authored content. This lets a future
+build reuse those steps without relaxing source checks for existing modes.
+
 Require an explicit `create` mode and approved template. Initialize an
 outline and required settings without a source map. Reject source-bound
 locked markers. Verify the finished document against the authored project
@@ -364,6 +466,9 @@ and record that no source comparison applied.
 | Scenario | Required result |
 | --- | --- |
 | Existing single-file projects | Existing sample, error and locked-object checks still pass. Existing commands and folder layout remain available. |
+| Normalize an unchanged cover | Recognized values appear in YAML. The rebuilt cover retains the original values and formatting. |
+| Restructure with a new title and number | The cover, mapped properties, headers and footers agree after Word refresh and fresh export. Unmapped content survives. |
+| Cover conflict or unsupported mapping | Report affected locations and block final output until required values can be applied consistently. |
 | Sample at depths 1 and 2 | Preserve four main headings, both appendices, 15 captions, 10 references and the expected warnings. Compare semantic structure and field targets. |
 | Move, promote and rename Startup | Only the outline and intentional title edit change. Numbering updates and references still reach the same target after re-export. |
 | Swap appendices | Letters, section numbering, captions and references follow the new order. |

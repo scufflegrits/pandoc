@@ -6,12 +6,12 @@ Use trusted local documents. This is a conversion review tool, not a security sc
 
 ## Windows pilot
 
-Extract the private kit, open PowerShell in the extracted folder and use a fresh directory for each review. Use the bundled style map for the two pilot templates. Omit the environment variable for synthetic pump fixtures.
+Extract the lab kit, open PowerShell in the extracted folder and use a fresh directory for each review. Use its style map only with the two bundled synthetic probes. Omit the environment variable for the public pump sample. Real templates require a separate map on the authorized work PC.
 
 ```powershell
 $env:ROUNDTRIP_STYLES = (Resolve-Path .\styles.json).Path
 New-Item -ItemType Directory -Path .\review01
-.\RoundTrip.exe lint 'C:\Work\Copy1.docx' --report .\review01\issues.html --report .\review01\issues.json --annotate .\review01\comments.docx
+.\RoundTrip.exe lint .\probe1.docx --report .\review01\issues.html --report .\review01\issues.json --annotate .\review01\comments.docx
 $LASTEXITCODE
 ```
 

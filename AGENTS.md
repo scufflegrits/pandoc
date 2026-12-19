@@ -36,10 +36,11 @@ Add only what the current task needs.
 
 ## Protect the user's documents
 
-Use synthetic examples in the repository and disposable copies for Word
-tests. Keep originals, extracted template data, machine details, credentials,
-documents and raw reports under ignored `private/` or on the authorized lab
-machine. Never put credentials in scripts or reports. Use the local
+Use synthetic documents, profiles and images on the development Mac and
+lab VM. Keep real templates, their extracted XML, style maps and derived
+outputs on the authorized work PC, outside Git. Use disposable copies.
+Keep lab details and reports private. Never put credentials in scripts
+or reports. Use the local
 `private/windows-test-environment.md` and `private/word-automation-and-samples.md`
 when available. Do not publish private files or logs. Review staged paths
 and diffs before committing.

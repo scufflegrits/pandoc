@@ -57,8 +57,9 @@ Do not edit Word body text and Markdown at the same time; there is no merge.
 - Each export is its own folder with the Markdown, media, map, report, and an
   unmodified snapshot of the source. Export never overwrites edited Markdown.
 - An export ID links the Markdown, the map, and the output file.
-- Front matter is edited in Word. Import can take it from a newer copy of the
-  Word file, provided the body and everything else it depends on are unchanged.
+- In the single-file workflow, front matter is edited in Word. For modular
+  projects, edit mapped cover values in the YAML header of `document.md`.
+  After editing the Word source, export to a fresh project.
 - Import stops if that body changed, and says what differs.
 - Import warns if its previous output was edited in Word since it was written.
 
@@ -198,10 +199,12 @@ The Mac prototype uses the following fields. Substitute `Figure` for `Table` for
 
 ## 5. Front Matter
 
-The revision record is in the body of these templates, so it is edited in
-Markdown, not treated as front matter.
+The revision record is in the body of these templates. Edit it in Markdown
+separately from the revision value printed on the cover.
 
-- The cover and roman-numeral pages are copied, not converted.
+- Preserve the Word layout of the cover and roman-numeral pages. For modular
+  projects, follow the [cover mapping plan](docs/modular-markdown.md#word-cover-and-markdown-front-matter)
+  to extract supported values and apply permitted edits to a copy.
 - Front matter ends at the last roman-numbered section before the first
   numbered chapter heading. Leading sections without roman numbering, such as
   a cover, are included.
@@ -391,8 +394,8 @@ Each ends with a review before the next begins.
   normally and given appendix fields on import.
 - A new appendix: title, section, footer, page numbers, and captions.
 - Misspelled markers, forgotten appendix markers, and invalid levels.
-- Front-matter text, section settings, headers, and footers are unchanged,
-  excluding fields refreshed by F9.
+- Front-matter text, section settings, headers and footers remain unchanged
+  except for permitted metadata edits and fields refreshed by F9.
 - Every second-cycle case in section 2.
 - Every source item is exported, locked, or reported.
 - No removed comment, author, or image remains in the output.
@@ -415,7 +418,9 @@ The [modular Markdown implementation plan](docs/modular-markdown.md) starts
 with Milestone 0 to establish test fixtures and a single-file baseline
 before implementing the clickable outline, Word reconstruction and split export.
 The first release covers normalization and restructuring with a conversion
-report. Creating a document from a template alone is planned separately.
+report. The [create-mode plan](docs/create-mode.md) covers generation from
+Markdown and an approved template. The [authoring reference](docs/markdown-specification.md)
+tracks supported and proposed syntax.
 
 ### Notes for the [unscheduled backlog](docs/backlog.md)
 

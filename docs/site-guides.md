@@ -58,5 +58,6 @@ networking edit changes only Site B. Verify that removing a required target
 blocks the affected guide and identifies the referring procedure.
 
 Start with whole sections. Defer site variables and impact analysis to the
-[quality brief](document-quality.md). Consider standalone creation from an
-empty template only if it adds little work. Keep it outside the pilot gate.
+[quality brief](document-quality.md). Use the same [semantic formatting](markdown-specification.md#semantic-formatting)
+for shared procedures as it becomes available. Keep [creation from Markdown](create-mode.md)
+outside the pilot acceptance criteria.

@@ -35,6 +35,8 @@ Open the rebuilt copy in Word. Select all, update fields and choose **Update ent
 | Task | Guide |
 | --- | --- |
 | Edit headings, captions, images, notes or locked objects | [Converter guide](src/RoundTrip/README.md) |
+| Check available and proposed Markdown syntax | [Markdown authoring reference](docs/markdown-specification.md) |
+| Review the plan for writing a document from scratch | [Create mode](docs/create-mode.md) |
 | Understand what changes or can be lost | [Tradeoffs and evidence](docs/tradeoffs.md) |
 | Run checks and interpret the sample | [Fixture guide](fixtures/README.md) and [answer key](fixtures/expected.md) |
 | Decide what to test on the Mac and Windows | [Testing strategy](docs/testing-strategy.md) |
@@ -49,4 +51,7 @@ Open the rebuilt copy in Word. Select all, update fields and choose **Update ent
 
 ## Working with templates
 
-Keep source documents, extracted XML, style maps, review folders and pilot archives under ignored `private/`. The [PowerShell extractor](scripts/Export-TemplateParts.ps1) reads a template and writes selected XML and a part inventory. It retains ordinary document text. Treat the output as sensitive. Extraction is optional and separate from conversion.
+Use synthetic documents and assets on the Mac and Windows lab VM. Keep real
+templates, style maps, extracts and results on the authorized work PC outside
+Git. The optional [PowerShell extractor](scripts/Export-TemplateParts.ps1)
+writes selected XML and a part inventory. The XML retains document text.

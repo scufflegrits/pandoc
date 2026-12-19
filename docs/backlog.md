@@ -6,6 +6,7 @@ its [release brief](roadmap.md) and remove it here.
 
 | Idea | Benefit | What to settle first |
 | --- | --- | --- |
+| [Corporate logo from an HTTPS URL](modular-markdown.md#optional-corporate-logo) | Let authors reuse a centrally maintained image. | Make retrieval opt-in. Validate the download, cache a version with its checksum for repeatable offline builds and embed the image in Word. |
 | Preserve review comments in Markdown | Keep review notes attached when content moves. | Test comment anchors on paragraphs, tables and figures. See the [marker proposal](../pandoc-plan.md#13-roadmap). |
 | Update references typed as ordinary text | Reduce stale section and caption numbers. | Distinguish a real reference from unrelated prose and flag ambiguous matches. |
 | Preserve tracked changes | Carry review history through conversion. | Define how insertions, deletions and author details survive edits. |
