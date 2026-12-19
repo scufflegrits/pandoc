@@ -45,10 +45,29 @@ or reports. Use the local
 when available. Do not publish private files or logs. Review staged paths
 and diffs before committing.
 
-## Leave a clear handoff
+## Close each phase and milestone
 
 Update affected guides and examples with behavior changes. Separate planned
-commands from working ones. At milestone close, use the
-[report template](docs/milestone-report.md), link the report from the roadmap
-and update the current milestone there. Keep required failures and skipped
-acceptance checks open. Say what was tested, what remains and why.
+commands from working ones. At every phase or milestone close, include these
+documentation updates in the same change.
+
+1. Write a completion report under `docs/milestones/` using the
+   [report template](docs/milestone-report.md). Record what was tested,
+   the results, outstanding issues and any skipped checks with reasons.
+2. Update [Current status](docs/roadmap.md#current-status) with the active
+   release, milestone, last completed phase and next action.
+3. Keep the release progress table and current milestone breakdown in sync.
+   Link the completed row to its report. Mark the next phase clearly.
+4. Update **What remains** with unresolved issues, their effect and the
+   checks needed to close them. Keep required failures and skipped acceptance
+   checks open. Mark a milestone complete only when its required checks pass.
+5. Verify the report links and section anchors. Keep the roadmap brief,
+   use plain language and report progress by completed work without
+   percentage estimates.
+
+When a milestone closes, move its full breakdown under
+[Completed milestones](docs/roadmap.md#completed-milestones) as a level-three
+heading in chronological order. Preserve phase descriptions, statuses and
+report links. Put the next milestone's breakdown under a level-two heading
+immediately after the release progress table. Update the current status and
+next action, then verify the table links still reach both breakdowns.
