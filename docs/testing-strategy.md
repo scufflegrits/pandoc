@@ -38,12 +38,11 @@ The table describes the planned checks as each feature becomes available.
 
 ## Test the program the team will receive
 
-The current Python regression scripts run the Debug DLL. Keep those checks
-for development. For Windows acceptance, also run the packaged executable
-directly against the same applicable inputs. Compare outputs, exit codes
-and messages with the expected results. Record which checks used each build.
-Until the scripts can select the packaged executable, run those cases
-separately and record the results.
+The [modular regression runner](../fixtures/modular/README.md) uses the
+Debug DLL by default. For Windows acceptance, pass the packaged executable
+with `--exe`. This also selects it for the diagnostic and locked-object
+checks. Compare outputs, exit codes and messages with the expected results.
+Record which checks used each build.
 
 Before release, use a clean Windows account without administrator rights
 on a machine with desktop Word and no development tools. Copy only the

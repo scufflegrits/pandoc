@@ -29,10 +29,46 @@ Word may rename media on save. Start the next edit from the latest export.
 
 Use `lint source.docx` before export to find issues in the Word document. Use `check` after export to review Markdown. See the [linter README](Lint/README.md) for HTML, JSON and an optional annotated copy.
 
+## Outline preview
+
+Run from the repository root. No snapshot, Word installation or Pandoc
+is required. The optional JSON report needs a fresh filename.
+
+```powershell
+.\tools\windows\RoundTrip.exe outline .\fixtures\modular\valid\Handbook
+.\tools\windows\RoundTrip.exe outline .\fixtures\modular\valid\Handbook --report "$env:TEMP\handbook-outline.json"
+```
+
+The [sample outline](../../fixtures/modular/valid/Handbook/document.md)
+produces six files and ten headings. Startup appears at 2.1. Outdent its
+link by two spaces in a disposable copy to make it chapter 3. Local
+subheadings appear before nested files. Excluded entries are listed separately.
+
+Use UTF-8, one link per line, forward slashes and exact filename case.
+Use the form `- [Label](chapters/example.md)` and two spaces per level.
+Put comments on their own lines. The file's first heading supplies the
+title. Use ATX headings (`#` through `######`) and a single H1 per file.
+The preview ignores headings in fenced code blocks. Keep headings simple.
+It does not render inline formatting or interpret arbitrary Markdown.
+Links, junctions, parent paths and nested document.md files cannot be included.
+
+The optional [header](../../docs/modular-markdown.md#document-settings)
+supports flat, one-line settings. Use plain strings, single quotes for literal
+values or JSON-style double quotes. The format version is the integer 1.
+Preview shows the declared values or defaults. It does not read a Word
+profile, enforce mode-specific edits or validate references or images yet.
+
+Exit 0 includes warnings about stale labels and unlisted Markdown files in
+content folders. Exit 1 means the outline or an input file needs correction.
+Exit 2 means invalid command arguments or an unwritable report. A requested
+JSON report includes settings, source locations, headings, excluded files,
+counts and findings. Keep it private if the project contains sensitive data.
+
 ## Command reference
 
 | Command arguments | Effect |
 | --- | --- |
+| `outline folder [--report result.json]` | Preview a modular project without changing its Markdown |
 | `export source.docx folder` | Creates a fresh directory with `body.md`, `source.docx`, `source.sha256`, `export-report.md` and extracted media when present |
 | `check folder candidate.md [-Final]` | Validates the candidate against the snapshot and attempts a temporary assembly |
 | `import folder output.docx [-Final]` | Reads `folder/body.md`, verifies the snapshot and writes a new DOCX |

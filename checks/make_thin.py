@@ -3,7 +3,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from lxml import etree as E
 import subprocess,io,os,sys
 w='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
-data=subprocess.check_output([os.getenv('PANDOC','pandoc'),'-f','markdown-implicit_figures-table_captions','-t','docx'],input=b'''Pump handbook
+data=subprocess.check_output([os.getenv('PANDOC','pandoc'),'-f','markdown-implicit_figures-table_captions','-t','docx','-o','-'],input=b'''Pump handbook
 
 # Equipment
 

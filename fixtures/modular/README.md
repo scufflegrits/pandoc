@@ -9,6 +9,18 @@ python3 checks/check_modular.py
 python3 checks/check_modular.py --preview
 ```
 
+To exercise the packaged Windows build instead of the Debug DLL, use
+PowerShell at the checkout root with Python 3, lxml and Pandoc 3.13.
+Set PANDOC to the extracted executable if needed. The test scripts run
+on the test machine and do not require a .NET SDK in this mode.
+
+```powershell
+$env:PYTHONUTF8 = '1'
+Remove-Item Env:ROUNDTRIP_STYLES -ErrorAction SilentlyContinue
+python checks/check_modular.py --exe .\tools\windows\RoundTrip.exe
+python checks/check_modular.py --exe .\tools\windows\RoundTrip.exe --preview
+```
+
 The default run generates fresh inputs in a temporary directory using
 make_thin.py and make_locked.py. It runs the sample, error and protected
 object checks, compares warnings to roundtrip/warnings.txt, compares two
@@ -17,9 +29,13 @@ Word body XML and referenced payloads. It ignores ZIP metadata and
 relationship IDs. It is strict about XML structure and does not check
 pagination, unreferenced parts or Word-rendered fields.
 
-The preview command is the first red test until Milestone 1. It requires
-the numbered entries in expected/outline.txt in order, one per line,
-with optional trailing paths. The input has no source snapshot.
+The preview command verifies the numbered entries in expected/outline.txt
+and runs check_outline.py against disposable copies. It checks reorganization,
+metadata, invalid paths, warnings, heading levels and JSON reports without
+a source snapshot. The file symlink case runs on macOS. For a Windows
+junction check, point a test project's subdirectory at a separate synthetic
+content folder using New-Item -ItemType Junction. Including a file through
+that junction must fail at the referring outline line.
 
 ## Pending cases
 

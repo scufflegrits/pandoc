@@ -9,6 +9,7 @@ import sys
 
 root=Path(__file__).resolve().parents[1]
 dll=root/'src/RoundTrip/bin/Debug/net10.0/RoundTrip.dll'
+cli = sys.argv[2:] or ["dotnet", dll]
 source=Path(sys.argv[1])
 def blocks(path):
     with ZipFile(path) as z:
@@ -34,7 +35,7 @@ with TemporaryDirectory() as work:
     def run(case,content,error=None,final=False):
         md.write_text(content)
         out=folder/(case+'.docx')
-        result=subprocess.run(['dotnet',dll,'import',folder,out]+(['-Final'] if final else []),
+        result=subprocess.run([*cli,'import',folder,out]+(['-Final'] if final else []),
                               capture_output=True,text=True)
         if error:
             assert result.returncode and error in result.stderr and not out.exists(),result.stderr

@@ -6,6 +6,13 @@ filter, the official Pandoc ZIP and a synthetic pump handbook. No separate
 .NET SDK, Python, Pandoc or template configuration is needed for this test.
 Keep the files together. The private pilot kit is separate.
 
+## Preview the Handbook
+
+From the repository root, run
+`.\tools\windows\RoundTrip.exe outline .\fixtures\modular\valid\Handbook`.
+This [outline preview](../../src/RoundTrip/README.md#outline-preview) uses
+only the executable and Markdown. Pandoc extraction is for conversion.
+
 ## Run from a checkout
 
 Open PowerShell in the repository root. Run each block in the same window.
@@ -64,7 +71,7 @@ Use the [work PC checklist](../../checks/windows-check/pccheck.md) to record res
 ## Package contents and provenance
 
 - RoundTrip was built from the [converter source](../../src/RoundTrip/)
-  at revision 72cba43 plus the linter count correction in this update
+  at revision 7ea0145 plus the Milestone 1 outline reader in this update
   with .NET SDK 10.0.405 for Windows x64. The executable is unsigned.
   The bundled runtime is 10.0.16. See [licenses](licenses/) for .NET,
   System.IO.Packaging 8.0.1 and Open XML SDK 3.3.0 notices.

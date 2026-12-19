@@ -1,4 +1,4 @@
-"""Milestone 0 controls. Run with --preview for the first red CLI test."""
+"""Run baseline controls or the modular outline suite with --preview."""
 import argparse
 from hashlib import sha256
 import os
@@ -125,7 +125,7 @@ def change_image(doc, parts):
     parts[name] += b"changed"
 
 
-def baseline(tmp):
+def baseline(tmp, cli):
     def run(*args):
         subprocess.run(args, cwd=ROOT, check=True)
 
@@ -137,18 +137,18 @@ def baseline(tmp):
     full, control = tmp/"full", tmp/"control.docx"
     script("make_thin", pump)
     script("make_locked", pump, locked)
-    run("dotnet", DLL, "export", pump, full)
+    run(*cli, "export", pump, full)
     shutil.copyfile(ROOT/"fixtures/sample.md", full/"body.md")
     shutil.copytree(ROOT/"fixtures/media", full/"media", dirs_exist_ok=True)
-    script("check_errors", full)
-    run("dotnet", DLL, "import", full, control)
+    script("check_errors", full, *cli)
+    run(*cli, "import", full, control)
     warnings = (full/"warnings.txt").read_text(encoding="utf-8-sig").splitlines()
     expected = (CASES/"roundtrip/warnings.txt").read_text().splitlines()
     if warnings != expected:
         raise AssertionError(warnings)
-    run("dotnet", DLL, "export", locked, tmp/"protected")
-    script("check_locked", tmp/"protected")
-    run("dotnet", DLL, "import", full, tmp/"repeat.docx")
+    run(*cli, "export", locked, tmp/"protected")
+    script("check_locked", tmp/"protected", *cli)
+    run(*cli, "import", full, tmp/"repeat.docx")
     compare(control, tmp/"repeat.docx")
     print("PASS repeat import")
     probe(control, delete_paragraph)
@@ -158,30 +158,36 @@ def baseline(tmp):
     probe(locked, rename_relation, same=True)
 
 
-def preview(tmp):
+def preview(tmp, cli):
     project = tmp/"Handbook"
     shutil.copytree(CASES/"valid/Handbook", project)
     expected = (CASES/"expected/outline.txt").read_text().splitlines()
-    result = subprocess.run(["dotnet", DLL, "outline", project], cwd=tmp,
+    result = subprocess.run([*cli, "outline", project], cwd=tmp,
                             capture_output=True, text=True)
     if result.returncode:
-        if "export source.docx folder | import folder output.docx | check folder body.md" in result.stderr:
-            sys.exit("FAIL outline command unavailable. Expected 2.1 Startup.")
         sys.exit(f"Unexpected preview error {result.returncode}: {result.stderr}")
     actual = [line.strip() for line in result.stdout.splitlines() if line.strip()]
     for entry in expected:
         if not actual or not re.match(re.escape(entry) + r"(?:\s|$)", actual.pop(0)):
             raise AssertionError(f"Expected {entry!r} in order. Got {result.stdout!r}")
-    print("PASS Handbook outline")
+    print("PASS Handbook outline", flush=True)
+    subprocess.run([sys.executable, ROOT/"checks/check_outline.py", *cli], check=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--exe", type=Path, help="Test a packaged RoundTrip executable")
     args = parser.parse_args()
-    if not DLL.is_file() or not shutil.which("dotnet"):
+    if args.exe:
+        if not args.exe.is_file() or not os.access(args.exe, os.X_OK):
+            sys.exit("Setup error. Supply an executable file with --exe.")
+        cli = [args.exe.resolve()]
+    elif not DLL.is_file() or not shutil.which("dotnet"):
         sys.exit("Setup error. Build src/RoundTrip in Debug with .NET 10.")
+    else:
+        cli = ["dotnet", DLL]
     if not args.preview and not shutil.which(os.getenv("PANDOC") or "pandoc"):
         sys.exit("Setup error. Set PANDOC or put Pandoc on PATH.")
     with TemporaryDirectory() as folder:
-        (preview if args.preview else baseline)(Path(folder))
+        (preview if args.preview else baseline)(Path(folder), cli)

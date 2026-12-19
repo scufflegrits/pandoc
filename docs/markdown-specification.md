@@ -50,7 +50,11 @@ The generated list between `<!-- toc:start -->` and `<!-- toc:end -->`
 helps readers navigate Markdown. Word uses its own contents field.
 Keep exported locked markers intact and with their source project.
 
-## Modular projects · Planned for 1.0
+## Modular projects · Preview supported
+
+Use [outline](../src/RoundTrip/README.md#outline-preview) to inspect the
+order, numbering and declared settings. Modular conversion, logo placement
+and cross-file reference validation are planned.
 
 Put document settings in the YAML header of `document.md`. The example
 uses a relative logo path. Omit that setting to keep the source logo.

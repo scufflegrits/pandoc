@@ -10,9 +10,10 @@ evidence. This roadmap sets priorities. Later versions express a proposed
 order, with no delivery dates. The [Markdown authoring reference](markdown-specification.md)
 distinguishes working features from proposals.
 
-**Current work — Release 1.0, Milestone 0 (open).** The Mac baseline passed
-and the first outline test failed as expected. Windows acceptance is pending.
-Use the [milestone report template](milestone-report.md) to record the outcome.
+**Release 1.0 — [Milestone 1 passed](milestones/1.0-m1.md).** Both builds
+passed the [Milestone 0 baseline](milestones/1.0-m0.md) and outline checks.
+Milestone 2 is ready to start with Markdown assembly and validation. Use the
+[milestone report template](milestone-report.md) for future reviews.
 
 | Release | User outcome | Stopping point |
 | --- | --- | --- |

@@ -5,6 +5,13 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using W = DocumentFormat.OpenXml.Wordprocessing;
 
+if (args.FirstOrDefault()=="outline")
+{
+    if (Console.IsOutputRedirected) Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+    Environment.ExitCode=RoundTrip.Outline.OutlineCommand.Run(args[1..]);
+    return;
+}
+
 if (args.FirstOrDefault()=="lint")
 {
     Environment.ExitCode=LintCommand.Run(args[1..]);

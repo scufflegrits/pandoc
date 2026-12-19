@@ -6,6 +6,14 @@ RoundTrip exports a Word document to editable Markdown and rebuilds a new DOCX f
 
 Use the generated example for development. The converter accepts some tracked changes, removes body comments and splits merged data cells. Keep the original DOCX and review the [conversion limits](docs/tradeoffs.md) before editing.
 
+## Preview a modular outline
+
+From the repository root, run the [Handbook example](fixtures/modular/valid/Handbook/document.md)
+on Windows with `./tools/windows/RoundTrip.exe outline fixtures/modular/valid/Handbook`
+or from source with `dotnet run --project src/RoundTrip -- outline fixtures/modular/valid/Handbook`.
+The [preview](src/RoundTrip/README.md#outline-preview) reads Markdown only.
+Word conversion still uses the single-file workflow.
+
 ## Check a Word source first
 
 Run `dotnet run --project src/RoundTrip -- lint source.docx --report issues.html` to locate likely conversion problems by heading and paragraph. The [linter guide](src/RoundTrip/Lint/README.md) covers JSON, Word review comments, exit codes and future Word automation.
