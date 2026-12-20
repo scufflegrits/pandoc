@@ -146,7 +146,7 @@ where relevant. Remove private paths and document details before sharing.
 
 ## Modular release check
 
-Once the sample works, use the [work PC checklist](../../docs/windows-review.md#modular-release-checklist)
+Once the sample works, use the [logged work PC test plan](../../docs/work-pc-test-plan.md)
 for both real templates. Record only pass or fail, tool versions and rule
 codes outside the authorized PC.
 

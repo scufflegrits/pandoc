@@ -7,7 +7,7 @@
 [Phase 5A passed](milestones/1.0-m5a.md). The Windows package, synthetic
 Word layouts, local logo replacement and performance checks passed in the lab.
 
-**Next up** — [Phase 5B on the work PC](windows-review.md#modular-release-checklist).
+**Next up** — [Phase 5B on the work PC](work-pc-test-plan.md).
 Release 1.0 remains open until both real templates pass.
 
 ## Release 1.0 progress

@@ -52,6 +52,8 @@ Synthetic documents passed two Word cycles per style profile on the Windows lab 
 
 ## Modular release checklist
 
+Use the [logged Phase 5B test plan](work-pc-test-plan.md) for a complete run with one JSON record per test. The steps below are a manual reference.
+
 Run on the authorized Windows work PC only. Keep originals, copies, template
 settings, checksums, reports and generated files in approved private storage.
 Use the [Windows setup](../tools/windows/README.md#run-from-a-checkout) to
