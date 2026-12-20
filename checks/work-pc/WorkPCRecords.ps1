@@ -1,5 +1,5 @@
 # Records contain only bounded, structured values. Never bundle the raw CLI reports.
-$script:ReviewRunnerVersion = '1.1.1'
+$script:ReviewRunnerVersion = '1.2.0'
 
 function Get-ReviewIds {
     foreach ($name in '01-package','02-help','03-export','04-check','05-import','06-refusal') {

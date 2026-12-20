@@ -17,6 +17,8 @@ Use `normalize` to keep the content and order or `restructure` to edit the
 outline, settings and [logo](src/RoundTrip/README.md#replace-the-corporate-logo).
 After saving Word edits, export again into a new folder. Follow the
 [logged work PC test plan](checks/work-pc/work-pc-test-plan.md) before release.
+To [review saved test results](checks/work-pc/work-pc-test-plan.md#show-the-saved-results)
+without rerunning tests, run `.\checks\work-pc\Show-WorkPCResults.ps1` from the repository root.
 
 ## Preview a modular outline
 

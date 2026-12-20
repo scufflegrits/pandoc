@@ -9,7 +9,9 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 . "$PSScriptRoot/WorkPCReview.ps1"
 if ($Collect) {
-    if (!(Export-ReviewSummary $Collect)) { throw 'Incomplete review. Inspect the summary.' }
+    $complete = Export-ReviewSummary $Collect
+    & "$PSScriptRoot/Show-WorkPCResults.ps1" -Run $Collect | Out-Host
+    if (!$complete) { throw 'Incomplete review. See the results above.' }
     return
 }
 if (!$IsWindows) { throw 'Run on Windows with desktop Word.' }
@@ -130,6 +132,10 @@ try {
 } finally {
     foreach ($key in $priorEnv.Keys) { [Environment]::SetEnvironmentVariable($key,$priorEnv[$key]) }
     $complete = Complete-ReviewRun $root $primaryFailure
+    if ($null -ne $complete) {
+        try { & "$PSScriptRoot/Show-WorkPCResults.ps1" -Run $root | Out-Host }
+        catch { Write-Warning 'Could not display results. Inspect review-summary.json locally.' -WarningAction Continue }
+    }
 }
-if (!$complete) { throw 'Review incomplete. Inspect review-summary.json.' }
+if (!$complete) { throw 'Review incomplete. See the results above and review-summary.json.' }
 Write-Host 'All required checks passed.'

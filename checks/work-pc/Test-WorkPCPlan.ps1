@@ -76,8 +76,43 @@ try {
         Write-AtomicJson "$logs/$id.json" $row
     }
     Assert-Result (Export-ReviewSummary $root) 'exact set'
+    $viewer = "$PSScriptRoot/Show-WorkPCResults.ps1"
+    $display = (& $viewer -Run $root) -join "`n"
+    Assert-Result ($display.Contains('82/82') -and !$display.Contains('MODE001')) 'passing control is not a failure'
+    $example = "$base/run-$('a'*32)"
+    [void][IO.Directory]::CreateDirectory($example)
+    $bundle = "$example/review-summary.json"
+    $sample = Get-Content "$root/review-summary.json" -Raw | ConvertFrom-Json -AsHashtable
+    $sample.complete = $false
+    $sample.run = 'a'*32
+    $sample.runnerVersion = '1.1.1'
+    foreach ($entry in $sample.tests) {
+        $entry.run = $sample.run
+        $entry.runnerVersion = $sample.runnerVersion
+        $entry.excerpt = 'SECRET'
+        switch ("$($entry.template)-$($entry.test)") {
+            'A-02-lint' { $entry.status='fail'; $entry.exitCode=1; $entry.codes=@('DOCX014') }
+            'A-03-findings' { $entry.status='missing' }
+            'B-10-normalize-check' { $entry.status='blocked'; $entry.codes=@('META001') }
+            'B-12-normalize-import' { $entry.status='running' }
+            'B-17-source-integrity' { $entry.status='invalid' }
+        }
+    }
+    Write-AtomicJson $bundle $sample
+    (Get-Item $root).CreationTimeUtc = [datetime]::UtcNow.AddDays(-1)
+    $before = (Get-FileHash $bundle).Hash
+    $display = (& $viewer -Base $base) -join "`n"
+    Assert-Result ($display.Contains('A-02-lint.log') -and $display.Contains('DOCX014') -and
+        $display.Contains('B-10-normalize-check.log') -and $display.Contains('META001')) 'latest run and first issues'
+    Assert-Result ($display.Contains('77/82') -and $display.Contains('running') -and
+        $display.Contains('invalid') -and $display.Contains('missing') -and !$display.Contains('SECRET')) 'safe status counts'
+    Assert-Result ((Get-FileHash $bundle).Hash -eq $before -and @(Get-ChildItem $example -Force).Count -eq 1) 'read-only viewer'
+    [IO.File]::Delete($bundle)
+    Reject { & $viewer -Base $base } 'no silent fallback to older summary'
+    Set-Content $bundle '{"private":"SECRET"'
+    Reject { & $viewer -Run $example } 'malformed summary'
     $summary = Get-Content "$root/review-summary.json" -Raw | ConvertFrom-Json
-    Assert-Result ($summary.runnerVersion -eq '1.1.1' -and
+    Assert-Result ($summary.runnerVersion -eq '1.2.0' -and
         @($summary.tests | Where-Object runnerVersion -ne $summary.runnerVersion).Count -eq 0) 'runner version recorded'
     $file = "$logs/A-01-input.json"
     $clean = Get-Content $file -Raw

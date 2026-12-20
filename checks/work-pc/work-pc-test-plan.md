@@ -1,5 +1,8 @@
 # Phase 5B — Work PC template acceptance
 
+**Already ran the tests?** [Show the saved results](#show-the-saved-results)
+without repeating any tests.
+
 Run [Invoke-WorkPCTests.ps1](Invoke-WorkPCTests.ps1) once from a checkout.
 It asks you to inspect four Word copies per template. The runner never starts
 Word or automates approval. Keep this guide open for the review criteria.
@@ -11,8 +14,10 @@ Word or automates approval. Keep this guide open for the review criteria.
    or script is blocked. Leave security policies unchanged.
 2. Create a fresh, approved local workspace outside Git, for example
    **C:\PrivateReview**. Use a local directory without links or junctions.
-   Put a trusted, filled-in **copy** from each real template in the two
-   locations below. Close both in Word. Keep originals for comparison.
+   Use filled-in Word documents from two different templates. Put a
+   disposable copy of the longer document in A and the other in B.
+   Name both copies `source.docx`. Close them in Word and keep the originals
+   for comparison. The runner generates the Markdown files.
 3. Add the matching local style map beside each copy only when required.
    A style map supplies aliases. It cannot define the cover profile.
    Never transfer real templates or maps to the development Mac or lab.
@@ -94,6 +99,36 @@ Verify text, numbering, order, IDs, media and link targets against the
 intended layout. A diff step records that the comparison ran. The following
 manual review decides whether all differences are explained.
 
+## Show the saved results
+
+The runner displays results at the end of a run. To see them again,
+open PowerShell 7.4 or later in the repository root and run
+
+~~~powershell
+.\checks\work-pc\Show-WorkPCResults.ps1
+~~~
+
+This reads the saved summary in the newest run folder under
+`C:\PrivateReview`, including summaries from runner 1.1.1. It does not
+start Word, run conversions, open private logs or write files. Check the
+printed folder to confirm you are looking at the intended run. If the latest
+folder has no summary, the viewer reports that instead of showing an older run.
+
+For a different base directory or a particular run, use one of these commands.
+
+~~~powershell
+.\checks\work-pc\Show-WorkPCResults.ps1 -Base 'D:\PrivateReview'
+$run = Read-Host 'Full path to the run folder'
+.\checks\work-pc\Show-WorkPCResults.ps1 -Run $run
+~~~
+
+Read the counts for the control, A and B. The viewer lists failures,
+blocked reviews, interrupted or active steps and invalid records. Start
+with the first issue for each group in test-plan order. Follow the local
+log location and suggested next step. Missing records are counted separately
+because one failed check can prevent many later checks from running.
+The screen includes a local path. Keep it private.
+
 ## Results and recovery
 
 A complete run requires **82 distinct passes** across six controls and
@@ -116,7 +151,7 @@ produce DOCX014 for its two Safety checks headings.
   diagnostic counts and codes. Manual time includes your response. Zero
   counts on console-only steps do not establish that there were no warnings.
 
-Runner 1.1.1 writes schema 3 records. Each attempted test records
+Runner 1.2.0 writes schema 3 records. Each attempted test records
 `runnerVersion` alongside the CLI hash. Collection also accepts an entire
 schema 2 run and labels its runner `unversioned`. Mixing runner versions
 or record formats blocks completion. The summary itself always uses
@@ -129,7 +164,9 @@ also fails, the console warns about that failure and preserves the
 original error. Read the first failing step's local log. Check access to
 the run directory before retrying collection. If the shell was closed,
 use the original run path printed at startup. Collection rewrites only the
-summary. An incomplete result raises an error after writing it.
+summary and displays the results. An incomplete result raises an error
+after writing it. Use this recovery command only when the summary needs
+to be rebuilt. For read-only inspection, use the viewer above.
 
 ~~~powershell
 $run = Read-Host 'Full path to the run folder'
