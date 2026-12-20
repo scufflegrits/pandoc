@@ -45,8 +45,24 @@ The console summary is always printed after a completed scan. All file outputs a
 | Exit code | Meaning | What to do |
 | --- | --- | --- |
 | 0 | No error-level findings | Review warnings and informational items before exporting. |
-| 1 | At least one likely blocker | Correct the source in Word and run lint again. Reports are still written. |
+| 1 | At least one likely blocker | Follow the owner's next step and run lint again. Reports are still written. |
 | 2 | The command could not complete | Check the arguments, file access, style profile and diagnostic. A partial output set is possible. |
+
+## Who handles a finding
+
+Severity tells you whether conversion is blocked. The category and owner
+tell you who should act first. Search the HTML report by owner to group work.
+
+| Category | Owner | Next step |
+| --- | --- | --- |
+| Converter limitation | Developer | Keep the original intact. Report the code and structure using a safe example. |
+| Template configuration | Template maintainer | Check the template layout and local style mapping before editing the document. |
+| Safe automatic correction | RoundTrip | Check the proposed change at export and verify the result in Word after import. |
+| Author decision | Author | Review the indicated passage and decide what the document should say or contain. |
+
+Lint only reports findings. For example, DOCX024 can be a warning that
+RoundTrip can handle on import, or an error requiring an author to resolve
+a conflicting heading. Check the severity and next step together.
 
 ## Find and correct an issue
 
@@ -54,6 +70,7 @@ For example, the synthetic pump document produced this finding.
 
 ```text
 [Warning DOCX106] 2 Equipment › 2.2 Layout / Paragraph 4
+  Author decision | Author
   “Table 2‑3  [caption needed]”
   Caption title is unfinished.
   Replace the placeholder with a descriptive title.
@@ -61,7 +78,7 @@ For example, the synthetic pump document produced this finding.
 
 1. Open the HTML report locally. Filter by severity or search for a heading, rule ID or excerpt. Expand a section to see its findings.
 2. In Word, use the Navigation pane to find the heading title, then search for the quoted text. In the annotated copy, use **Review → Next Comment**. Comments group findings at the same location. Whole-table findings attach to the first paragraph in the table. Document-level findings use the first available paragraph.
-3. Make the correction in your working source. For a caption, keep the live number fields and edit the title. Save, close and lint again using fresh output names. Keep the annotated copy for review only.
+3. If the author needs to edit the document, use a working copy. For a caption, keep the live number fields and edit the title. Save, close and lint again using fresh output names. Keep the annotated copy for review only.
 4. Run `export` on the corrected DOCX. Use `check` on the exported Markdown before import. Neither command runs lint implicitly. A clear lint report does not guarantee export, import or visual fidelity.
 
 **Location conventions.** Heading numbers are inferred by counting recognized headings in document order. Actual Word numbering can differ after overrides or restarts. Heading titles and excerpts are the best search keys. Paragraph and table counts restart at each recognized heading. Paragraphs include blank and drawing paragraphs. Row, cell and cell-paragraph positions are one-based XML positions. Merged cells can make these differ from visual columns.
@@ -91,7 +108,7 @@ The portion check activates when configured marks appear in the body. Set `ROUND
 
 The scanner targets the converter's main-body conventions and optional style aliases. It cannot infer every custom heading style or inspect every story in a DOCX. It does not evaluate live fields, calculate page numbers, compare all style definitions, validate every package relationship or resolve visually overlapping shapes. Stored results may be stale. A heuristic warning can be intentional. No automatic fixes are applied.
 
-JSON uses camelCase with `document`, `status`, `summary`, `errors`, `warnings`, `info` and `findings`. Each finding has `severity`, `code`, `section`, `block`, `location`, `excerpt`, `issue` and `fix`. Block is the one-based direct child index in the main Word body, including front matter. Zero denotes a document-wide issue. Re-scan after editing because positions can change.
+JSON uses camelCase with `document`, `status`, `summary`, `errors`, `warnings`, `info` and `findings`. Each finding has `severity`, `code`, `category`, `owner`, `section`, `block`, `location`, `excerpt`, `issue` and `fix`. Block is the one-based direct child index in the main Word body, including front matter. Zero denotes a document-wide issue. Re-scan after editing because positions can change.
 
 ## Bookmark and section errors
 

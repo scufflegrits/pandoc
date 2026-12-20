@@ -39,7 +39,7 @@ p{margin:7px 0}h1,article,summary{overflow-wrap:anywhere}strong{color:#166056}
             {
                 html.Append($"<article class='{f.Severity}'><b>{f.Severity} · {f.Code}</b> &nbsp; {H(f.Location)}");
                 if(f.Excerpt!="") html.Append($"<blockquote>{H(f.Excerpt)}</blockquote>");
-                html.Append($"<p>{H(f.Issue)}</p><p><strong>Next step</strong> &nbsp;{H(f.Fix)}</p></article>");
+                html.Append($"<p>{H(f.Guidance())}</p><p>{H(f.Issue)}</p><p><strong>Next step</strong> &nbsp;{H(f.Fix)}</p></article>");
             }
             html.Append("</details>");
         }

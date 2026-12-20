@@ -3,7 +3,20 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using System.Text.Json;
 
 record Finding(string Severity, string Code, string Section, int Block, string Location,
-    string Excerpt, string Issue, string Fix);
+    string Excerpt, string Issue, string Fix)
+{
+    (string Category, string Owner) Route => Code switch
+    {
+        "DOCX002" or "DOCX007" => ("Template configuration", "Template maintainer"),
+        "DOCX005" or "DOCX016" or "DOCX036" or "DOCX037" => ("Converter limitation", "Developer"),
+        "DOCX024" when Severity=="Warning" => ("Safe automatic correction", "RoundTrip"),
+        _ => ("Author decision", "Author")
+    };
+
+    public string Category => Route.Category;
+    public string Owner => Route.Owner;
+    public string Guidance() => $"{Category} | {Owner}";
+}
 
 record LintReport(string Document, List<Finding> Findings)
 {
@@ -55,6 +68,7 @@ static class LintCommand
             foreach(var f in report.Findings)
             {
                 Console.WriteLine($"\n[{f.Severity} {f.Code}] {f.Section} / {f.Location}");
+                Console.WriteLine("  "+f.Guidance());
                 if(f.Excerpt!="") Console.WriteLine("  “"+f.Excerpt+"”");
                 Console.WriteLine("  "+f.Issue+"\n  "+f.Fix);
             }
@@ -101,7 +115,7 @@ static class LintCommand
             var id=checked(++next).ToString();
             var comment=new Comment {Id=id,Author="RoundTrip",Initials="RT",Date=DateTime.UtcNow};
             foreach(var f in group)
-                comment.Append(new Paragraph(new Run(new Text($"[{f.Code}] {f.Section} / {f.Location}. {f.Issue} {f.Fix}"))));
+                comment.Append(new Paragraph(new Run(new Text($"[{f.Code}] {f.Section} / {f.Location}. {f.Guidance()}. {f.Issue} {f.Fix}"))));
             comments.Comments.Append(comment);
             p.InsertAfter(new CommentRangeStart {Id=id},p.ParagraphProperties);
             p.Append(new CommentRangeEnd {Id=id},new Run(new CommentReference {Id=id}));

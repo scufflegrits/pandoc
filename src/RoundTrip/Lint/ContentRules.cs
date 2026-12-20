@@ -53,10 +53,10 @@ sealed partial class SourceLint
                 var key=parts.Length>1?parts[1].Trim('"'):"";
                 if(!bookmarks.ContainsKey(key)) Error("DOCX035","REF target '"+key+"' does not exist.","Use Insert > Cross-reference to select a valid target.");
                 else if(!key.StartsWith("Rt_") && !key.StartsWith("_Ref"))
-                    Error("DOCX036","Unsupported bookmark for REF "+key+".","Reinsert the reference to a caption or supported heading.");
+                    Error("DOCX036","Unsupported bookmark for REF "+key+".","Report the bookmark type to the developer. Keep the original reference intact.");
             }
             else if(parts[0] is not ("SEQ" or "STYLEREF"))
-                Error("DOCX037","Unsupported body field "+parts[0]+".","Review the field and replace it with static text in a copy if appropriate.");
+                Error("DOCX037","Unsupported body field "+parts[0]+".","Keep the original field intact. Report its type and location to the developer.");
         }
         if(codes.Length==0 && Regex.IsMatch(excerpt,@"\b(?:Table|Figure) [A-Z]?\d+[-‑]\d+\b") &&
            !Regex.IsMatch(excerpt,@"^(Table|Figure) "))

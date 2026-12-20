@@ -54,7 +54,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
             }
             catch(InvalidDataException ex)
             {
-                Error("DOCX002",ex.Message,"Check the style profile and template style IDs before retrying.");
+                Error("DOCX002",ex.Message,"Check the local styles.json mapping against the template style IDs and lint again.");
                 return;
             }
         }
@@ -85,7 +85,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
             if(node is BookmarkEnd end)
             {
                 try { BodyBookmark.Read(body,content,end); }
-                catch(InvalidDataException ex) { Error("DOCX005",ex.Message,"Check the bookmark range in Word before exporting."); }
+                catch(InvalidDataException ex) { Error("DOCX005",ex.Message,"Keep the original intact. Report the unsupported bookmark range and location to the developer."); }
                 continue;
             }
             if(node is Paragraph p)
@@ -101,7 +101,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
             paths[block]=section;
             if(empty!=null && empty.Block!=block && (excerpt!="" || node is Table || node.Descendants<Drawing>().Any())) empty=null;
             if(node is not (Paragraph or Table))
-                Error("DOCX005","Unsupported body block "+node.LocalName+".","Move its contents into ordinary Word paragraphs or tables.");
+                Error("DOCX005","Unsupported body block "+node.LocalName+".","Keep the original intact. Report the unsupported block and location to the developer.");
             try
             {
                 var locked=new Locked(main,[node],"0000000000000000","");
@@ -132,7 +132,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
                 var orientation=size?.Orient?.InnerText??"unspecified";
                 var following=blocks.Skip(i+1).FirstOrDefault(b=>b is not BookmarkEnd);
                 var style=following is Paragraph after ? Role(after) : following?.LocalName??"end";
-                Error("DOCX007",$"Unsupported section layout. Interior breaks {sections.Count}, orientation {orientation}, following style {style}.","Keep zero or one interior landscape section. Check the breaks immediately before appendix titles.");
+                Error("DOCX007",$"Unsupported section layout. Interior breaks {sections.Count}, orientation {orientation}, following style {style}.","Check the SupplementTitle mapping in styles.json for breaks before appendix titles. The template supports zero or one interior landscape section.");
             }
         }
         if(!hasChapter) findings.Add(new("Error","DOCX008","Document",0,"Body","","No chapter heading found.","Apply Heading 1 to at least one main chapter."));
@@ -165,7 +165,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
         int depth=int.Parse(hit.Groups[2].Value);
         string letter=hit.Groups[1].Value;
         if(letter!="" && depth>6)
-            Error("DOCX016","Appendix heading exceeds six numbered levels.","Move the heading to a supported level before export.");
+            Error("DOCX016","Appendix heading exceeds six numbered levels.","Keep the original intact. Report the required heading depth to the developer.");
         if(depth==1 && letter=="") hasChapter=true;
         bool skipped=depth>headings.Count+1;
         while(headings.Count>=depth) headings.RemoveAt(headings.Count-1);
@@ -176,7 +176,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
         headings.Add(number+" "+Clip(excerpt));
         section=string.Join(" › ",headings);
         if(skipped) Warn("DOCX101","Heading level "+depth+" skips a parent.","Apply the next consecutive heading level.");
-        if(letter!=appendix) Error("DOCX012","Heading style does not match its appendix context.","Check the appendix title and apply its corresponding heading style.");
+        if(letter!=appendix) Error("DOCX012","Heading style does not match its appendix context.","Choose whether to apply the heading style for the current section or add the missing appendix title before this heading.");
         if(excerpt=="") Error("DOCX013","Empty heading.","Enter a heading title or remove its heading style.");
         if(Regex.IsMatch(excerpt,@"^[A-Z]?\d+(?:\.\d+)*\.?\s"))
             Warn("DOCX102","Heading may contain a typed number.","Check that numbering comes from the style.");

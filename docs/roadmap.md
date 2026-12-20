@@ -7,12 +7,12 @@
 [Phase 5A passed](milestones/1.0-m5a.md). The Windows package, synthetic
 Word layouts, local logo replacement and performance checks passed in the lab.
 
-**Phase 5B is underway.** [5B.5 passed](milestones/1.0-m5b5.md).
-RoundTrip can rebuild appendix captions when the numbered section is clear.
-Sample A now exports to Markdown. Its EMF image still blocks the rebuild.
+**Phase 5B is underway.** [5B.6 passed](milestones/1.0-m5b6.md).
+Lint reports now show who can resolve each finding and what to do next.
 
-**Next up** — [5B.6](phase-5b.md#implementation-and-acceptance) will explain
-who can resolve each finding and what to do next.
+**Next up** — [5B.7](phase-5b.md#implementation-and-acceptance) will check
+both workflows on the Windows VM. Start by reproducing the EMF image
+that blocks sample A with a synthetic test.
 
 ## Release 1.0 progress
 
@@ -35,14 +35,14 @@ who can resolve each finding and what to do next.
 | [5B.3](milestones/1.0-m5b3.md) | Verify style maps and six appendix heading levels | ✅ Complete |
 | [5B.4](milestones/1.0-m5b4.md) | Preserve separate targets for repeated headings | ✅ Complete |
 | [5B.5](milestones/1.0-m5b5.md) | Correct unambiguous appendix caption fields | ✅ Complete |
-| [5B.6](phase-5b.md#implementation-and-acceptance) | Explain who can resolve each finding | ⏭️ Next |
-| [5B.7–5B.8](phase-5b.md) | Verify both workflows on the VM and work PC | Pending |
+| [5B.6](milestones/1.0-m5b6.md) | Explain who can resolve each finding | ✅ Complete |
+| [5B.7](phase-5b.md#implementation-and-acceptance) | Verify both workflows on the Windows VM | ⏭️ Next |
+| [5B.8](phase-5b.md) | Repeat both workflows on the work PC | Pending |
 
 ## What remains
 
-- **5B.6** — Distinguish planned corrections from issues requiring action.
-  Sample B needs an author to resolve a conflicting appendix letter before
-  two caption targets can be trusted.
+- **Author decision** — Sample B needs an author to resolve a conflicting
+  appendix letter before two caption targets can be trusted.
 - **Before full conversion** — Reproduce the EMF image issue with a synthetic
   test and decide how to preserve the image. The importer accepts PNG.
 - **5B.7–5B.8** — Run the VM review, then complete the

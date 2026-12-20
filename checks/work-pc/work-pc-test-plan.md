@@ -79,7 +79,7 @@ the run's **local** folder. Avoid free text at the prompts.
 | --- | --- |
 | Control 01–05 | Package, help, split export, final check and final import succeed on the [synthetic Handbook](../../fixtures/modular/Handbook.docx). |
 | Control 06 | The runner edits a separate copy in local/refusal-project. Expect exit 1, MODE001 and no rejected.docx. The original sample project remains unchanged. |
-| 01–03 | The two input files are distinct. Inspect local lint.json and the console log. Review tracked changes and every warning in Word. Resolve errors in a new copy before retrying. |
+| 01–03 | The two input files are distinct. Inspect local lint.json and the console log. Review tracked changes and every warning in Word. Use the [category and owner](../../src/RoundTrip/Lint/README.md#who-handles-a-finding) to route errors before retrying. Keep originals unchanged. |
 | 04–06 | Run two single-file Word cycles. Compare the original with single0 and single1 after the first save. Explain every difference, including documented transformations. The next cycle must be stable. |
 | 07–08 | Two depth-two exports of the same input have byte-identical authored Markdown and media. Both start in normalize mode. |
 | 09 | Only at the edit prompt, edit the restructure project as described below. |
