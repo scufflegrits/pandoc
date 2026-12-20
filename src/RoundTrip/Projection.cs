@@ -22,9 +22,7 @@ sealed class Projection(string token)
 
     public string CaptionId(Paragraph p)
     {
-        var key=Key(p);
-        var native=p.Elements<BookmarkStart>().Select(b=>b.Name?.Value).FirstOrDefault(v=>v?.StartsWith("_Ref")==true);
-        if(key==null && native!=null) key="ref-"+native[4..];
+        var key=HeadingIds.Existing(p);
         return key==null?"":Hold(" {#"+key+"}");
     }
 

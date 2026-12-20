@@ -161,8 +161,10 @@ A complete run requires **82 distinct passes** across six controls and
 38 checks per template. A failed single-file cycle leaves acceptance open
 and independent split tests can still run. Other dependent tests stop on
 failure. A failed source integrity check stops the run. The synthetic
-control checks modular conversion. Linting that fixture separately may
-produce DOCX014 for its two Safety checks headings.
+control checks modular conversion. Its two Safety checks headings have
+different targets. A repeated title alone no longer triggers DOCX014.
+For repeated headings, follow each link and check the instructions under
+the destination. Identical heading text cannot prove a link is correct.
 
 - **local/** contains private per-test console logs, reports, source
   snapshots, media, Word copies, scratch files and exports. Use the

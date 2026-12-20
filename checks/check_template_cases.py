@@ -138,7 +138,7 @@ def test(cli, root, baseline):
         if node.tag in (W+"bookmarkStart", W+"bookmarkEnd"):
             twin.remove(node)
     tree[0][21].addnext(twin)
-    lint(source("duplicate", tree), "DOCX014")
+    lint(source("duplicate", tree), *(["DOCX014"] if baseline else []))
     print("PASS duplicate, mismatched appendix and chapter caption diagnostics")
 
     for prefix in ("Example", "Renamed"):

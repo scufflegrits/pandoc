@@ -8,11 +8,13 @@ static class Contents
         yield return "";
         foreach(var line in lines)
         {
-            var m=Regex.Match(line,@"^(#{1,6}) (.+?)(?: \{(appendix(?:-title)?)=([A-Z])\})?$");
+            var m=HeadingIds.Heading.Match(HeadingIds.WithoutId(line));
             if(!m.Success) continue;
             var title=m.Groups[2].Value;
-            var key=Regex.Replace(title.ToLowerInvariant(),@"[^\p{L}\p{N} _-]","").Replace(' ','-');
-            if(m.Groups[3].Success) key+="-"+m.Groups[3].Value+m.Groups[4].Value.ToLowerInvariant();
+            var explicitId=HeadingIds.Explicit.Match(line);
+            var key=HeadingIds.Slug(title);
+            if(explicitId.Success) key=explicitId.Groups[1].Value;
+            else if(m.Groups[3].Success) key+="-"+m.Groups[3].Value+m.Groups[4].Value.ToLowerInvariant();
             yield return new string(' ',2*(m.Groups[1].Length-1))+$"- [{title}](#{key})";
         }
         yield return "";

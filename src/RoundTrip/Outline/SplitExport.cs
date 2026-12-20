@@ -9,9 +9,6 @@ sealed class SplitExport(int depth)
 {
     readonly Dictionary<string, string> settings = [];
     readonly Dictionary<string, string[]> mappings = [];
-    readonly Queue<string?> headings = [];
-    readonly HashSet<string> reserved = new(StringComparer.OrdinalIgnoreCase);
-
     public void ReadCover(WordprocessingDocument doc, Paragraph front)
     {
         var tags = front.ElementsBefore().Append(front).SelectMany(p => p.Descendants<Tag>())
@@ -27,32 +24,7 @@ sealed class SplitExport(int depth)
         CoverProfile.Check(doc, new(1, "", settings, [], [], [], mappings), settings, extract:true);
     }
 
-    public void Remember(Paragraph p)
-    {
-        string style = p.ParagraphProperties?.ParagraphStyleId?.Val?.Value ?? "";
-        string? key = Projection.Key(p);
-        if (key != null) reserved.Add(key);
-        if (Regex.IsMatch(style, @"^(Heading[1-6]|SupplementTitle|Supplement[A-Z]Level[1-6])$"))
-        {
-            var native = p.Elements<BookmarkStart>().Select(b => b.Name?.Value)
-                .FirstOrDefault(n => n?.StartsWith("_Ref", StringComparison.Ordinal) == true);
-            key ??= native == null ? null : "ref-" + native[4..];
-            if (key != null) reserved.Add(key);
-            headings.Enqueue(key);
-        }
-    }
-
-    string NewId(string title)
-    {
-        string stem = Regex.Replace(title.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
-        if (stem.Length == 0) stem = "section";
-        if (stem.Length > 30) stem = stem[..30];
-        string id = stem;
-        for (int n = 2; !reserved.Add(id); n++) id = $"{stem}-{n}";
-        return id;
-    }
-
-    public void Write(string root, string hash, string[] locked)
+    public void Write(string root, string hash, string[] locked, Queue<string> headings)
     {
         string body = Path.Combine(root, "body.md");
         var lines = File.ReadAllLines(body);
@@ -97,7 +69,7 @@ sealed class SplitExport(int depth)
         for (int i=end+1; i<lines.Length; i++)
         {
             string line=lines[i];
-            var h = Regex.Match(line, @"^(#{1,6}) (.+?)(?: \{(appendix(?:-title)?)=[A-Z]\})?$");
+            var h = HeadingIds.Heading.Match(line);
             if (!h.Success)
             {
                 if (file == null && string.IsNullOrWhiteSpace(line)) continue;
@@ -108,9 +80,8 @@ sealed class SplitExport(int depth)
                     m => m.Groups[1].Value + "../media/" + names[Uri.UnescapeDataString(m.Groups[2].Value)] + ")"));
                 continue;
             }
-            if (!headings.TryDequeue(out string? key)) throw new InvalidDataException("Unexpected projected heading: " + line);
+            if (!headings.TryDequeue(out string? id)) throw new InvalidDataException("Unexpected projected heading: " + line);
             string title = h.Groups[2].Value;
-            string id = key ?? NewId(title);
             bool appendix = h.Groups[3].Value == "appendix-title";
             if (appendix && group == "chapters")
             {

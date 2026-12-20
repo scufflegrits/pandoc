@@ -38,10 +38,38 @@ Figure: Equipment layout {#fig-layout}
 Return to [Section](#layout).
 ```
 
-### Appendices, layout and preserved content
+### Appendices
 
 In the single-file format, use `# Test Data {appendix-title=A}` followed
 by `# Results {appendix=A}`. Use only letters supported by the template.
+
+### Repeated section titles
+
+Keep each exported ID with its section when moving it. In a single file,
+put the ID and appendix marker together inside the same braces.
+
+```markdown
+# Test Data {appendix-title=A}
+
+# Results {#inlet appendix=A}
+
+Inspect the inlet.
+
+# Results {#outlet appendix=A}
+
+Inspect the outlet.
+```
+
+Use `[Section](#inlet)` and `[Section](#outlet)` to point to different
+instructions. A link to `#results` is ambiguous here. A unique explicit
+ID takes precedence over a title-derived link. For ordinary headings
+and split files, keep the simpler form `# Results {#inlet}`. The split
+outline supplies appendix membership. Pick distinct IDs of at most 37
+ASCII letters, digits and hyphens when adding sections. Word treats IDs
+that differ only by case or hyphen versus underscore as the same target.
+
+### Layout and preserved content
+
 Use `<!-- page-break -->` on a line by itself for a page break. For the
 supported landscape section, put `<!-- section:start orientation=landscape -->`
 before the content and `<!-- section:end -->` after it.

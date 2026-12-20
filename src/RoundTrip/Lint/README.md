@@ -87,6 +87,12 @@ JSON uses camelCase with `document`, `status`, `summary`, `errors`, `warnings`, 
 
 ## Bookmark and section errors
 
+**DOCX014** means two heading targets would use the same Word bookmark.
+Check the bookmarks and their references. Identical heading titles alone
+are permitted. RoundTrip retains supported IDs and assigns distinct IDs
+to repeated titles without bookmarks. Keep those IDs when moving sections.
+See [repeated section titles](../../../docs/markdown-specification.md#repeated-section-titles).
+
 Word can place the end of a bookmark between paragraphs. Several bookmarks
 can finish at the same place. RoundTrip preserves these ranges when each has
 one matching start at the beginning of an editable paragraph, a unique name,

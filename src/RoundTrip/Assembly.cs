@@ -8,7 +8,7 @@ static class Assembly
 {
     public static void Rebuild(StyleProfile profile,Locked locked,string folder, string token, Body body, MainDocumentPart main, OpenXmlElement[] source,
         SectionProperties[] sections, MainDocumentPart draft,
-        IReadOnlyList<RoundTrip.Outline.WordHeading>? headings = null)
+        IReadOnlyList<string?> singleIds, IReadOnlyList<RoundTrip.Outline.WordHeading>? headings = null)
     {
         var edited=draft.Document.Body!;
         var refs=new References(token,main,draft);
@@ -70,7 +70,7 @@ static class Assembly
             if (style?.StartsWith("Heading")==true)
             {
                 var heading=text.Split(token)[0].Trim();
-                var slug=Regex.Replace(heading.ToLowerInvariant(),@"[^\p{L}\p{N} _-]","").Replace(' ','-');
+                var slug=HeadingIds.Slug(heading);
                 var appendix = supplements.Heading(p,token,style);
                 if (style=="Heading1") { if (!appendix) chapter++; tables=figures=0; }
                 else if (chapter==0) throw new InvalidDataException("Missing chapter");
@@ -85,10 +85,16 @@ static class Assembly
                     var h = headings[headingIndex++];
                     refs.Target(p, h.Id, h.Number, false);
                 }
-                else if(!text.Contains(token+"appendix-title="))
+                else
                 {
+                    if(headingIndex>=singleIds.Count) throw new InvalidDataException("Unexpected single-file heading.");
+                    var id=singleIds[headingIndex++];
                     if(appendix && style=="Heading1") slug+="-appendix"+char.ToLowerInvariant(text[^1]);
-                    refs.Target(p,slug,appendix ? supplements.SectionNumber : chapter.ToString()+(style=="Heading2"?"."+sub:""),false);
+                    if(id!=null || !text.Contains(token+"appendix-title="))
+                    {
+                        var number=appendix ? supplements.SectionNumber : chapter.ToString()+(style=="Heading2"?"."+sub:"");
+                        refs.Target(p,id ?? slug,number,false);
+                    }
                 }
             }
             else if(locked.Is(p))
@@ -181,7 +187,7 @@ static class Assembly
                 throw new InvalidDataException("Misplaced caption or image: "+text);
             output.Add(p.CloneNode(true));
         }
-        if (headings != null && headingIndex != headings.Count)
+        if (headingIndex != (headings?.Count ?? singleIds.Count))
             throw new InvalidDataException("Missing heading in Word draft.");
         supplements.Finish();
         if ((section!=2 && section!=0) || chapter==0) throw new InvalidDataException("Missing section markers or chapter");

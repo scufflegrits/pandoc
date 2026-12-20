@@ -7,12 +7,12 @@
 [Phase 5A passed](milestones/1.0-m5a.md). The Windows package, synthetic
 Word layouts, local logo replacement and performance checks passed in the lab.
 
-**Phase 5B is underway.** [5B.3 passed](milestones/1.0-m5b3.md).
-Two templates with different style names produced identical authored
-Markdown after Word refreshed six levels of appendix headings.
+**Phase 5B is underway.** [5B.4 passed](milestones/1.0-m5b4.md).
+Two sections with identical titles kept distinct reference targets after
+reordering, a desktop Word save and another rebuild in both layouts.
 
-**Next up** — [5B.4](phase-5b.md#implementation-and-acceptance) keeps
-links pointing to the right section when two headings have the same title.
+**Next up** — [5B.5](phase-5b.md#implementation-and-acceptance) corrects
+appendix caption numbering when the target section is clear.
 
 ## Release 1.0 progress
 
@@ -30,13 +30,18 @@ links pointing to the right section when two headings have the same title.
 | Phase | Objective | Status |
 | --- | --- | --- |
 | [5A](milestones/1.0-m5a.md) | Finish CLI guidance, verify the package and measure Windows performance | ✅ Complete |
-| [5B](phase-5b.md) | [5B.1 tests](milestones/1.0-m5b1.md) and [5B.2 bookmarks](milestones/1.0-m5b2.md) passed. [5B.3 mappings](milestones/1.0-m5b3.md) passed. Next is 5B.4 | In progress |
+| [5B.1](milestones/1.0-m5b1.md) | Reproduce the template failures with synthetic cases | ✅ Complete |
+| [5B.2](milestones/1.0-m5b2.md) | Preserve overlapping bookmarks | ✅ Complete |
+| [5B.3](milestones/1.0-m5b3.md) | Verify style maps and six appendix heading levels | ✅ Complete |
+| [5B.4](milestones/1.0-m5b4.md) | Preserve separate targets for repeated headings | ✅ Complete |
+| [5B.5](phase-5b.md#implementation-and-acceptance) | Correct unambiguous appendix caption fields | ⏭️ Next |
+| [5B.6–5B.8](phase-5b.md) | Improve findings and verify both workflows on the VM and work PC | Pending |
 
 ## What remains
 
-- **5B.4–5B.6** — Both mapped samples have appendix caption errors.
-  One also has a duplicate heading. The other needs an author decision
-  about a mismatched appendix letter. Improve guidance for each finding.
+- **5B.5–5B.6** — Each mapped sample has two incorrect appendix caption
+  references. One also needs an author decision about a mismatched
+  appendix letter. Explain the correct next step for each finding.
 - **5B.7–5B.8** — Run the VM review, then complete the
   [work PC checks](../checks/work-pc/work-pc-test-plan.md).
   Verify both workflows, refresh fields and compare fresh exports. Keep

@@ -10,7 +10,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
     readonly Dictionary<string,string> bookmarks=new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string,string> links=new();
     readonly HashSet<string> partIds=new();
-    readonly HashSet<string> headingKeys=new();
+    readonly HashSet<string> headingKeys=new(StringComparer.OrdinalIgnoreCase);
     readonly List<string> headings=new();
     readonly int[] counters=new int[10];
     int block, paragraph, table;
@@ -178,9 +178,8 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
         if(excerpt=="") Error("DOCX013","Empty heading.","Enter a heading title or remove its heading style.");
         if(Regex.IsMatch(excerpt,@"^[A-Z]?\d+(?:\.\d+)*\.?\s"))
             Warn("DOCX102","Heading may contain a typed number.","Check that numbering comes from the style.");
-        var key=Regex.Replace(excerpt.ToLowerInvariant(),@"[^\p{L}\p{N} _-]","").Replace(' ','-');
-        if(letter!="" && depth==1) key+="-appendix"+letter.ToLowerInvariant();
-        if(!headingKeys.Add(key)) Error("DOCX014","Duplicate heading bookmark "+key+".","Give this heading a unique title and update links.");
+        if(HeadingIds.Existing(p) is {} key && !headingKeys.Add(key.Replace('-','_')))
+            Error("DOCX014","Duplicate heading bookmark "+key+".","Give the bookmarks distinct names and check their references. The titles may match.");
         if(Regex.IsMatch(excerpt,@"^(Definitions|Abbreviations|Referenced Documents|Revision Record)$"))
             empty=new("Warning","DOCX103",section,block,location,excerpt,"Empty standard section.","Complete it or enter Not Applicable.");
         return true;

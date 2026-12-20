@@ -3,11 +3,15 @@ using DocumentFormat.OpenXml.Wordprocessing;
 
 static class MarkdownCheck
 {
-    public static void Validate(string path, Styles styles, IReadOnlyList<RoundTrip.Outline.WordHeading>? headings = null)
+    public static List<string?> Validate(string path, Styles styles, IReadOnlyList<RoundTrip.Outline.WordHeading>? headings = null)
     {
         var lines = File.ReadAllLines(path).Select((s,i)=>(text:s.Trim(),line:i+1))
             .Where(x=>x.text.Length>0).ToArray();
         var targets=new Dictionary<string,string>();
+        List<string?> singleIds=[];
+        HashSet<string> bookmarkIds=new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> titles=[];
+        HashSet<string> repeated=[];
         var references=new List<(int line,string kind,string id)>();
         if (headings != null)
             foreach (var h in headings) targets.TryAdd(h.Id,"Section");
@@ -35,10 +39,21 @@ static class MarkdownCheck
             }
             if(Regex.IsMatch(text,@"^#{1,6} "))
             {
+                var explicitId=HeadingIds.Explicit.Match(text);
+                text=HeadingIds.WithoutId(text);
                 var title=text.TrimStart('#').Trim().Split(" {")[0];
-                var slug=Regex.Replace(title.ToLowerInvariant(),@"[^\p{L}\p{N} _-]","").Replace(' ','-');
-                targets.TryAdd(slug,"Section");
-                if(text.Contains("{appendix=")) targets.TryAdd(slug+"-appendix"+char.ToLowerInvariant(text[^2]),"Section");
+                var slug=HeadingIds.Slug(title);
+                if(headings==null)
+                {
+                    if(!titles.Add(slug)) repeated.Add(slug);
+                    string? id=explicitId.Success ? explicitId.Groups[1].Value : null;
+                    singleIds.Add(id);
+                    var key=id ?? (text.Contains("{appendix=") ? slug+"-appendix"+char.ToLowerInvariant(text[^2]) : slug);
+                    if(key.Length>37 && id!=null) Error(line,"Heading ID exceeds 37 characters.");
+                    if(!bookmarkIds.Add(key.Replace('-','_')) || !targets.TryAdd(key,"Section"))
+                        Error(line,"Duplicate heading ID "+key+". Use distinct explicit IDs.");
+                }
+                else targets.TryAdd(slug,"Section");
                 if(text.StartsWith("# "))
                 {
                     var marker=Regex.Match(text,@" \{([\w-]+)=([A-Z])\}$");
@@ -95,8 +110,11 @@ static class MarkdownCheck
         if(section!=0) Error(section,"Missing section:end");
         foreach(var (line,kind,id) in references)
         {
+            if(repeated.Contains(id) && !targets.ContainsKey(id))
+                Error(line,"Ambiguous heading reference "+id+". Use a distinct explicit ID.");
             if(!targets.TryGetValue(id,out var actual)) Error(line,"Missing reference target "+id);
             if(actual!=kind) Error(line,$"Reference says {kind} but {id} is a {actual}");
         }
+        return singleIds;
     }
 }

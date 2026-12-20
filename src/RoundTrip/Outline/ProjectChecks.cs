@@ -101,6 +101,12 @@ static class ProjectChecks
             }
         }
 
+        // A title alias must not hide a real bookmark with the same
+        // spelling. Keep ambiguous aliases when there is no explicit ID.
+        foreach (var (key, options) in targets)
+            if (options.Any(o => o.Id == key))
+                options.RemoveAll(o => o.Id != key && o.Id.Length > 0 && o.Kind == "Section");
+
         foreach (var link in links)
         {
             int before = errors.Count;

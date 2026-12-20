@@ -16,7 +16,7 @@ def main(cli):
 
         def check(body, code):
             (root/"intro.md").write_text("# Intro\n\n" + body, encoding="utf8")
-            report = root / (code + ".json")
+            report = root / (str(len(list(root.glob("*.json")))) + ".json")
             result = subprocess.run([*cli, "check", root, "--report", report],
                                     capture_output=True, timeout=30)
             assert result.returncode == bool(code), result.stderr
@@ -30,6 +30,8 @@ def main(cli):
         repeated = "## Same {#first}\n\n## Same {#second}\n\n[Section](#same)"
         assert len(check(repeated, "REF003")[0]["related"]) == 2
         print("PASS ambiguous title")
+        check(repeated.replace("{#first}", "{#same}"), "")
+        print("PASS explicit ID identical to a repeated title")
         prefix = "a" * 37
         check("## A {#" + prefix + "1}\n\n## B {#" + prefix + "2}", "REF001")
         print("PASS truncated bookmark conflict")

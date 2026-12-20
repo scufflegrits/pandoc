@@ -145,6 +145,10 @@ exclusion in `document.md`. Each reference or image finding includes the
 section, project file, line and a suggested fix. Related locations identify
 conflicting IDs or target definitions.
 
+[Repeated heading titles](../../docs/markdown-specification.md#repeated-section-titles)
+are supported. Move the ID with the instructions it identifies. Check
+the text beneath each reference target after reordering.
+
 Use unique `{#id}` values on headings and Figure or Table captions. Use
 `[Section](#id)`, `[Table](#id)` or `[Figure](#id)` to check target types.
 A title-based link works only when unambiguous. Word bookmark comparisons

@@ -85,6 +85,7 @@ var destination = Path.GetFullPath(export ? args[2] : args[1]);
 var folder = export ? destination + ".stage-" + Guid.NewGuid().ToString("N") : destination;
 var token = Guid.NewGuid().ToString("N");
 var projection=new Projection(token);
+var headingIds=new HeadingIds();
 ModularImport? modular = args[0] == "import" && File.Exists(Path.Combine(folder, "document.md"))
     ? new ModularImport(folder, Path.GetFullPath(args[2]), importReport) : null;
 var snapshot = Path.Combine(folder, "source.docx");
@@ -151,7 +152,7 @@ try
             foreach(var t in blocks.OfType<W.Table>()) projection.TableBlocks(t);
             foreach (var p in blocks.OfType<W.Paragraph>())
             {
-                split?.Remember(p);
+                headingIds.Remember(p);
                 if (!Supplements.Project(p,token) && (p.Descendants<FieldCode>().Any() || p.Elements<SimpleField>().Any()))
                 {
                     var visible = string.Concat(p.Descendants<W.Text>().Select(t=>t.Text));
@@ -178,7 +179,7 @@ try
         {
             modular?.CaptureLocked(locked, main);
             modular?.ApplyCover(doc, body, front);
-            MarkdownCheck.Validate(args[0]=="check" ? args[2] : markdown, main.StyleDefinitionsPart!.Styles!, modular?.Headings);
+            var singleIds=MarkdownCheck.Validate(args[0]=="check" ? args[2] : markdown, main.StyleDefinitionsPart!.Styles!, modular?.Headings);
             var input=Draft.Prepare(locked,args[0]=="check"?args[2]:markdown,temp.FullName,token,final,
                 Path.Combine(modular == null ? folder : temp.FullName,"warnings.txt"),
                 modular == null ? null : modular.DraftWarning);
@@ -187,25 +188,27 @@ try
                 Path.Combine(AppContext.BaseDirectory,"image.lua"),"-o",intermediate,
                 input);
             using var edited = WordprocessingDocument.Open(intermediate,false);
-            Assembly.Rebuild(profile,locked,folder, token, body, main, blocks, sections, edited.MainDocumentPart!, modular?.Headings);
+            Assembly.Rebuild(profile,locked,folder, token, body, main, blocks, sections, edited.MainDocumentPart!, singleIds, modular?.Headings);
             BodyBookmark.Restore(body,front,ranges);
         }
     }
     if (export)
     {
         ConvertFile(scratch,"-t",dialect,"--wrap=none","--extract-media=.","-o",markdown);
-        File.WriteAllLines(markdown,Contents.Add(File.ReadLines(markdown).Select(locked.Restore).Select(projection.Restore).Select(line=>line switch {
+        var lines=File.ReadLines(markdown).Select(locked.Restore).Select(projection.Restore).Select(line=>line switch {
             _ when line == token+"BeginLandscapeSection" => "<!-- section:start orientation=landscape -->",
             _ when line == token+"EndLandscapeSection" => "<!-- section:end -->",
             _ => System.Text.RegularExpressions.Regex.Replace(line,token+"(Title|Section)([A-Z])$",m=>
                 " {appendix"+(m.Groups[1].Value=="Title"?"-title":"")+"="+m.Groups[2].Value+"}")
-        }).ToArray()));
+        }).ToArray();
+        var keys=headingIds.Resolve(lines,split==null);
+        File.WriteAllLines(markdown,Contents.Add(lines));
         if(File.ReadLines(markdown).Any(l=>l.Trim()=="[TABLE]"))
             throw new InvalidDataException("Pandoc could not represent a table");
         foreach(var key in locked.Keys)
             if(File.ReadLines(markdown).Count(line=>line==Locked.Marker(key))!=1)
                 throw new InvalidDataException("Lost locked item "+key);
-        split?.Write(folder, hash, locked.Keys.ToArray());
+        split?.Write(folder, hash, locked.Keys.ToArray(), keys);
         Directory.Move(folder,destination);
     }
     if (modular != null) modular.Publish(scratch,profile);

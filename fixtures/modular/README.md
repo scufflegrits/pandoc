@@ -229,8 +229,8 @@ python checks/check_boundaries.py --exe tools/windows/RoundTrip.exe
 ~~~
 
 The first script tests the overlapping bookmarks in both layouts. It also
-checks six-level appendix export and pins current duplicate heading and
-caption findings until their respective [5B steps](../../docs/phase-5b.md).
+checks six-level appendix export, repeated headings and the outstanding
+caption finding described in the [5B plan](../../docs/phase-5b.md).
 The historical `--baseline` option is for the pre-5B.2 binary only.
 
 In a signed-in Windows session with desktop Word, refresh a synthetic
@@ -259,3 +259,20 @@ It also rejects invalid maps. For desktop Word verification, refresh
 same review script as above and separate output names. Confirm the deepest
 reference displays A1.1.1.1.1.1 and the parts table displays B1 followed by
 the separator and 1 in both outputs.
+
+## Repeated heading tests
+
+Run from the repository root with the synthetic Handbook prerequisites.
+Choose a new review folder. Omit the executable option for the Mac Debug build.
+
+~~~powershell
+python checks/check_repeated_headings.py --exe tools/windows/RoundTrip.exe --review-dir private/repeated
+~~~
+
+Both Results headings have different instructions. The test swaps them,
+checks bookmark destinations and rebuilds from a fresh export. It also
+covers headings without prior bookmarks and refuses conflicting IDs.
+Use the Word review script above on `linked-single.docx` and
+`linked-split.docx`. After refresh, verify the inlet reference reads A2
+and leads to the inlet instructions. The outlet reference should read A1
+and lead to the outlet instructions.
