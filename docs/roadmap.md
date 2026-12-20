@@ -11,8 +11,9 @@ Word layouts, local logo replacement and performance checks passed in the lab.
 failures. Mapping the appendix title cleared the section error and exposed
 caption issues. The overlapping bookmark still blocks conversion.
 
-**Next up** — [5B.1](phase-5b.md#implementation-and-acceptance) builds
-synthetic tests for the structures found during Word inspection.
+[5B.1](milestones/1.0-m5b1.md) reproduced the failures on macOS and Windows.
+**Next up** — [5B.2](phase-5b.md#implementation-and-acceptance) preserves
+the overlapping ranges around the blank paragraph before an appendix.
 
 ## Release 1.0 progress
 
@@ -34,7 +35,7 @@ synthetic tests for the structures found during Word inspection.
 
 ## What remains
 
-- **5B.1–5B.6** — Preserve bookmark ranges, support six appendix levels,
+- **5B.2–5B.6** — Preserve bookmark ranges, support six appendix levels,
   handle duplicate headings and verify caption targets. Prove that a
   [style rename](phase-5b.md#style-rename-test) needs only a mapping update.
 - **5B.7–5B.8** — Run the VM review, then complete the
