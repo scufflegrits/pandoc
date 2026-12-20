@@ -14,7 +14,7 @@ try the [included Word sample](tools/windows/README.md#try-split-export) or foll
 Use `normalize` to keep the content and order or `restructure` to edit the
 outline, settings and [logo](src/RoundTrip/README.md#replace-the-corporate-logo).
 After saving Word edits, export again into a new folder. Follow the
-[logged work PC test plan](docs/work-pc-test-plan.md) before release.
+[logged work PC test plan](checks/work-pc/work-pc-test-plan.md) before release.
 
 ## Preview a modular outline
 

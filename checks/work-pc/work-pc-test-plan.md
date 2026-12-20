@@ -1,0 +1,191 @@
+# Phase 5B — Work PC template acceptance
+
+Run [Invoke-WorkPCTests.ps1](Invoke-WorkPCTests.ps1) once from a checkout.
+It asks you to inspect four Word copies per template. The runner never starts
+Word or automates approval. Keep this guide open for the review criteria.
+
+## Prepare the PC
+
+1. Use an authorized Windows PC, PowerShell 7.4 or later and desktop Word.
+   Complete the [PC check](../windows-check/pccheck.md) first. Stop if a tool
+   or script is blocked. Leave security policies unchanged.
+2. Create a fresh, approved local workspace outside Git, for example
+   **C:\PrivateReview**. Use a local directory without links or junctions.
+   Put a trusted, filled-in **copy** from each real template in the two
+   locations below. Close both in Word. Keep originals for comparison.
+3. Add the matching local style map beside each copy only when required.
+   A style map supplies aliases. It cannot define the cover profile.
+   Never transfer real templates or maps to the development Mac or lab.
+4. Under **Word → File → Account → About Word**, note the numeric version.
+   Replace the example version and directory in the command below.
+
+~~~text
+C:\PrivateReview\
+    A\source.docx
+    A\styles.json       optional
+    B\source.docx
+    B\styles.json       optional
+~~~
+
+## Run the tests
+
+Open PowerShell at the repository root. Keep the entire checkout together.
+The runner locates the packaged CLI, Pandoc ZIP, helper scripts and sample
+relative to its own location. No SDK or Python is needed.
+
+~~~powershell
+git pull --ff-only
+.\checks\work-pc\Invoke-WorkPCTests.ps1 -Base 'C:\PrivateReview' -WordVersion '16.0.20625'
+~~~
+
+The console prints the private run directory. Every retry gets a new
+**run-** directory with a random ID. The script verifies package checksums,
+extracts Pandoc 3.13, points child processes at private TEMP and TMP folders
+and restores session settings on exit. Word opened separately uses its own
+temporary storage. Confirm that location is approved too.
+
+Enter **pass**, **fail** or **blocked** at each prompt. Use blocked when a
+check cannot be completed. Keep notes, F9 counts and observations inside
+the run's **local** folder. Avoid free text at the prompts.
+
+## What to check
+
+| Test | Expected result |
+| --- | --- |
+| Control 01–05 | Package, help, split export, final check and final import succeed on the [synthetic Handbook](../../fixtures/modular/Handbook.docx). |
+| Control 06 | A deliberate paragraph edit in normalize mode produces exit 1, MODE001 and no rejected.docx. This is a passing refusal. |
+| 01–03 | The two input files are distinct. Inspect local lint.json and the console log. Review tracked changes and every warning in Word. Resolve errors in a new copy before retrying. |
+| 04–06 | Run two single-file Word cycles. Compare the original with single0 and single1 after the first save. Explain every difference, including documented transformations. The next cycle must be stable. |
+| 07–08 | Two depth-two exports of the same input have byte-identical authored Markdown and media. Both start in normalize mode. |
+| 09 | Only at the edit prompt, edit the restructure project as described below. |
+| 10–12 | Inspect the export report, outline, settings, references and media. Both final check and final import must confirm the intended mode. Inspect the private import report for unexpected changes. |
+| 13–16 | Review, save and close each modular Word output, then compare its fresh export against the intended project. |
+| 17 | Each input hash matches the starting value, including after a failed sequence when an initial hash was obtained. |
+
+**Word checklist for every copy.** Open the indicated DOCX. Stop that
+review on a repair, external-content or unexpected permission prompt.
+Press Ctrl+A, then F9. Choose **Update entire table**. Repeat after
+repagination if needed. Inspect the TOC, figure and table lists, captions,
+cross-reference destinations, page numbering and footer fields separately.
+Compare cover, logo, CAGE code when present, headers, styles, tables,
+graphics, landscape sections and appendices. Save and close the output.
+A changed file hash is required but cannot confirm visual quality.
+
+**Normalize first.** Leave the normalize project untouched. Missing
+[Handbook mappings](../../src/RoundTrip/README.md#mapped-cover-values)
+can block final output. Record incompatibilities locally. Do not fabricate
+settings or change the source inventory to pass.
+
+**Restructure second.** At step 09 open the displayed document.md. Change
+mode from normalize to restructure. Under Chapters, promote one second-level
+section to a chapter by removing its two leading spaces. Keep IDs and links
+intact. Change a mapped cover value such as revision and preserve quoting.
+Record intended changes locally, save and close the editor. Both JSON
+reports must show a move to chapter level and a changed mapped setting.
+If there is no eligible subsection or mapped setting, enter blocked.
+
+**Compare the content.** In local diff logs, the left arrow identifies
+the earlier version and the right arrow the later one. Compare the actual
+files behind the hashes. Single-file checks ignore snapshot-specific marker
+hashes and compare linked image bytes in place, so renaming an image alone
+is harmless. Split repeatability requires exact names and bytes. A fresh
+Word export resets the mode and may split promoted children into new files.
+Verify text, numbering, order, IDs, media and link targets against the
+intended layout. A diff step records that the comparison ran. The following
+manual review decides whether all differences are explained.
+
+## Results and recovery
+
+A complete run requires **82 distinct passes** across six controls and
+38 checks per template. A failed single-file cycle leaves acceptance open
+and independent split tests can still run. Other dependent tests stop on
+failure. A failed source integrity check stops the run. The synthetic
+control checks modular conversion. Linting that fixture separately may
+produce DOCX014 for its two Safety checks headings.
+
+- **local/** contains private per-test console logs, reports, source
+  snapshots, media, Word copies, scratch files and exports. Use the
+  failing test ID printed on screen to locate its log.
+- **review/** holds one structured JSON file per attempted test. A running
+  record indicates interruption. Missing steps remain missing. Invalid
+  records, duplicate IDs, mixed runs or builds and unexpected files prevent
+  completion. The collector excludes unexpected content.
+- **review-summary.json** contains a schema version, run ID, completion
+  flag, unexpected file count and a tests array. Records include test ID,
+  status, tool versions, CLI hash, elapsed milliseconds, exit code and
+  diagnostic counts and codes. Manual time includes your response. Zero
+  counts on console-only steps do not establish that there were no warnings.
+
+The runner writes a summary even on test failure. If the shell was closed,
+use the original run path printed at startup. Collection rewrites only the
+summary. An incomplete result raises an error after writing it.
+
+~~~powershell
+$run = Read-Host 'Full path to the run folder'
+.\checks\work-pc\Invoke-WorkPCTests.ps1 -Collect $run
+~~~
+
+Inspect the result locally, even if collection reported incomplete.
+
+~~~powershell
+$summary = Get-Content -LiteralPath "$run\review-summary.json" -Raw | ConvertFrom-Json
+$summary.complete
+$summary.tests | Where-Object status -ne 'pass' | Format-Table template,test,status,exitCode,codes
+~~~
+
+For example, B / 10-normalize-check / META001 indicates a missing required
+setting. Inspect **local\B\normalize-check.json** privately.
+Keep previous runs and start a new one after corrections.
+
+**Share only review-summary.json after checking it locally and only if
+workplace policy permits.** Never upload a run directory, raw logs, paths,
+notes, screenshots or source material. If file sharing is prohibited,
+provide only permitted test IDs, statuses and rule codes. Request the
+first blocker per template, missing tests and a targeted retest plan.
+
+## Individual commands for local diagnosis
+
+Use these separately after a failed run. They do not count as acceptance.
+Run from the checkout root. Change A to B as needed. Use PowerShell in
+a fresh window, run one command at a time and inspect the exit code after
+each. Stop on unexpected errors. Close this window afterward.
+
+~~~powershell
+$base = 'C:\PrivateReview'
+$case = 'A'
+$src = "$base\$case\source.docx"
+$rt = (Resolve-Path .\tools\windows\RoundTrip.exe).Path
+$d = (New-Item -ItemType Directory -Path "$base\diagnosis-$([guid]::NewGuid())").FullName
+$env:TEMP = $env:TMP = $d
+Expand-Archive -LiteralPath .\tools\windows\pandoc-3.13-windows-x86_64.zip -DestinationPath $d
+$env:PANDOC = "$d\pandoc-3.13\pandoc.exe"
+Remove-Item Env:ROUNDTRIP_STYLES,Env:ROUNDTRIP_BRANDING -ErrorAction SilentlyContinue
+if (Test-Path "$base\$case\styles.json") { $env:ROUNDTRIP_STYLES = "$base\$case\styles.json" }
+& $env:PANDOC --version
+& $rt --help
+& $rt lint $src --report "$d\lint.json"
+& $rt export $src "$d\single0"
+& $rt check "$d\single0" "$d\single0\body.md"
+& $rt import "$d\single0" "$d\cycle1.docx"
+# Review cycle1.docx in Word, update fields, save and close.
+& $rt export "$d\cycle1.docx" "$d\single1"
+& $rt check "$d\single1" "$d\single1\body.md"
+& $rt import "$d\single1" "$d\cycle2.docx"
+# Review cycle2.docx in Word, update fields, save and close.
+& $rt export "$d\cycle2.docx" "$d\single2"
+& $rt export $src "$d\normalize" --split 2
+& $rt export $src "$d\restructure" --split 2
+& $rt check "$d\normalize" --report "$d\normalize-check.json" -Final
+& $rt import "$d\normalize" "$d\normalize.docx" --report "$d\normalize-import.json" -Final
+# Review normalize.docx in Word, update fields, save and close.
+& $rt export "$d\normalize.docx" "$d\normalize-fresh" --split 2
+# Apply the step 09 edits to restructure\document.md now.
+& $rt check "$d\restructure" --report "$d\restructure-check.json" -Final
+& $rt import "$d\restructure" "$d\restructure.docx" --report "$d\restructure-import.json" -Final
+# Review restructure.docx in Word, update fields, save and close.
+& $rt export "$d\restructure.docx" "$d\restructure-fresh" --split 2
+~~~
+
+For maintainer checks run **pwsh -NoProfile -File checks/work-pc/Test-WorkPCPlan.ps1**
+from the repository root. These use disposable test records and media.
+They cannot establish real template acceptance.
