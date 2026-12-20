@@ -52,7 +52,7 @@ try {
     Invoke-TemplateCli '03-export' @('export',"$repo/fixtures/modular/Handbook.docx","$private/sample",'--split','2')
     Invoke-TemplateCli '04-check' @('check',"$private/sample",'-Final')
     Invoke-TemplateCli '05-import' @('import',"$private/sample","$private/sample.docx",'-Final')
-    Invoke-TemplateCli '06-refusal' @('import',"$private/refusal-project","$private/rejected.docx",'--report',"$private/refusal.json",'-Final')
+    Invoke-TemplateCli '06-refusal' -RefusalOutput "$private/rejected.docx"
 
     foreach ($case in 'A','B') {
         $src = "$base/$case/source.docx"

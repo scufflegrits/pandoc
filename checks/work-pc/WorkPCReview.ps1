@@ -31,8 +31,17 @@ function New-RefusalProject([string]$Directory) {
     Add-Content -LiteralPath $chapter -Value 'Intentional normalize violation.'
 }
 
-function Invoke-TemplateCli([string]$Test, [string[]]$Arguments) {
+function Assert-Refusal($Record, [string]$OutputPath) {
+    if ($Record.exitCode -ne 1 -or 'MODE001' -notin $Record.codes -or
+        (Test-Path -LiteralPath $OutputPath)) { throw 'Unsafe edit not refused as expected' }
+}
+
+function Invoke-TemplateCli([string]$Test, [string[]]$Arguments, [string]$RefusalOutput) {
     Invoke-TemplateTest $Test {
+        if ($Test -eq '06-refusal') {
+            if ([string]::IsNullOrWhiteSpace($RefusalOutput)) { throw 'Missing refusal output path' }
+            $Arguments = @('import',"$private/refusal-project",$RefusalOutput,'--report',"$private/refusal.json",'-Final')
+        }
         $data = $null
         $index = [array]::IndexOf($Arguments, '--report')
         if ($index -lt 0 -and $Test -match '^(10-|12-|06-refusal$)') {
@@ -64,8 +73,7 @@ function Invoke-TemplateCli([string]$Test, [string[]]$Arguments) {
             } else { throw "Missing report after CLI exit $($record.exitCode)" }
         }
         if ($Test -eq '06-refusal') {
-            if ($record.exitCode -ne 1 -or 'MODE001' -notin $record.codes -or
-                (Test-Path -LiteralPath $Arguments[2])) { throw 'Unsafe edit not refused as expected' }
+            Assert-Refusal -Record $record -OutputPath $RefusalOutput
             return
         }
         if ($record.exitCode -ne 0) { throw "CLI exit $($record.exitCode)" }

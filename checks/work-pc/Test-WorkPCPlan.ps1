@@ -77,7 +77,7 @@ try {
     }
     Assert-Result (Export-ReviewSummary $root) 'exact set'
     $summary = Get-Content "$root/review-summary.json" -Raw | ConvertFrom-Json
-    Assert-Result ($summary.runnerVersion -eq '1.1.0' -and
+    Assert-Result ($summary.runnerVersion -eq '1.1.1' -and
         @($summary.tests | Where-Object runnerVersion -ne $summary.runnerVersion).Count -eq 0) 'runner version recorded'
     $file = "$logs/A-01-input.json"
     $clean = Get-Content $file -Raw
@@ -116,6 +116,19 @@ try {
     Assert-Result (Export-ReviewSummary $root) 'collect previous schema'
     $oldSummary = Get-Content "$root/review-summary.json" -Raw | ConvertFrom-Json
     Assert-Result ($oldSummary.runnerVersion -eq 'unversioned') 'legacy version identified'
+    [IO.File]::Delete("$logs/$($ids[0]).json")
+    Set-Content "$logs/$($ids[1]).json" '{'
+    Assert-Result (!(Export-ReviewSummary $root)) 'partial legacy run stays incomplete'
+    $partial = Get-Content "$root/review-summary.json" -Raw | ConvertFrom-Json
+    Assert-Result ($partial.schema -eq 3 -and $partial.tests[0].status -eq 'missing' -and
+        $partial.tests[1].status -eq 'invalid' -and
+        @($partial.tests | Where-Object schema -ne 2).Count -eq 0 -and
+        @($partial.tests | Where-Object runnerVersion -ne 'unversioned').Count -eq 0) 'legacy placeholders match run'
+    $refusal = @{exitCode=1;codes=@('MODE001')}
+    $outputPath = "$base/unexpected result.docx"
+    Assert-Refusal -Record $refusal -OutputPath $outputPath
+    Set-Content -LiteralPath $outputPath 'unexpected publication'
+    Reject { Assert-Refusal -Record $refusal -OutputPath $outputPath } 'published refusal output'
     $data = @{operation='check';final=$true;outcome='ok';settings=@{mode=@{value='normalize'}};changes=@()}
     Reject { Assert-Workflow $data restructure check } 'second normalize'
     $data.settings.mode.value='restructure'

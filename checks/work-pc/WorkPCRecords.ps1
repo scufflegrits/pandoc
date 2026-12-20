@@ -1,5 +1,5 @@
 # Records contain only bounded, structured values. Never bundle the raw CLI reports.
-$script:ReviewRunnerVersion = '1.1.0'
+$script:ReviewRunnerVersion = '1.1.1'
 
 function Get-ReviewIds {
     foreach ($name in '01-package','02-help','03-export','04-check','05-import','06-refusal') {
@@ -124,6 +124,13 @@ function Export-ReviewSummary([string]$Directory) {
             $label,$name = $id.Split('-',2)
             $state = if ([IO.File]::Exists($path)) { 'invalid' } else { 'missing' }
             [ordered]@{schema=3;runnerVersion=$null;run=$runId;template=$label;test=$name;status=$state}
+        }
+    }
+    # The first valid record may come after missing or damaged records.
+    foreach ($row in $results) {
+        if ($row.status -in 'missing','invalid') {
+            if ($version -eq 'unversioned') { $row.schema = 2 }
+            $row.runnerVersion = $version
         }
     }
     $bundle = Join-Path $dir 'review-summary.json'

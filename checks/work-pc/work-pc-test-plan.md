@@ -116,11 +116,13 @@ produce DOCX014 for its two Safety checks headings.
   diagnostic counts and codes. Manual time includes your response. Zero
   counts on console-only steps do not establish that there were no warnings.
 
-Runner 1.1.0 writes schema 3 records. Each attempted test records
+Runner 1.1.1 writes schema 3 records. Each attempted test records
 `runnerVersion` alongside the CLI hash. Collection also accepts an entire
 schema 2 run and labels its runner `unversioned`. Mixing runner versions
-or record formats blocks completion. Leave generated hashes and timestamps
-unchanged.
+or record formats blocks completion. The summary itself always uses
+schema 3. Missing and invalid entries use the schema and runner version
+of the first valid record. If none survive, they use schema 3 with an
+unknown runner version. Leave generated hashes and timestamps unchanged.
 
 The runner attempts collection even after a test fails. If collection
 also fails, the console warns about that failure and preserves the
