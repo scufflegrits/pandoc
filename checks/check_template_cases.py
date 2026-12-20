@@ -45,7 +45,27 @@ def boundary(body):
     return blank, br, table
 
 
-def verify(body):
+def partial_ranges(body):
+    title, detail = body[19], body[21]
+    blank, br, table = boundary(body)
+    # Two ranges end after "Appendix A". Two end before the first
+    # character of the second of two matching paragraphs.
+    title.find(".//"+W+"t").text = "Appendix A"
+    title.find(W+"r").insert(0, ET.Element(W+"lastRenderedPageBreak"))
+    ET.SubElement(ET.SubElement(title, W+"r"), W+"t").text = " – Test Data"
+    for e in detail.findall(W+"bookmarkEnd")[::-1]:
+        detail.insert(1, e)
+    other = deepcopy(detail)
+    for e in other.findall(W+"bookmarkEnd"):
+        other.remove(e)
+    detail.addprevious(other)
+    after = deepcopy(other)
+    after.find(".//"+W+"t").text = "Record observations."
+    detail.addnext(after)
+    return blank, br, table
+
+
+def verify(body, partial=False):
     # Names, content and positions are independent of Word's numeric IDs.
     starts = []
     ends = []
@@ -64,8 +84,19 @@ def verify(body):
     assert br.find(W+"pPr/"+W+"sectPr") is not None and not text(br)
     assert text(br.getnext()) == "Appendix A – Test Data"
     for e, expected in zip(ends[1:], ["Appendix A – Test Data"]*2 + ["No leaks observed."]*2):
+        if e.getparent() == body:
+            assert partial and expected == "No leaks observed."
+            following = next(x for x in e.itersiblings() if x.tag != W+"bookmarkEnd")
+            assert text(following) == expected and text(following.getnext()) == "Record observations."
+            continue
         assert text(e.getparent()) == expected
-        assert not any(text(s) for s in e.itersiblings())
+        prefix = "".join(text(s) for s in reversed(list(e.itersiblings(preceding=True))))
+        if partial:
+            assert prefix == ("Appendix A" if expected.startswith("Appendix") else "")
+            if not prefix:
+                assert text(e.getparent().getnext()) == "Record observations."
+        else:
+            assert prefix == expected
 
 
 def test(cli, root, baseline):
@@ -195,15 +226,51 @@ def test(cli, root, baseline):
         assert "unique, unchanged paragraphs" in run("export", doc, root/"blocked", fail=True)
         print("PASS reproduced DOCX005 at blank endpoint")
         return
+    tree = deepcopy(original)
+    blank, br, table = partial_ranges(tree[0])
+    verify(tree[0], True)
+    partial = source("partial", tree)
+    bad = blank[-1]
+    bad.set(W+"id", "982")
+    lint(source("missing-end", tree), "DOCX005")
+    bad.set(W+"id", "704")
+    # Desktop Word can serialize a paragraph-start endpoint between blocks.
+    for i in (3, 4):
+        finish, = tree[0].findall(f".//{W}bookmarkEnd[@{W}id='{700+i}']")
+        finish.getparent().addprevious(finish)
+    verify(tree[0], True)
+    saved = source("saved", tree)
+    for case in (doc, partial, saved):
+        roundtrip(case, root, lint, run)
+
+
+def roundtrip(doc, root, lint, run):
     lint(doc)
     for layout, flags in [("single", []), ("split", ["--split", "2"])]:
+        layout = doc.stem+"-"+layout
         project = root/layout
         out = root/(layout+".docx")
         run("export", doc, project, *flags)
         run("import", project, out, "-Final")
         with ZipFile(out) as z:
-            verify(ET.fromstring(z.read(DOC))[0])
+            verify(ET.fromstring(z.read(DOC))[0], doc.stem != "overlap")
         run("export", out, root/(layout+"-again"), *flags)
+        if not flags:
+            md = project/"body.md"
+            before = md.read_bytes()
+            for old, new in [(b"Tool", b"Changed"), (b"Test Data", b"Other title")]:
+                assert old in before
+                md.write_bytes(before.replace(old, new))
+                rejected = root/"unsafe.docx"
+                assert "bookmark" in run("import", project, rejected, "-Final", fail=True).lower()
+                assert not rejected.exists()
+            if doc.stem != "overlap":
+                # Deleting a repeated endpoint must not silently retarget
+                # its ranges to the other copy beside the same context.
+                md.write_bytes(before.replace(b"No leaks observed.", b"", 1))
+                assert "bookmark" in run("import", project, rejected, "-Final", fail=True).lower()
+                assert not rejected.exists()
+            md.write_bytes(before)
         print("PASS", layout, "overlapping ranges and re-export")
 
 
@@ -212,10 +279,25 @@ if __name__ == "__main__":
     parser.add_argument("--exe", type=Path)
     parser.add_argument("--review-dir", type=Path)
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--word-saved", type=Path,
+                        help="Check a desktop Word refresh of partial-split.docx and rebuild it again")
     args = parser.parse_args()
     cli = [args.exe.resolve()] if args.exe else ["dotnet", ROOT/"src/RoundTrip/bin/Debug/net10.0/RoundTrip.dll"]
     with TemporaryDirectory() as tmp:
         if args.review_dir:
             args.review_dir.mkdir()
         os.environ.pop("ROUNDTRIP_STYLES", None)
-        test(cli, (args.review_dir or Path(tmp)).resolve(), args.baseline)
+        root = (args.review_dir or Path(tmp)).resolve()
+        if args.word_saved:
+            saved = args.word_saved.resolve()
+            with ZipFile(saved) as z:
+                verify(ET.fromstring(z.read(DOC))[0], True)
+            for command in [["export", saved, root/"again", "--split", "2"],
+                            ["import", root/"again", root/"again.docx", "-Final"]]:
+                result = invoke(cli, root, command)
+                require(result.returncode == 0, result.stdout+result.stderr)
+            with ZipFile(root/"again.docx") as z:
+                verify(ET.fromstring(z.read(DOC))[0], True)
+            print("PASS desktop Word endpoints and second split rebuild")
+        else:
+            test(cli, root, args.baseline)

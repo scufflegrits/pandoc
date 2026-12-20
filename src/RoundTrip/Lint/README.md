@@ -90,9 +90,20 @@ JSON uses camelCase with `document`, `status`, `summary`, `errors`, `warnings`, 
 Word can place the end of a bookmark between paragraphs. Several bookmarks
 can finish at the same place. RoundTrip preserves these ranges when each has
 one matching start at the beginning of an editable paragraph, a unique name,
-and a closing marker immediately after a paragraph. Each endpoint paragraph
-must have unique, nonempty text in the editable body. Import stops if it
-cannot find the unchanged endpoint text or the endpoints are reversed.
+and a closing marker immediately after a paragraph. Normally, each endpoint
+paragraph must have unique, nonempty text in the editable body.
+
+One supported exception is a blank paragraph after a table and before a
+separate section break and appendix title. Other bookmarks must start on
+that blank and end at identifiable positions in the appendix. RoundTrip
+checks the table cells, title and endpoint text before restoring the ranges.
+Repeated endpoint text also needs a distinct following paragraph. Word may
+save an endpoint at the start of a paragraph between the two paragraphs.
+RoundTrip recognizes that position on the next export.
+
+If you edit the anchoring text, table or surrounding structure, import may
+stop rather than attach a bookmark to the wrong content. Review the range
+in Word and make a fresh export if the source needs to change.
 
 **DOCX005** identifies a body block the converter cannot handle. For a
 bookmark error, inspect the range in Word and check any links or fields

@@ -18,8 +18,14 @@ static class WordVerification
             .Any(n => n.Format?.Value == NumberFormatValues.LowerRoman));
         var source = body.ChildElements
             .SkipWhile(x => x != front).Skip(1).Where(x => x is not SectionProperties).ToArray();
-        foreach(var end in source.OfType<BookmarkEnd>()) BodyBookmark.Read(body,source,end);
-        var blocks = new Queue<DocumentFormat.OpenXml.OpenXmlElement>(source.Where(x=>x is not BookmarkEnd));
+        var structural = new HashSet<DocumentFormat.OpenXml.OpenXmlElement>();
+        foreach(var end in source.OfType<BookmarkEnd>())
+        {
+            if(BodyBookmark.Read(body,source,end)?.Boundary is not {} boundary) continue;
+            structural.Add(boundary.Blank);
+            structural.Add(boundary.Break);
+        }
+        var blocks = new Queue<DocumentFormat.OpenXml.OpenXmlElement>(source.Where(x=>x is not BookmarkEnd && !structural.Contains(x)));
         string Key(string id) => "Rt_" + id.Replace('-', '_');
         var bookmarks = blocks.SelectMany(b => b.Descendants<BookmarkStart>())
             .ToDictionary(b => b.Name!.Value!, b => b.Parent);
@@ -44,6 +50,13 @@ static class WordVerification
                     Locked.Fingerprint(main, blocks.Dequeue()) == digest, id);
                 changes.Add(new("preserved", id, at));
                 tableId = null;
+                continue;
+            }
+            if (text == "<!-- no caption -->")
+            {
+                Require(tableId == null && blocks.TryPeek(out var nextTable) && nextTable is Table &&
+                    lines.Skip(i+1).FirstOrDefault(l=>l.Text.Trim().Length>0)?.Text.TrimStart().StartsWith('|') == true,
+                    "uncaptioned table");
                 continue;
             }
             if (text.StartsWith('|'))

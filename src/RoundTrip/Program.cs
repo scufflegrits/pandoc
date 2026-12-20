@@ -132,7 +132,7 @@ try
             p.Descendants<PageNumberType>().Any(n=>n.Format?.Value==NumberFormatValues.LowerRoman));
         var blocks = body.ChildElements.SkipWhile(x=>x!=front).Skip(1)
             .Where(x=>x is not SectionProperties).ToArray();
-        var ranges=blocks.OfType<BookmarkEnd>().Select(e=>BodyBookmark.Read(body,blocks,e)).ToList();
+        var ranges=blocks.OfType<BookmarkEnd>().Select(e=>BodyBookmark.Read(body,blocks,e)).OfType<BodyBookmark>().ToList();
         foreach(var end in blocks.OfType<BookmarkEnd>()) end.Remove();
         blocks=blocks.Where(b=>b is not BookmarkEnd).ToArray();
         var profile=new StyleProfile(main,blocks);

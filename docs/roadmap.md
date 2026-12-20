@@ -7,13 +7,13 @@
 [Phase 5A passed](milestones/1.0-m5a.md). The Windows package, synthetic
 Word layouts, local logo replacement and performance checks passed in the lab.
 
-**Phase 5B is underway.** The Windows VM reproduced both work PC lint
-failures. Mapping the appendix title cleared the section error and exposed
-caption issues. The overlapping bookmark still blocks conversion.
+**Phase 5B is underway.** [5B.1](milestones/1.0-m5b1.md) reproduced the
+template issues. [5B.2](milestones/1.0-m5b2.md) preserved all five synthetic
+bookmark ranges through a desktop Word save and second rebuild. Both VM
+samples now clear the bookmark error.
 
-[5B.1](milestones/1.0-m5b1.md) reproduced the failures on macOS and Windows.
-**Next up** — [5B.2](phase-5b.md#implementation-and-acceptance) preserves
-the overlapping ranges around the blank paragraph before an appendix.
+**Next up** — [5B.3](phase-5b.md#style-rename-test) verifies template
+mappings and extends appendix support through heading level six.
 
 ## Release 1.0 progress
 
@@ -31,12 +31,12 @@ the overlapping ranges around the blank paragraph before an appendix.
 | Phase | Objective | Status |
 | --- | --- | --- |
 | [5A](milestones/1.0-m5a.md) | Finish CLI guidance, verify the package and measure Windows performance | ✅ Complete |
-| [5B](phase-5b.md) | Verify both templates and workflows in Word, then confirm on the work PC | In progress |
+| [5B](phase-5b.md) | [5B.1 tests](milestones/1.0-m5b1.md) and [5B.2 bookmarks](milestones/1.0-m5b2.md) passed. Next is 5B.3, template mappings | In progress |
 
 ## What remains
 
-- **5B.2–5B.6** — Preserve bookmark ranges, support six appendix levels,
-  handle duplicate headings and verify caption targets. Prove that a
+- **5B.3–5B.6** — Export stops at appendix level three. The mapped samples
+  still have caption errors, a duplicate heading or an appendix mismatch. Prove that a
   [style rename](phase-5b.md#style-rename-test) needs only a mapping update.
 - **5B.7–5B.8** — Run the VM review, then complete the
   [work PC checks](../checks/work-pc/work-pc-test-plan.md).

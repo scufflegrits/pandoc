@@ -2,7 +2,7 @@
 
 [Roadmap](roadmap.md#milestone-5-breakdown) · [Template profiles](architecture/template-profiles.md) · [Work PC commands](../checks/work-pc/work-pc-test-plan.md)
 
-**In progress. Next step is 5B.2.** Keep the Windows executable the same
+**In progress. Next step is 5B.3.** Keep the Windows executable the same
 when a template changes only its style names. Use the existing local
 `styles.json` for 1.0. New profile formats, export filters and a settings
 screen remain future work.
@@ -25,8 +25,8 @@ These are inspection results. Neither sample has passed the full round trip.
 ## What success looks like
 
 Use the [Release 1.0 checklist](release-1.0-acceptance.md) throughout 5B.
-Include synthetic examples of overlaid figure labels and merged table rows
-in 5B.1. Test that the information survives. Exact text box placement and
+The 5B.1 cases check that overlaid figure labels and merged table rows
+retain their information. Exact text box placement and
 cell merging are optional. Apply the same criteria during 5B.7 and 5B.8.
 
 ## Implementation and acceptance
@@ -38,7 +38,7 @@ Follow the [testing strategy](testing-strategy.md) at each step.
 | Step | Work | Evidence needed to close |
 | --- | --- | --- |
 | [5B.1 passed](milestones/1.0-m5b1.md) | Build synthetic cases for the observed structures and two equivalent templates with different style IDs. | Record independent expected ranges, heading levels, caption targets and failure codes. Confirm the current failures. |
-| 5B.2 | Preserve overlapping bookmarks around the blank paragraph in C#. | Word retains the intended ranges and section boundaries after refresh. Ambiguous or changed boundaries still fail with an explanation identifying the endpoint. |
+| [5B.2 passed](milestones/1.0-m5b2.md) | Preserve overlapping bookmarks around the blank paragraph in C#. | Word retains the intended ranges and section boundaries after refresh. Ambiguous or changed boundaries still fail with an explanation identifying the endpoint. |
 | 5B.3 | Validate local mappings and support appendix levels 1 through 6 across lint, export, rebuild and verification. | Pass the style rename test below. Report profile presence and mapping counts without revealing private names. |
 | 5B.4 | Give repeated titles distinct, stable identities. | Both headings survive reordering and links keep their targets. Report ambiguous references instead of guessing. |
 | 5B.5 | Correct appendix caption fields when the numbered section is unambiguous. | Report each correction and verify table and figure numbers and references after Word refresh. Block uncertain targets. |

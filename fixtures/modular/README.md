@@ -216,3 +216,27 @@ Run `python checks/check_release.py` after a local build or append
 `--exe tools/windows/RoundTrip.exe` on Windows. Use a new `--review-dir`
 to keep the outputs. Review output6.docx (PNG) and output7.docx (JPEG).
 Look for a square cover image and an unchanged wide body diagram.
+
+## Appendix bookmark regressions
+
+With the usual Python and Pandoc setup, run from the repository root.
+Use a fresh output directory. On macOS omit the `--exe` option to use
+the Debug build.
+
+~~~powershell
+python checks/check_template_cases.py --exe tools/windows/RoundTrip.exe --review-dir private/ranges
+python checks/check_boundaries.py --exe tools/windows/RoundTrip.exe
+~~~
+
+The first script tests the overlapping bookmarks in both layouts. It also
+pins the current failures for deeper appendix levels, duplicate headings
+and caption fields until their respective [5B steps](../../docs/phase-5b.md).
+The historical `--baseline` option is for the pre-5B.2 binary only.
+
+In a signed-in Windows session with desktop Word, refresh a synthetic
+rebuild and test its saved positions through another export and rebuild.
+
+~~~powershell
+.\checks\Invoke-WordFieldReview.ps1 -Source private/ranges/partial-split.docx -Output private/ranges/word.docx -Passes 2 -ReviewHandbook
+python checks/check_template_cases.py --exe tools/windows/RoundTrip.exe --word-saved private/ranges/word.docx
+~~~
