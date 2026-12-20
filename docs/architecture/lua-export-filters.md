@@ -7,6 +7,54 @@
 
 [Architecture index](README.md) · [Current conversion flow](../../src/RoundTrip/README.md#how-roundtrip-builds-a-word-document) · [Roadmap](../roadmap.md#future-releases)
 
+## When to use style mapping, Lua, or C#
+
+RoundTrip uses Lua when rebuilding Word from Markdown. Word-to-Markdown
+export currently runs without Lua. Use the question in the first column
+to decide where a new export rule belongs.
+
+| Question | Use | Examples |
+|---|---|---|
+| What does this template call an existing document role? | Style mapping | Recognize custom headings, appendix titles and captions. |
+| How should content that Pandoc can see appear in Markdown? | Lua export filter (proposed) | Turn warnings into ⚠️ callouts, normalize inconsistent lists or remove redundant formatting. |
+| What must survive the return to Word? | C# and Open XML | Preserve bookmarks and section breaks, extract cover metadata, rebuild cross-references and validate the result. |
+
+### How the decision fits into export
+
+```text
+Word document
+    ↓
+C# reads the style map, identifies roles and protects Word structures
+    ↓
+Pandoc reads the prepared document
+    ↓
+Optional Lua filter transforms content Pandoc exposes (future)
+    ↓
+Pandoc writes Markdown
+    ↓
+C# organizes and validates the output
+```
+
+For example, if a template uses a custom appendix title, map its style
+to the existing `SupplementTitle` role in the local profile and rerun
+the checks. If a bookmark still has two possible endpoints, C# must
+resolve the ambiguity or report it. A filter cannot recover bookmark
+positions that Pandoc discarded.
+
+### When to propose an export filter
+
+After Release 1.0 acceptance, review the Markdown from both work PC
+documents. Look for a repeated cleanup task that style mapping alone
+cannot solve. For example, a profile can identify a warning, while a
+filter could give every warning the same Markdown presentation.
+
+Reproduce the issue with synthetic content and confirm Pandoc exposes
+the information the filter needs. Write a failing regression test before
+implementing the rule. Verify the expected Markdown and the rebuilt Word
+document, including a second export to catch duplicated emojis or formatting.
+
+## Original proposal
+
 The original discussion follows verbatim. Its blockquote illustrates how a
 warning could look. The [Markdown specification](../markdown-specification.md#semantic-formatting)
 proposes fenced blocks for the first implementation. Revisit that choice

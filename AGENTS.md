@@ -23,6 +23,17 @@ Keep planning requests in documentation. Put unscheduled ideas in the
 [backlog](docs/backlog.md). Keep the existing single-file workflow working.
 Add only what the current task needs.
 
+## Choose where a conversion rule belongs
+
+Before adding a transformation, review
+[When to use style mapping, Lua, or C#](docs/architecture/lua-export-filters.md#when-to-use-style-mapping-lua-or-c).
+
+- Map template-specific style names to existing roles in a local profile.
+- Keep Word structure, preservation, validation and reconstruction in C#.
+- Consider Lua for semantic formatting and Markdown cleanup only when real
+  exports demonstrate a repeatable need. Export filters remain proposed.
+- Write a failing regression test first and verify the round trip.
+
 ## Develop and verify
 
 - For a behavior change, write a test first, confirm it fails for the intended
