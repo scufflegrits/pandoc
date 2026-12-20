@@ -16,8 +16,10 @@ static class WordVerification
         var body = main.Document.Body!;
         var front = body.Elements<Paragraph>().Last(p => p.Descendants<PageNumberType>()
             .Any(n => n.Format?.Value == NumberFormatValues.LowerRoman));
-        var blocks = new Queue<DocumentFormat.OpenXml.OpenXmlElement>(body.ChildElements
-            .SkipWhile(x => x != front).Skip(1).Where(x => x is not SectionProperties));
+        var source = body.ChildElements
+            .SkipWhile(x => x != front).Skip(1).Where(x => x is not SectionProperties).ToArray();
+        foreach(var end in source.OfType<BookmarkEnd>()) BodyBookmark.Read(body,source,end);
+        var blocks = new Queue<DocumentFormat.OpenXml.OpenXmlElement>(source.Where(x=>x is not BookmarkEnd));
         string Key(string id) => "Rt_" + id.Replace('-', '_');
         var bookmarks = blocks.SelectMany(b => b.Descendants<BookmarkStart>())
             .ToDictionary(b => b.Name!.Value!, b => b.Parent);

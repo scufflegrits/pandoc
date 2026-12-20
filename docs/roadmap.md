@@ -8,7 +8,10 @@
 Word layouts, local logo replacement and performance checks passed in the lab.
 
 **Next up** — [Phase 5B on the work PC](../checks/work-pc/work-pc-test-plan.md).
-Release 1.0 remains open until both real templates pass.
+Recheck both copies with the updated Windows package. Review any remaining
+[bookmark and section errors](../src/RoundTrip/Lint/README.md#bookmark-and-section-errors)
+before attempting to change the templates. Release 1.0 remains open until
+both real templates pass.
 
 ## Release 1.0 progress
 

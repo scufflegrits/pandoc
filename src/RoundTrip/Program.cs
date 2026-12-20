@@ -132,6 +132,9 @@ try
             p.Descendants<PageNumberType>().Any(n=>n.Format?.Value==NumberFormatValues.LowerRoman));
         var blocks = body.ChildElements.SkipWhile(x=>x!=front).Skip(1)
             .Where(x=>x is not SectionProperties).ToArray();
+        var ranges=blocks.OfType<BookmarkEnd>().Select(e=>BodyBookmark.Read(body,blocks,e)).ToList();
+        foreach(var end in blocks.OfType<BookmarkEnd>()) end.Remove();
+        blocks=blocks.Where(b=>b is not BookmarkEnd).ToArray();
         var profile=new StyleProfile(main,blocks);
         locked=new Locked(main,blocks,hash,token);
         var sections=Sections.Landscape(blocks);
@@ -184,6 +187,7 @@ try
                 input);
             using var edited = WordprocessingDocument.Open(intermediate,false);
             Assembly.Rebuild(profile,locked,folder, token, body, main, blocks, sections, edited.MainDocumentPart!, modular?.Headings);
+            BodyBookmark.Restore(body,front,ranges);
         }
     }
     if (export)

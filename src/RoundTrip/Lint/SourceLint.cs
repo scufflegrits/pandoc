@@ -71,13 +71,19 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
             block=i+1;
             excerpt=Visible(node);
             location="Body block "+block;
+            if(node is BookmarkEnd end)
+            {
+                try { BodyBookmark.Read(body,content,end); }
+                catch(InvalidDataException ex) { Error("DOCX005",ex.Message,"Check the bookmark range in Word before exporting."); }
+                continue;
+            }
             if(node is Paragraph p)
             {
                 var role=Role(p);
                 var heading=Heading(p,role);
                 if(!heading) location="Paragraph "+(++paragraph);
                 if(p.ParagraphProperties?.SectionProperties!=null &&
-                    !(i+1<blocks.Length && blocks[i+1] is Paragraph next && Role(next)=="SupplementTitle"))
+                    !(blocks.Skip(i+1).FirstOrDefault(b=>b is not BookmarkEnd) is Paragraph next && Role(next)=="SupplementTitle"))
                     sections.Add(i);
             }
             else if(node is Table) location="Table "+(++table);
@@ -111,7 +117,11 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
                 section=paths[block];
                 location="Section break at block "+block;
                 excerpt=Visible(blocks[i]);
-                Error("DOCX007","Unsupported section layout.","Keep zero or one interior landscape section. Check the breaks immediately before appendix titles.");
+                var size=((Paragraph)blocks[i]).ParagraphProperties!.SectionProperties!.GetFirstChild<PageSize>();
+                var orientation=size?.Orient?.InnerText??"unspecified";
+                var following=blocks.Skip(i+1).FirstOrDefault(b=>b is not BookmarkEnd);
+                var style=following is Paragraph after ? Role(after) : following?.LocalName??"end";
+                Error("DOCX007",$"Unsupported section layout. Interior breaks {sections.Count}, orientation {orientation}, following style {style}.","Keep zero or one interior landscape section. Check the breaks immediately before appendix titles.");
             }
         }
         if(!hasChapter) findings.Add(new("Error","DOCX008","Document",0,"Body","","No chapter heading found.","Apply Heading 1 to at least one main chapter."));

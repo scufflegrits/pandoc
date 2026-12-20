@@ -85,6 +85,27 @@ The scanner targets the converter's main-body conventions and optional style ali
 
 JSON uses camelCase with `document`, `status`, `summary`, `errors`, `warnings`, `info` and `findings`. Each finding has `severity`, `code`, `section`, `block`, `location`, `excerpt`, `issue` and `fix`. Block is the one-based direct child index in the main Word body, including front matter. Zero denotes a document-wide issue. Re-scan after editing because positions can change.
 
+## Bookmark and section errors
+
+Word can place the end of a bookmark between paragraphs. Several bookmarks
+can finish at the same place. RoundTrip preserves these ranges when each has
+one matching start at the beginning of an editable paragraph, a unique name,
+and a closing marker immediately after a paragraph. Each endpoint paragraph
+must have unique, nonempty text in the editable body. Import stops if it
+cannot find the unchanged endpoint text or the endpoints are reversed.
+
+**DOCX005** identifies a body block the converter cannot handle. For a
+bookmark error, inspect the range in Word and check any links or fields
+that use it. Avoid deleting bookmarks just to clear the report.
+
+**DOCX007** reports the number of interior breaks, the orientation stored
+on the break and the style that follows. An unspecified orientation means
+the file omitted the attribute. Word stores section settings at the end of
+the section they describe. RoundTrip supports one interior landscape section
+bounded by two breaks. Breaks immediately before recognized appendix titles
+are handled separately. Check the appendix style mapping and the layout in
+Word before changing any breaks.
+
 ## Future Word-assisted verification
 
 The current lint command has no Word automation flag. A separate Windows
