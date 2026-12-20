@@ -25,6 +25,53 @@ the export's media directory and use a new simple filename such as
 `![](media/flow.png)`. Existing paths reuse the original embedded bytes.
 Word may rename media on save. Start the next edit from the latest export.
 
+## How RoundTrip builds a Word document
+
+When you import Markdown, Pandoc reads the text and formatting. A Lua
+filter runs inside Pandoc to preserve instructions that RoundTrip needs
+when it rebuilds the Word document. For example, the filter turns
+`<!-- page-break -->` into a temporary marker. The C# builder replaces
+that marker with a Word page break.
+
+```text
+Markdown (one file or assembled chapters)
+    ↓
+Pandoc reads the Markdown
+    ↓
+Lua filter (image.lua) processes the document inside Pandoc
+    ↓
+Pandoc writes a temporary DOCX
+    ↓
+C# and the Open XML SDK rebuild the body in a copy of the source
+    ↓
+Final Word document (.docx)
+```
+
+### What the Lua filter handles
+
+| Feature | What the filter does |
+| --- | --- |
+| Images | Passes the image path to the builder so it can reuse an embedded picture or insert a new PNG. |
+| Landscape sections and page breaks | Marks where a landscape section starts and ends or a new page begins. |
+| Appendices | Checks the heading level and appendix letter and passes them to the builder. |
+| Cross-references | Keeps internal link targets available so the builder can reconnect references in Word. |
+| Table markings and captions | Passes marking-row instructions and the explicit `<!-- no caption -->` marker to the builder. |
+| Review notes | Removes Markdown comments beginning with `<!-- review:` from the Word output. |
+| Line breaks | Turns `<br>` into a line break. |
+| Unsupported markup | Stops conversion when it encounters an unrecognized raw block or inline markup. |
+
+**You do not need to install Lua separately.** Pandoc includes a Lua
+interpreter. On Windows, keep [image.lua](../../tools/windows/image.lua)
+beside `RoundTrip.exe`. Word-to-Markdown export uses Pandoc without this filter.
+
+For developers, [Program.cs](Program.cs) passes the [source filter](image.lua)
+to Pandoc with `--lua-filter`. [Assembly.cs](Assembly.cs) reads the temporary
+document and turns the markers into Word content.
+
+The [Lua export proposal](../../docs/architecture/lua-export-filters.md)
+explores the reverse direction, starting with Word styles for warnings,
+cautions, notes and tips.
+
 ## Source review
 
 Use `lint source.docx` before export to find issues in the Word document. Use `check` after export to review Markdown. See the [linter README](Lint/README.md) for HTML, JSON and an optional annotated copy.

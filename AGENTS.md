@@ -13,6 +13,11 @@ request. A roadmap entry describes future work and does not start that work.
    [testing strategy](docs/testing-strategy.md). Check the latest linked
    milestone report for outstanding failures. The [engineering notes](pandoc-plan.md)
    describe earlier converter work with a separate milestone sequence.
+4. Before changing the conversion architecture, consult the
+   [architecture index](docs/architecture/README.md) and the
+   [Lua export proposal](docs/architecture/lua-export-filters.md).
+   Verify current behavior against the code. Proposals remain unscheduled
+   until the user approves implementation.
 
 Keep planning requests in documentation. Put unscheduled ideas in the
 [backlog](docs/backlog.md). Keep the existing single-file workflow working.

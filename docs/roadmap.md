@@ -112,6 +112,10 @@ the site guide pilot. Prioritize independent templates, generated lists,
 revision history, image sizing and [emoji-labeled instructions](markdown-specification.md#semantic-formatting).
 Keep the 1.1 pilot independent of the create-mode delivery date.
 
+After Release 1.0 acceptance, revisit the [Lua export proposal](architecture/lua-export-filters.md)
+using findings from the work PC checks. First test which custom paragraph
+styles Pandoc exposes using synthetic examples.
+
 The first graphical interface will run on one person's computer. During
 1.x, keep the [command line usable from other programs](modular-markdown.md#calling-roundtrip-from-another-program).
 Python packaging and browser work belong to 2.0. Consider shared hosting

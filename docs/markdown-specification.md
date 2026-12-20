@@ -113,6 +113,9 @@ for validation.
 
 **Planned after 1.0.**
 
+The [Lua export proposal](architecture/lua-export-filters.md) explores
+how a Word paragraph style could become one of these labeled blocks.
+
 Write the emoji and a short text label in the Markdown itself. The opening
 line identifies the meaning for RoundTrip. The closing line ends the block.
 These examples propose the syntax for the first implementation.

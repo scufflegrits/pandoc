@@ -6,6 +6,7 @@ its [release brief](roadmap.md) and remove it here.
 
 | Idea | Benefit | What to settle first |
 | --- | --- | --- |
+| [Lua filters for Word export](architecture/lua-export-filters.md) | Carry warning labels and emojis through both conversions and reduce manual formatting cleanup. | Verify which Word styles Pandoc exposes and test a warning through a full round trip. |
 | [Corporate logo from an HTTPS URL](modular-markdown.md#optional-corporate-logo) | Let authors reuse a centrally maintained image. | Make retrieval opt-in. Validate the download, cache a version with its checksum for repeatable offline builds and embed the image in Word. |
 | Preserve review comments in Markdown | Keep review notes attached when content moves. | Test comment anchors on paragraphs, tables and figures. See the [marker proposal](../pandoc-plan.md#13-roadmap). |
 | Update references typed as ordinary text | Reduce stale section and caption numbers. | Distinguish a real reference from unrelated prose and flag ambiguous matches. |

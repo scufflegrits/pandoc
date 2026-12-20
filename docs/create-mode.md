@@ -108,6 +108,10 @@ and the same project for CLI and later browser tests.
 
 ## Semantic formatting and Word review
 
+See the [Lua export proposal](architecture/lua-export-filters.md) for how
+Word styles could map back to Markdown when an author edits the generated
+document in Word and exports it again.
+
 Use the [emoji and label examples](markdown-specification.md#semantic-formatting)
 as shared tests for the create and restructuring workflows. Map each block
 to its profile style. If the profile lacks a style, preserve the visible

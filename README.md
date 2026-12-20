@@ -2,6 +2,8 @@
 
 RoundTrip exports a Word document to editable Markdown and rebuilds a new DOCX from the edited body and a saved copy of the source. It uses .NET 10, the Open XML SDK, Pandoc 3.13 and Lua.
 
+See [how Pandoc, Lua and C# work together](src/RoundTrip/README.md#how-roundtrip-builds-a-word-document) for a diagram of the conversion and examples of what the Lua filter handles.
+
 **Status as of 2026-12-19** — Windows pilot with optional split export. Two Word for Mac cycles produced identical Markdown for each of two synthetic documents built with different template definitions. The original templates still need two cycles each on Windows. Complete package safety checks and loss reporting remain open.
 
 Use the generated example for development. The converter accepts some tracked changes, removes body comments and splits merged data cells. Keep the original DOCX and review the [conversion limits](docs/tradeoffs.md) before editing.
