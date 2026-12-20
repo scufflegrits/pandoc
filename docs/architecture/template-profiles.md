@@ -1,0 +1,73 @@
+# Template profiles
+
+**Decision for Release 1.0** — A template maintainer should be able to change
+a supported convention without rebuilding RoundTrip. A new Word structure
+may require engine work. [Phase 5B](../phase-5b.md) tests this distinction
+using the existing style map.
+
+## Who changes what?
+
+| Change | Who handles it | Where it belongs |
+| --- | --- | --- |
+| Revise instructions | Author | Markdown body |
+| Change a title, marking or local logo | Author | Supported document settings in frontmatter |
+| Rename an appendix style | Template maintainer | Local style map |
+| Change caption separators, warning labels or emojis | Template maintainer | Proposed profile settings once supported |
+| Recognize another cover field using a known mechanism | Template maintainer | Proposed field mapping once supported |
+| Transform content that configuration cannot describe | Advanced maintainer | Possible future Lua export filter if Pandoc exposes the content |
+| Preserve a new kind of Word object or bookmark range | Developer | C# and Open XML |
+
+Pandoc converts the prepared document. C# interprets the profile, protects
+Word structures and verifies the result. See [how to choose a conversion
+rule](lua-export-filters.md#when-to-use-style-mapping-lua-or-c).
+
+## Today — one local style map
+
+The work PC runner looks for an optional `styles.json` beside each sample
+and sets `ROUNDTRIP_STYLES` for that case. Use Word style IDs as values.
+This synthetic example maps two existing roles.
+
+```json
+{
+  "SupplementTitle": "ExampleAppendixTitle",
+  "SupplementALevel1": "ExampleAppendixHeading"
+}
+```
+
+If the template renames the title style ID to `NewAppendixTitle`, change
+only the first value. Keep the role name. Run lint and a full round trip
+with the same executable. Confirm Word uses the new style and the same
+headings, captions and links still work. A mapping can identify a role
+only if the engine supports it throughout the conversion.
+
+## Future proposal — one profile per template version
+
+Start with one optional `profile.yaml` per template version. This example
+illustrates the design. The current CLI does not read it.
+
+```yaml
+profile:
+  name: example-handbook
+  version: "2.0"
+  minimum_roundtrip_version: "1.0"
+styles:
+  SupplementTitle: NewAppendixTitle
+  SupplementALevel1: ExampleAppendixHeading
+```
+
+- Keep defaults for optional settings and preserve the workflow without
+  a profile. Keep existing compatible maps working across upgrades.
+- Maintain one authoritative definition. Provide a migration path from
+  JSON and flag conflicting inputs. Avoid inheritance between profiles.
+- Validate required roles, missing styles and version compatibility before
+  conversion. Tell the maintainer which setting to correct and why.
+- Add settings only for demonstrated needs. Split files only when doing
+  so makes maintenance easier. Keep document values in frontmatter.
+- A team can version profiles separately in its authorized private repository.
+  A future local web form could edit and validate the same profile.
+- Prefer settings over scripting. Consider explicitly selected, trusted Lua
+  filters only after repeatable examples and regression tests justify them.
+  Avoid a general plugin system.
+
+Revisit the format after 1.0 when a recurring template change exceeds the
+current map. Review the need for each setting before implementing it.

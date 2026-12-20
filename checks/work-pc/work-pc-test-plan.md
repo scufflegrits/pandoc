@@ -99,6 +99,12 @@ Verify text, numbering, order, IDs, media and link targets against the
 intended layout. A diff step records that the comparison ran. The following
 manual review decides whether all differences are explained.
 
+During manual review, apply the [accepted layout differences](../../docs/release-1.0-acceptance.md#acceptable-layout-differences).
+For Figure 2-2 check both labels against the image. For Table 2-2 check
+the meaning of the first and last rows even if the cells are unmerged.
+Locate them by content if numbering changed. Record the difference and
+decision privately. Keep failed or missing runner checks open.
+
 ## Show the saved results
 
 The runner displays results at the end of a run. To see them again,

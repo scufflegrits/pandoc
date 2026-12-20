@@ -455,7 +455,8 @@ fails the test, even when total counts match.
    users should export to a fresh project. Automatic merging and shared
    includes across projects are outside the first release. Complete the
    [release checks](roadmap.md#release-10-boundary) with a representative real
-   document in both modes on Windows. Follow the
+   document in both modes on Windows. Follow the [Phase 5B plan](phase-5b.md)
+   for template compatibility and final acceptance. Use the
    [testing strategy](testing-strategy.md) throughout development.
 
 ## Milestone 2 sub-phases

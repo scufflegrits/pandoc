@@ -19,6 +19,12 @@ to decide where a new export rule belongs.
 | How should content that Pandoc can see appear in Markdown? | Lua export filter (proposed) | Turn warnings into ⚠️ callouts, normalize inconsistent lists or remove redundant formatting. |
 | What must survive the return to Word? | C# and Open XML | Preserve bookmarks and section breaks, extract cover metadata, rebuild cross-references and validate the result. |
 
+Start with [template profiles](template-profiles.md) for conventions a
+maintainer should be able to change without rebuilding RoundTrip.
+[Phase 5B](../phase-5b.md#style-rename-test) tests this with the current
+JSON map. The proposed template-specific filter directories later in this
+document are optional ideas. Start with one profile per template version.
+
 ### How the decision fits into export
 
 ```text

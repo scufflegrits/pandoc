@@ -7,11 +7,12 @@
 [Phase 5A passed](milestones/1.0-m5a.md). The Windows package, synthetic
 Word layouts, local logo replacement and performance checks passed in the lab.
 
-**Next up** — [Phase 5B on the work PC](../checks/work-pc/work-pc-test-plan.md).
-Recheck both copies with the updated Windows package. Review any remaining
-[bookmark and section errors](../src/RoundTrip/Lint/README.md#bookmark-and-section-errors)
-before attempting to change the templates. Release 1.0 remains open until
-both real templates pass.
+**Phase 5B is underway.** The Windows VM reproduced both work PC lint
+failures. Mapping the appendix title cleared the section error and exposed
+caption issues. The overlapping bookmark still blocks conversion.
+
+**Next up** — [5B.1](phase-5b.md#implementation-and-acceptance) builds
+synthetic tests for the structures found during Word inspection.
 
 ## Release 1.0 progress
 
@@ -29,11 +30,15 @@ both real templates pass.
 | Phase | Objective | Status |
 | --- | --- | --- |
 | [5A](milestones/1.0-m5a.md) | Finish CLI guidance, verify the package and measure Windows performance | ✅ Complete |
-| 5B | Verify both real templates and workflows on the authorized work PC | ⏭️ Next |
+| [5B](phase-5b.md) | Verify both templates and workflows in Word, then confirm on the work PC | In progress |
 
 ## What remains
 
-- **Phase 5B** — Complete the [release checks](#release-10-boundary) on the work PC.
+- **5B.1–5B.6** — Preserve bookmark ranges, support six appendix levels,
+  handle duplicate headings and verify caption targets. Prove that a
+  [style rename](phase-5b.md#style-rename-test) needs only a mapping update.
+- **5B.7–5B.8** — Run the VM review, then complete the
+  [work PC checks](../checks/work-pc/work-pc-test-plan.md).
   Verify both workflows, refresh fields and compare fresh exports. Keep
   originals and results there. Report any unsupported cover as a blocker.
   The pilot currently extracts only the tagged Handbook profile.
@@ -115,6 +120,9 @@ the site guide pilot. Prioritize independent templates, generated lists,
 revision history, image sizing and [emoji-labeled instructions](markdown-specification.md#semantic-formatting).
 Keep the 1.1 pilot independent of the create-mode delivery date.
 
+Keep the existing style map for 1.0. Revisit [template profiles](architecture/template-profiles.md)
+when routine template changes need more than style mappings.
+
 After Release 1.0 acceptance, use the work PC results to
 [choose between style mapping, Lua and C#](architecture/lua-export-filters.md#when-to-use-style-mapping-lua-or-c).
 Consider a Lua export filter only for recurring Markdown cleanup that
@@ -144,9 +152,11 @@ when restructuring. Keep URL downloads in the backlog.
 
 ### Release acceptance criteria
 
-Ship Release 1.0 when all of the following are verified.
+Use the [Release 1.0 definition of done](release-1.0-acceptance.md) for the
+full checklist and [acceptable layout differences](release-1.0-acceptance.md#acceptable-layout-differences).
+The release stays open until the evidence covers every item.
 
-- Both workflows complete on a representative real document on an authorized Windows work PC.
+- Both workflows complete for both templates on the authorized Windows work PC.
 - Desktop Word opens the results without repair. Refreshed fields and references are correct.
 - Independent re-export shows no unexplained loss. Two unchanged exports produce byte-identical authored Markdown.
 - Unsafe final builds are blocked and known limitations are documented.

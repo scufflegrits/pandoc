@@ -26,6 +26,10 @@ Explain any check that does not apply. List expected test failures separately
 with the behavior they demonstrate. A missing dependency is never an expected
 failure. Leave the milestone open if a required check has no passing result.
 
+For the 1.0 release review, link each [acceptance item](release-1.0-acceptance.md#acceptance-checklist)
+to evidence. Summarize accepted layout differences separately from
+intentional edits, automatic corrections and unresolved losses.
+
 ## Handoff
 
 - Known limitations and their effect on users

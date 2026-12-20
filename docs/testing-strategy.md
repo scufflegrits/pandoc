@@ -101,7 +101,9 @@ Mac test alone cannot close it. Investigate Mac failures for shared defects
 or lost content. A problem confined to Mac Word automation can be recorded
 for later when the Windows checks pass.
 
-The [release roadmap](roadmap.md) defines the final checks for 1.0.
+Use the [Release 1.0 checklist](release-1.0-acceptance.md) for final
+verification. Apply its layout allowances during manual review and
+record what changed and how the reviewer verified the meaning.
 
 ## Repeat the Windows performance check
 

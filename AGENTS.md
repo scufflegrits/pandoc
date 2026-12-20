@@ -28,7 +28,11 @@ Add only what the current task needs.
 Before adding a transformation, review
 [When to use style mapping, Lua, or C#](docs/architecture/lua-export-filters.md#when-to-use-style-mapping-lua-or-c).
 
-- Map template-specific style names to existing roles in a local profile.
+- Keep supported template conventions configurable without recompiling.
+  Map template-specific style IDs to existing roles in a local profile.
+  Follow [template profiles](docs/architecture/template-profiles.md) and
+  require the [style rename test](docs/phase-5b.md#style-rename-test) for
+  mapping changes. Preserve defaults when no profile is supplied.
 - Keep Word structure, preservation, validation and reconstruction in C#.
 - Consider Lua for semantic formatting and Markdown cleanup only when real
   exports demonstrate a repeatable need. Export filters remain proposed.
