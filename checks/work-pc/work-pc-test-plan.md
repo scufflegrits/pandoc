@@ -53,7 +53,7 @@ the run's **local** folder. Avoid free text at the prompts.
 | Test | Expected result |
 | --- | --- |
 | Control 01–05 | Package, help, split export, final check and final import succeed on the [synthetic Handbook](../../fixtures/modular/Handbook.docx). |
-| Control 06 | A deliberate paragraph edit in normalize mode produces exit 1, MODE001 and no rejected.docx. This is a passing refusal. |
+| Control 06 | The runner edits a separate copy in local/refusal-project. Expect exit 1, MODE001 and no rejected.docx. The original sample project remains unchanged. |
 | 01–03 | The two input files are distinct. Inspect local lint.json and the console log. Review tracked changes and every warning in Word. Resolve errors in a new copy before retrying. |
 | 04–06 | Run two single-file Word cycles. Compare the original with single0 and single1 after the first save. Explain every difference, including documented transformations. The next cycle must be stable. |
 | 07–08 | Two depth-two exports of the same input have byte-identical authored Markdown and media. Both start in normalize mode. |
@@ -110,13 +110,22 @@ produce DOCX014 for its two Safety checks headings.
   record indicates interruption. Missing steps remain missing. Invalid
   records, duplicate IDs, mixed runs or builds and unexpected files prevent
   completion. The collector excludes unexpected content.
-- **review-summary.json** contains a schema version, run ID, completion
+- **review-summary.json** contains the runner version, schema version, run ID, completion
   flag, unexpected file count and a tests array. Records include test ID,
   status, tool versions, CLI hash, elapsed milliseconds, exit code and
   diagnostic counts and codes. Manual time includes your response. Zero
   counts on console-only steps do not establish that there were no warnings.
 
-The runner writes a summary even on test failure. If the shell was closed,
+Runner 1.1.0 writes schema 3 records. Each attempted test records
+`runnerVersion` alongside the CLI hash. Collection also accepts an entire
+schema 2 run and labels its runner `unversioned`. Mixing runner versions
+or record formats blocks completion. Leave generated hashes and timestamps
+unchanged.
+
+The runner attempts collection even after a test fails. If collection
+also fails, the console warns about that failure and preserves the
+original error. Read the first failing step's local log. Check access to
+the run directory before retrying collection. If the shell was closed,
 use the original run path printed at startup. Collection rewrites only the
 summary. An incomplete result raises an error after writing it.
 
@@ -129,13 +138,17 @@ Inspect the result locally, even if collection reported incomplete.
 
 ~~~powershell
 $summary = Get-Content -LiteralPath "$run\review-summary.json" -Raw | ConvertFrom-Json
+$summary.runnerVersion
 $summary.complete
 $summary.tests | Where-Object status -ne 'pass' | Format-Table template,test,status,exitCode,codes
 ~~~
 
 For example, B / 10-normalize-check / META001 indicates a missing required
 setting. Inspect **local\B\normalize-check.json** privately.
-Keep previous runs and start a new one after corrections.
+Steps 10 and 12 require a fresh JSON report for each invocation. Missing,
+empty, malformed or pre-existing reports fail the step. A missing body.md
+indicates an incomplete single-file export. Keep previous runs and start
+a new one after corrections.
 
 **Share only review-summary.json after checking it locally and only if
 workplace policy permits.** Never upload a run directory, raw logs, paths,

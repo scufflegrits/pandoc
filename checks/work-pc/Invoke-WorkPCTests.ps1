@@ -30,6 +30,7 @@ foreach ($key in 'TEMP','TMP','PANDOC','ROUNDTRIP_STYLES','ROUNDTRIP_BRANDING') 
     $priorEnv[$key] = [Environment]::GetEnvironmentVariable($key)
 }
 $case = 'control'
+$primaryFailure = $null
 $build = '0'*64  # unavailable until the package check reads the executable
 try {
     Invoke-TemplateTest '01-package' {
@@ -51,7 +52,7 @@ try {
     Invoke-TemplateCli '03-export' @('export',"$repo/fixtures/modular/Handbook.docx","$private/sample",'--split','2')
     Invoke-TemplateCli '04-check' @('check',"$private/sample",'-Final')
     Invoke-TemplateCli '05-import' @('import',"$private/sample","$private/sample.docx",'-Final')
-    Invoke-TemplateCli '06-refusal' @('import',"$private/sample","$private/rejected.docx",'--report',"$private/refusal.json",'-Final')
+    Invoke-TemplateCli '06-refusal' @('import',"$private/refusal-project","$private/rejected.docx",'--report',"$private/refusal.json",'-Final')
 
     foreach ($case in 'A','B') {
         $src = "$base/$case/source.docx"
@@ -123,9 +124,12 @@ try {
             }
         }
     }
+} catch {
+    $primaryFailure = $_
+    throw
 } finally {
     foreach ($key in $priorEnv.Keys) { [Environment]::SetEnvironmentVariable($key,$priorEnv[$key]) }
-    $complete = Export-ReviewSummary $root
+    $complete = Complete-ReviewRun $root $primaryFailure
 }
 if (!$complete) { throw 'Review incomplete. Inspect review-summary.json.' }
 Write-Host 'All required checks passed.'

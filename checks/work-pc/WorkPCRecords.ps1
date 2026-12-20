@@ -1,4 +1,6 @@
 # Records contain only bounded, structured values. Never bundle the raw CLI reports.
+$script:ReviewRunnerVersion = '1.1.0'
+
 function Get-ReviewIds {
     foreach ($name in '01-package','02-help','03-export','04-check','05-import','06-refusal') {
         "control-$name"
@@ -29,7 +31,7 @@ function Write-AtomicJson($Path,$Value) {
 
 function New-ReviewRecord($Test) {
     [ordered]@{
-        schema = 2; run = $run; template = $case; test = $Test
+        schema = 3; runnerVersion = $script:ReviewRunnerVersion; run = $run; template = $case; test = $Test
         utc = [datetime]::UtcNow.ToString('o'); status = 'running'
         cliSha256 = $build; powershell = $PSVersionTable.PSVersion.ToString()
         windows = [Environment]::OSVersion.Version.ToString()
@@ -50,6 +52,9 @@ function Read-ReviewRecord($Path,$Id,$RunId) {
     } finally { $doc.Dispose() }
     $fields = 'schema','run','template','test','utc','status','cliSha256','powershell','windows','word',
               'expectedPandoc','exitCode','elapsedMs','codes','warnings','errors'
+    # Collect pre-versioning records only as a homogeneous schema 2 run.
+    $legacy = 'runnerVersion' -cnotin $keys
+    if (!$legacy) { $fields += 'runnerVersion' }
     if ($keys.Count -ne $fields.Count -or (Compare-Object $fields $keys -CaseSensitive)) { throw 'Unexpected fields' }
     $r = $raw | ConvertFrom-Json -AsHashtable -NoEnumerate
     $label,$name = $Id.Split('-',2)
@@ -67,7 +72,13 @@ function Read-ReviewRecord($Path,$Id,$RunId) {
         if ($r[$key] -isnot [long] -and $r[$key] -isnot [int]) { throw 'Invalid number' }
         if ($key -ne 'exitCode' -and $r[$key] -lt 0) { throw 'Negative count' }
     }
-    if ($r.schema -ne 2 -or $r.codes -isnot [array] -or
+    if ($legacy) {
+        if ($r.schema -ne 2) { throw 'Missing runner version' }
+    } elseif ($r.schema -ne 3 -or $r.runnerVersion -isnot [string] -or
+              $r.runnerVersion -cnotmatch '\A[0-9]{1,5}(\.[0-9]{1,5}){2}\z') {
+        throw 'Invalid runner version'
+    }
+    if ($r.codes -isnot [array] -or
         ($r.status -eq 'pass' -and $null -eq $r.elapsedMs)) { throw 'Invalid record' }
     foreach ($code in $r.codes) {
         if ($code -isnot [string] -or $code -cnotmatch '\A(?:DOCX|IMG|IMP|MARK|META|MODE|OUT|REF|SRC)[0-9]{3}\z') {
@@ -82,6 +93,7 @@ function Read-ReviewRecord($Path,$Id,$RunId) {
     }
     $safe = [ordered]@{}
     foreach ($key in $fields) { $safe[$key] = $r[$key] }
+    if ($legacy) { $safe.runnerVersion = 'unversioned' }
     $safe.utc = $stamp
     $safe
 }
@@ -97,11 +109,13 @@ function Export-ReviewSummary([string]$Directory) {
     $ok = $unexpected.Count -eq 0
     if (!$ok) { Write-Warning 'Unexpected files excluded. Inspect review locally.' }
     $hash = $null
+    $version = $null
     $results = foreach ($id in $ids) {
         $path = Join-Path $folder "$id.json"
         try {
             $safe = Read-ReviewRecord $path $id $runId
-            if (!$hash) { $hash = $safe.cliSha256 }
+            if (!$hash) { $hash = $safe.cliSha256; $version = $safe.runnerVersion }
+            if ($safe.runnerVersion -cne $version) { throw 'Mixed runner versions' }
             if ($safe.cliSha256 -cne $hash) { throw 'Mixed builds' }
             if ($safe.status -ne 'pass') { $ok = $false }
             $safe
@@ -109,11 +123,20 @@ function Export-ReviewSummary([string]$Directory) {
             $ok = $false
             $label,$name = $id.Split('-',2)
             $state = if ([IO.File]::Exists($path)) { 'invalid' } else { 'missing' }
-            [ordered]@{schema=2;run=$runId;template=$label;test=$name;status=$state}
+            [ordered]@{schema=3;runnerVersion=$null;run=$runId;template=$label;test=$name;status=$state}
         }
     }
     $bundle = Join-Path $dir 'review-summary.json'
-    Write-AtomicJson $bundle ([ordered]@{schema=2;run=$runId;complete=$ok;unexpectedFiles=$unexpected.Count;tests=$results})
+    Write-AtomicJson $bundle ([ordered]@{schema=3;runnerVersion=$version;run=$runId;complete=$ok;unexpectedFiles=$unexpected.Count;tests=$results})
     Write-Host "Review locally before sharing $bundle"
     $ok
+}
+
+function Complete-ReviewRun($Directory,$PrimaryFailure) {
+    try { Export-ReviewSummary $Directory }
+    catch {
+        if (!$PrimaryFailure) { throw }
+        # Keep the original exception in flight. Summary diagnostics stay local.
+        Write-Warning "Summary collection also failed. $($_.Exception.Message)" -WarningAction Continue
+    }
 }

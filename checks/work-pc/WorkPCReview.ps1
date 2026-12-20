@@ -22,24 +22,46 @@ function Invoke-TemplateTest([string]$Test, [scriptblock]$Action) {
     }
 }
 
+function New-RefusalProject([string]$Directory) {
+    $copy = Join-Path $Directory 'refusal-project'
+    if (Test-Path -LiteralPath $copy) { throw 'Choose a fresh refusal project' }
+    Copy-Item -LiteralPath "$Directory/sample" -Destination $copy -Recurse -Force
+    $chapter = "$copy/chapters/introduction.md"
+    if (!(Test-Path -LiteralPath $chapter -PathType Leaf)) { throw 'Missing synthetic introduction' }
+    Add-Content -LiteralPath $chapter -Value 'Intentional normalize violation.'
+}
+
 function Invoke-TemplateCli([string]$Test, [string[]]$Arguments) {
     Invoke-TemplateTest $Test {
-        if ($Test -eq '06-refusal') {
-            Add-Content -LiteralPath "$private/sample/chapters/introduction.md" -Value 'Intentional normalize violation.'
+        $data = $null
+        $index = [array]::IndexOf($Arguments, '--report')
+        if ($index -lt 0 -and $Test -match '^(10-|12-|06-refusal$)') {
+            throw "Test $Test requires --report and a fresh JSON path"
         }
+        if ($index -ge 0) {
+            if ($index+1 -ge $Arguments.Count -or [string]::IsNullOrWhiteSpace($Arguments[$index+1])) {
+                throw 'Missing --report path'
+            }
+            $report = $Arguments[$index+1]
+            if (Test-Path -LiteralPath $report) { throw 'Choose a fresh report path' }
+        }
+        if ($Test -eq '06-refusal') { New-RefusalProject $private }
         if ((Get-FileHash -LiteralPath $rt).Hash -cne $build) { throw 'CLI changed during review' }
         & $rt @Arguments
         $record.exitCode = $LASTEXITCODE
-        $index = [array]::IndexOf($Arguments, '--report')
         if ($index -ge 0) {
-            $report = $Arguments[$index+1]
-            if (Test-Path -LiteralPath $report) {
-                $data = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+            if (Test-Path -LiteralPath $report -PathType Leaf) {
+                $raw = Get-Content -LiteralPath $report -Raw
+                if ([string]::IsNullOrWhiteSpace($raw)) { throw 'Empty CLI report' }
+                try { $data = ConvertFrom-Json -InputObject $raw -NoEnumerate -ErrorAction Stop }
+                catch { throw "Malformed JSON report. $($_.Exception.Message)" }
+                if ($data -isnot [pscustomobject] -or !$data.PSObject.Properties['findings'] -or
+                    $data.findings -isnot [array]) { throw 'Invalid CLI report structure' }
                 $record.codes = @($data.findings | ForEach-Object { $_.code } |
                     Where-Object { $_ -cmatch '^[A-Z]{2,8}[0-9]{3}$' } | Sort-Object -Unique)
                 $record.warnings = @($data.findings | Where-Object severity -eq 'warning').Count
                 $record.errors = @($data.findings | Where-Object severity -eq 'error').Count
-            } elseif ($record.exitCode -eq 0) { throw 'Missing report' }
+            } else { throw "Missing report after CLI exit $($record.exitCode)" }
         }
         if ($Test -eq '06-refusal') {
             if ($record.exitCode -ne 1 -or 'MODE001' -notin $record.codes -or
@@ -93,6 +115,9 @@ function Get-TemplateInventory([string]$Folder, [switch]$Single) {
         } else { "$path $hash" }
     }
     if ($Single) {
+        if (!(Test-Path -LiteralPath "$dir/body.md" -PathType Leaf)) {
+            throw "Incomplete single-file export. Missing $dir/body.md"
+        }
         $body = Get-Content -LiteralPath "$dir/body.md" -Raw
         $body = $body -creplace '(<!-- locked:[a-z]+-)[A-F0-9]{16}-', '$1'
         $body = [regex]::Replace($body,'(!\[[^\]]*\]\()(?:\./)?(media/[^)]+)\)',{
