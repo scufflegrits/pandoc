@@ -128,7 +128,7 @@ def test(cli, root, baseline):
 
     tree = deepcopy(original)
     tree[0][24].find(W+"fldSimple").set(W+"instr", r" STYLEREF 1 \s ")
-    lint(source("chapter-caption", tree), "DOCX024")
+    lint(source("chapter-caption", tree), *(["DOCX024"] if baseline else []))
     tree = deepcopy(original)
     tree[0][20][0][0].set(W+"val", "SupplementBLevel1")
     assert "DOCX012" in run("lint", source("wrong-letter", tree), fail=True)

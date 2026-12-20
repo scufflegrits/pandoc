@@ -276,3 +276,18 @@ Use the Word review script above on `linked-single.docx` and
 `linked-split.docx`. After refresh, verify the inlet reference reads A2
 and leads to the inlet instructions. The outlet reference should read A1
 and lead to the outlet instructions.
+
+## Appendix caption tests
+
+Run from the repository root with a fresh review folder.
+
+```powershell
+python checks/check_appendix_captions.py --exe tools/windows/RoundTrip.exe --review-dir private/captions
+```
+
+On macOS omit `--exe` and its value to use the Debug build. Both layouts
+must report two corrections and pass a fresh lint. The negative cases
+cover missing, conflicting and unmapped headings and a wrong sequence.
+In desktop Word, update fields twice in copies of `normal-split.docx`
+and `second-split.docx`. Check that the table and figure each show B1‑1
+in the first copy and B2‑1 in the second. The table link must agree.

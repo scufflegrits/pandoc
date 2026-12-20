@@ -113,6 +113,8 @@ sealed partial class ModularImport(string root, string output, string? jsonPath)
         foreach (var (node, value) in edits) node.Text = value;
     }
 
+    public void RecordCorrections(IEnumerable<Change> verified) => changes.AddRange(verified);
+
     public void Publish(string scratch, StyleProfile profile)
     {
         string stage = Path.Combine(Path.GetDirectoryName(output)!, $".roundtrip-{Guid.NewGuid():N}.tmp");

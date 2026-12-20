@@ -126,6 +126,7 @@ try
     File.Copy(snapshot,scratch);
     Locked locked;
     StyleProfile profile;
+    AppendixCaption[] corrections;
     using (var doc = WordprocessingDocument.Open(scratch,true))
     {
         var main = doc.MainDocumentPart!;
@@ -140,9 +141,16 @@ try
         profile=new StyleProfile(main,blocks);
         locked=new Locked(main,blocks,hash,token);
         var sections=Sections.Landscape(blocks);
+        var styles=main.StyleDefinitionsPart!.Styles!.Elements<Style>().ToDictionary(s=>s.StyleId!.Value!);
+        corrections=AppendixCaption.Scan(blocks,p=>p.ParagraphProperties?.ParagraphStyleId?.Val?.Value??"",styles)
+            .Values.ToArray();
+        if(corrections.Any(c=>c.Section==null))
+            throw new InvalidDataException("DOCX024 Check appendix headings, mappings and caption fields before conversion.");
         if (export)
         {
             File.WriteAllText(Path.Combine(folder,"export-report.md"),Review.Accept(blocks)+"\n"+string.Join("\n",locked.Keys.Select(k=>"- Locked "+k)));
+            foreach(var correction in corrections)
+                File.AppendAllText(Path.Combine(folder,"export-report.md"),"\n- "+correction.Description);
             split?.ReadCover(doc, front);
             while (body.FirstChild != blocks.First()) body.FirstChild!.Remove();
 
@@ -158,8 +166,7 @@ try
                     var visible = string.Concat(p.Descendants<W.Text>().Select(t=>t.Text));
                     var label = visible.Split(' ')[0];
                     var title = visible.Split("  ",2);
-                    var codes = p.Descendants<FieldCode>().Select(c=>c.Text)
-                        .Concat(p.Elements<SimpleField>().Select(f=>f.Instruction?.Value ?? "")).ToArray();
+                    var codes = AppendixCaption.Instructions(p).ToArray();
                     if (label is not ("Table" or "Figure") || title.Length != 2 ||
                         codes.Length!=2 || !codes[0].TrimStart().StartsWith("STYLEREF ") ||
                         !codes[1].TrimStart().StartsWith("SEQ "+label+" "))
@@ -210,6 +217,13 @@ try
                 throw new InvalidDataException("Lost locked item "+key);
         split?.Write(folder, hash, locked.Keys.ToArray(), keys);
         Directory.Move(folder,destination);
+    }
+    if(args[0]=="import" && corrections.Length>0)
+    {
+        using var built=WordprocessingDocument.Open(scratch,false);
+        var verified=AppendixCaption.Verify(built.MainDocumentPart!.Document.Body!,profile,corrections).ToArray();
+        if(modular!=null) modular.RecordCorrections(verified);
+        else foreach(var change in verified) Console.WriteLine(change.Reason+" "+change.Target);
     }
     if (modular != null) modular.Publish(scratch,profile);
     else if(args[0]=="import") File.Copy(scratch,args[2]);

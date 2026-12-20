@@ -7,12 +7,12 @@
 [Phase 5A passed](milestones/1.0-m5a.md). The Windows package, synthetic
 Word layouts, local logo replacement and performance checks passed in the lab.
 
-**Phase 5B is underway.** [5B.4 passed](milestones/1.0-m5b4.md).
-Two sections with identical titles kept distinct reference targets after
-reordering, a desktop Word save and another rebuild in both layouts.
+**Phase 5B is underway.** [5B.5 passed](milestones/1.0-m5b5.md).
+RoundTrip can rebuild appendix captions when the numbered section is clear.
+Sample A now exports to Markdown. Its EMF image still blocks the rebuild.
 
-**Next up** — [5B.5](phase-5b.md#implementation-and-acceptance) corrects
-appendix caption numbering when the target section is clear.
+**Next up** — [5B.6](phase-5b.md#implementation-and-acceptance) will explain
+who can resolve each finding and what to do next.
 
 ## Release 1.0 progress
 
@@ -34,14 +34,17 @@ appendix caption numbering when the target section is clear.
 | [5B.2](milestones/1.0-m5b2.md) | Preserve overlapping bookmarks | ✅ Complete |
 | [5B.3](milestones/1.0-m5b3.md) | Verify style maps and six appendix heading levels | ✅ Complete |
 | [5B.4](milestones/1.0-m5b4.md) | Preserve separate targets for repeated headings | ✅ Complete |
-| [5B.5](phase-5b.md#implementation-and-acceptance) | Correct unambiguous appendix caption fields | ⏭️ Next |
-| [5B.6–5B.8](phase-5b.md) | Improve findings and verify both workflows on the VM and work PC | Pending |
+| [5B.5](milestones/1.0-m5b5.md) | Correct unambiguous appendix caption fields | ✅ Complete |
+| [5B.6](phase-5b.md#implementation-and-acceptance) | Explain who can resolve each finding | ⏭️ Next |
+| [5B.7–5B.8](phase-5b.md) | Verify both workflows on the VM and work PC | Pending |
 
 ## What remains
 
-- **5B.5–5B.6** — Each mapped sample has two incorrect appendix caption
-  references. One also needs an author decision about a mismatched
-  appendix letter. Explain the correct next step for each finding.
+- **5B.6** — Distinguish planned corrections from issues requiring action.
+  Sample B needs an author to resolve a conflicting appendix letter before
+  two caption targets can be trusted.
+- **Before full conversion** — Reproduce the EMF image issue with a synthetic
+  test and decide how to preserve the image. The importer accepts PNG.
 - **5B.7–5B.8** — Run the VM review, then complete the
   [work PC checks](../checks/work-pc/work-pc-test-plan.md).
   Verify both workflows, refresh fields and compare fresh exports. Keep

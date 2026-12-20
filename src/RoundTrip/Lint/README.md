@@ -79,6 +79,14 @@ For example, the synthetic pump document produced this finding.
 | DOCX201–204 | Tracked edits, body comments, highlighting and possible missing portion marks |
 | DOCX301 | Objects expected to become locked placeholders |
 
+**DOCX024** means an appendix caption still looks up the main chapter.
+A warning names the numbered section RoundTrip can use. Check the proposed
+correction in `export-report.md` and the completed correction in the import
+console or split report. Refresh the fields in Word and check the number.
+An error blocks conversion. Check the appendix letter, numbered heading,
+style mapping and matching Table or Figure sequence before retrying.
+Changing the displayed number alone leaves the field pointing at the chapter.
+
 The portion check activates when configured marks appear in the body. Set `ROUNDTRIP_MARKS` to comma-separated names without parentheses. Defaults are `PUBLIC,SAMPLE`. A human must decide which mark applies. Missing table captions in standard reference sections are intentionally suppressed.
 
 The scanner targets the converter's main-body conventions and optional style aliases. It cannot infer every custom heading style or inspect every story in a DOCX. It does not evaluate live fields, calculate page numbers, compare all style definitions, validate every package relationship or resolve visually overlapping shapes. Stored results may be stale. A heuristic warning can be intentional. No automatic fixes are applied.

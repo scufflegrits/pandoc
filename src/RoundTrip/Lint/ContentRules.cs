@@ -1,7 +1,6 @@
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Wordprocessing;
 using System.Text.RegularExpressions;
-using System.Text;
 
 sealed partial class SourceLint
 {
@@ -16,22 +15,6 @@ sealed partial class SourceLint
             return n;
         }
         return null;
-    }
-
-    static IEnumerable<string> Instructions(Paragraph p)
-    {
-        var stack=new Stack<StringBuilder>();
-        foreach(var element in p.Descendants())
-        {
-            if(element is SimpleField simple) yield return simple.Instruction?.Value?.Trim()??"";
-            if(element is FieldChar field)
-            {
-                if(field.FieldCharType?.Value==FieldCharValues.Begin) stack.Push(new());
-                if(field.FieldCharType?.Value==FieldCharValues.End && stack.Count>0) yield return stack.Pop().ToString().Trim();
-            }
-            if(element is FieldCode code && stack.Count>0) stack.Peek().Append(code.Text);
-        }
-        if(stack.Count>0) yield return "UNCLOSED";
     }
 
     void Inspect(Paragraph p,OpenXmlElement[] nodes,int i,bool inCell=false)
@@ -59,7 +42,7 @@ sealed partial class SourceLint
             if(image.Embed?.Value is {} id && !partIds.Contains(id))
                 Error("DOCX042","Missing embedded image "+id+".","Reinsert the image from the original file.");
         }
-        var codes=Instructions(p).ToArray();
+        var codes=AppendixCaption.Instructions(p).ToArray();
         foreach(var code in codes)
         {
             var parts=code.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
@@ -101,8 +84,14 @@ sealed partial class SourceLint
         else if(!excerpt.Contains("  "))
             Error("DOCX022","Caption has no two-space separator.","Put two spaces between the live number and title.");
         if(counters[1]==0) Error("DOCX023","Caption precedes a numbered chapter or appendix section.","Move it below the first numbered heading.");
-        if(appendix!="" && codes.Any(c=>c.StartsWith("STYLEREF 1 ")))
-            Error("DOCX024","Appendix caption refers to the last main chapter.","Reference the numbered heading style for Appendix "+appendix+" instead.");
+        if(captionReviews.TryGetValue(p,out var review))
+        {
+            if(review.Section==null)
+                Error("DOCX024","Cannot determine a safe appendix caption correction.",
+                    "Check the appendix title, numbered heading, style mapping and caption fields before export.");
+            else Warn("DOCX024",$"Chapter numbering will be replaced with appendix section {review.Section} on rebuild.",
+                "Refresh the caption and its references in Word and verify the displayed number.");
+        }
         if(kind=="Table" && after is not Table)
             Error("DOCX025","Table caption has no table below it.","Place the caption immediately above its table.");
         if(kind=="Figure" && !Picture(before))

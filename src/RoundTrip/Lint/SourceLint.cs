@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 
 sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
 {
+    Dictionary<Paragraph,AppendixCaption> captionReviews=[];
     readonly Dictionary<string,Style> styles=new();
     readonly Dictionary<string,string> roles=new();
     readonly Dictionary<string,string> bookmarks=new(StringComparer.OrdinalIgnoreCase);
@@ -72,6 +73,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
         marks=(Environment.GetEnvironmentVariable("ROUNDTRIP_MARKS")??"PUBLIC,SAMPLE")
             .Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries);
         marked=content.Any(b=>Marked(Visible(b)));
+        captionReviews=AppendixCaption.Scan(content,Role,styles);
         var sections=new List<int>();
         for(int i=front+1;i<blocks.Length;i++)
         {
