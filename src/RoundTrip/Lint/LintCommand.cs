@@ -7,6 +7,8 @@ record Finding(string Severity, string Code, string Section, int Block, string L
 
 record LintReport(string Document, List<Finding> Findings)
 {
+    public bool ProfileLoaded { get; set; }
+    public int MappingCount { get; set; }
     public int Errors => Findings.Count(f=>f.Severity=="Error");
     public int Warnings => Findings.Count(f=>f.Severity=="Warning");
     public int Info => Findings.Count-Errors-Warnings;
@@ -41,9 +43,14 @@ static class LintCommand
             using(var doc=WordprocessingDocument.Open(input,false))
             {
                 var main=doc.MainDocumentPart ?? throw new InvalidDataException("Missing Word document part");
-                new SourceLint(main,report.Findings).Scan();
+                var lint=new SourceLint(main,report.Findings);
+                lint.Scan();
+                report.ProfileLoaded=lint.ProfileLoaded;
+                report.MappingCount=lint.MappingCount;
             }
             Console.WriteLine(report.Document+" - "+report.Summary.Replace(" • ", " | "));
+            if(report.ProfileLoaded)
+                Console.WriteLine($"Style profile loaded. Mapping count = {report.MappingCount}");
             Console.WriteLine("Heading numbers are inferred. Locate findings by title and excerpt.");
             foreach(var f in report.Findings)
             {

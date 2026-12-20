@@ -88,7 +88,7 @@ static class Assembly
                 else if(!text.Contains(token+"appendix-title="))
                 {
                     if(appendix && style=="Heading1") slug+="-appendix"+char.ToLowerInvariant(text[^1]);
-                    refs.Target(p,slug,(appendix?supplements.Prefix:chapter.ToString())+(style=="Heading2"?"."+sub:""),false);
+                    refs.Target(p,slug,appendix ? supplements.SectionNumber : chapter.ToString()+(style=="Heading2"?"."+sub:""),false);
                 }
             }
             else if(locked.Is(p))

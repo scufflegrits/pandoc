@@ -4,15 +4,17 @@ using System.Text.RegularExpressions;
 sealed class Supplements
 {
     string letter = "";
-    int count;
+    readonly int[] counts = new int[6];
+    int depth;
+    public string SectionNumber => letter+string.Join(".",counts[..depth]);
     readonly HashSet<string> used = new();
     public bool Active => letter.Length!=0;
-    public string Prefix => letter+count;
+    public string Prefix => letter+counts[0];
     public string Reference => $" STYLEREF \"Supplement {letter} Level 1\" \\n ";
 
     public void Finish()
     {
-        if (Active && count==0) throw new InvalidDataException("Missing section for appendix "+letter);
+        if (Active && counts[0]==0) throw new InvalidDataException("Missing section for appendix "+letter);
     }
 
     public bool Heading(Paragraph p,string token,string style)
@@ -30,7 +32,8 @@ sealed class Supplements
             Finish();
             letter=marker[^1..];
             if (!used.Add(letter)) throw new InvalidDataException("Repeated appendix "+letter);
-            count=0;
+            Array.Clear(counts);
+            depth=0;
             key="SupplementTitle";
             title=$"Appendix {letter} – {title}";
         }
@@ -38,7 +41,11 @@ sealed class Supplements
         {
             if (!Active || (style=="Heading1" && marker!="appendix="+letter))
                 throw new InvalidDataException("Missing or mismatched appendix marker on "+title);
-            if (style=="Heading1") count++;
+            depth=int.Parse(style[7..]);
+            if(depth<1 || depth>counts.Length || (depth>1 && counts[depth-2]==0))
+                throw new InvalidDataException("Use consecutive appendix heading levels 1 through 6.");
+            counts[depth-1]++;
+            Array.Clear(counts,depth,counts.Length-depth);
             Finish();
             key="Supplement"+letter+"Level"+style[7..];
         }
@@ -64,7 +71,7 @@ sealed class Supplements
         }
         else
         {
-            var match=Regex.Match(key,@"^Supplement([A-Z])Level([12])$");
+            var match=Regex.Match(key,@"^Supplement([A-Z])Level([1-6])$");
             if (!match.Success) throw new InvalidDataException("Unknown appendix style "+key);
             depth=match.Groups[2].Value;
             if (depth=="1") text+=token+"Section"+match.Groups[1].Value;

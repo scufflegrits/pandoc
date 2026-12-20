@@ -9,7 +9,7 @@ namespace RoundTrip.Outline;
 // Walk the saved package in authored order. Unsupported blocks fail closed.
 static class WordVerification
 {
-    public static void Check(MainDocumentPart main, List<BodyLine> lines, List<WordHeading> headings,
+    public static void Check(MainDocumentPart main, List<BodyLine> lines, List<WordHeading> headings, StyleProfile profile,
         Dictionary<string,string> media, Dictionary<string,string> originalRefs, List<Change> changes,
         Dictionary<string,string> protectedBlocks)
     {
@@ -84,7 +84,7 @@ static class WordVerification
             {
                 var h = headings[heading++];
                 string value = h.Style == "SupplementTitle" ? $"Appendix {h.Number[0]} – {h.Title}" : h.Title;
-                Require(p.ParagraphProperties?.ParagraphStyleId?.Val?.Value == h.Style &&
+                Require(p.ParagraphProperties?.ParagraphStyleId?.Val?.Value == profile.Actual(h.Style) &&
                     p.InnerText == value && bookmarks.GetValueOrDefault(Key(h.Id)) == p, h.Id);
             }
             else if (text.StartsWith("!["))

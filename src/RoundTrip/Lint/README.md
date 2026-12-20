@@ -71,7 +71,7 @@ For example, the synthetic pump document produced this finding.
 | Codes | Coverage |
 | --- | --- |
 | DOCX001–008 | Style definitions and configured mappings, explicit Roman front-matter boundary, empty body, unsupported blocks, locked-object conflicts, review markup, section topology and missing main chapters |
-| DOCX011–015 | Appendix title and style mismatches, empty or duplicate heading targets, undefined paragraph styles |
+| DOCX011–016 | Appendix title and style mismatches, empty or duplicate heading targets, undefined paragraph styles and appendix levels beyond six |
 | DOCX021–026 | Likely typed or incomplete caption fields, separator, placement, chapter context and incorrect main-chapter lookup inside appendices |
 | DOCX031–037 | Broken hyperlink relationships, unsupported link schemes, missing bookmarks, unclosed or unsupported fields |
 | DOCX041–042 | Linked or missing image relationships |

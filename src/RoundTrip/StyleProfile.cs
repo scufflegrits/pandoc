@@ -2,6 +2,7 @@ using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 sealed class StyleProfile
 {
@@ -9,18 +10,52 @@ sealed class StyleProfile
     readonly List<Style> aliases=new();
     readonly Dictionary<string,string> names=new();
 
+    public string Actual(string role) => ids.GetValueOrDefault(role,role);
+
+    public static Dictionary<string,string> Load(string path, IReadOnlyDictionary<string,Style> styles)
+    {
+        var map=new Dictionary<string,string>();
+        var mapped=new HashSet<string>();
+        try
+        {
+            using var json=JsonDocument.Parse(File.ReadAllText(path));
+            if(json.RootElement.ValueKind!=JsonValueKind.Object)
+                throw new InvalidDataException("Style profile must be a JSON object.");
+            foreach(var entry in json.RootElement.EnumerateObject())
+            {
+                var key=entry.Name;
+                if(string.IsNullOrWhiteSpace(key) || entry.Value.ValueKind!=JsonValueKind.String ||
+                    string.IsNullOrWhiteSpace(entry.Value.GetString()))
+                    throw new InvalidDataException("Style profile needs nonempty role and style IDs.");
+                var id=entry.Value.GetString()!;
+                if(!map.TryAdd(key,id))
+                    throw new InvalidDataException("Duplicate style profile role "+key);
+                if(!styles.TryGetValue(id,out var style) || string.IsNullOrWhiteSpace(style.StyleName?.Val?.Value))
+                    throw new InvalidDataException("Missing or unnamed profile style "+id+" for "+key);
+                if(!key.StartsWith("Supplement",StringComparison.Ordinal)) continue;
+                if(!Regex.IsMatch(key,@"^Supplement(Title|[A-Z]Level[1-6])\z") ||
+                    style.Type?.Value!=StyleValues.Paragraph)
+                    throw new InvalidDataException("Invalid appendix profile role or paragraph style for "+key);
+                if(!mapped.Add(id))
+                    throw new InvalidDataException("Multiple appendix profile roles use "+id);
+            }
+        }
+        catch(JsonException ex) { throw new InvalidDataException("Invalid style profile JSON at line "+(ex.LineNumber+1),ex); }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)
+        { throw new InvalidDataException("Cannot read style profile. Check its path and permissions.",ex); }
+        return map;
+    }
+
     public StyleProfile(MainDocumentPart main,OpenXmlElement[] blocks)
     {
         var path=Environment.GetEnvironmentVariable("ROUNDTRIP_STYLES");
         if(string.IsNullOrEmpty(path)) return;
-        var map=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(path))!;
         var styles=main.StyleDefinitionsPart!.Styles!;
         var lookup=styles.Elements<Style>().ToDictionary(s=>s.StyleId!.Value!);
-        foreach(var (key,id) in map)
+        ids=Load(path,lookup);
+        foreach(var (key,id) in ids)
         {
-            if(!lookup.TryGetValue(id,out var style))
-                throw new InvalidDataException("Missing profile style "+id);
-            ids.Add(key,id);
+            var style=lookup[id];
             names.Add(key,style.StyleName!.Val!.Value!);
             if(lookup.ContainsKey(key)) continue;
             var alias=(Style)style.CloneNode(true);

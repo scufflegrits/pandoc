@@ -447,7 +447,9 @@ fails the test, even when total counts match.
    `--split N` for depths 1 through 6. Count appendix titles as depth 1.
    Capture the source inventory and emit the default mode. Split the
    existing projection at eligible headings through the requested
-   depth. Retain deeper headings locally. Validate the staged project before
+   depth. Retain deeper headings locally. If six numbered levels occur
+   below an appendix title, split its first numbered sections into files
+   even at depth 1 to avoid a seventh Markdown level. Validate the staged project before
    publishing it. Compare export, import and fresh export for both layouts.
    Require byte-identical authored Markdown from two exports of the same input.
 5. **Release checks and guides.** Add CLI help, README examples, linter

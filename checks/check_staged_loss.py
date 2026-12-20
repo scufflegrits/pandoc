@@ -64,7 +64,7 @@ def main():
         shutil.copytree(ROOT/"src/RoundTrip", src, ignore=shutil.ignore_patterns("bin", "obj"))
         entry = src/"Program.cs"
         program = entry.read_text(encoding="utf8")
-        call = "    if (modular != null) modular.Publish(scratch);"
+        call = "    if (modular != null) modular.Publish(scratch,profile);"
         require(program.count(call) == 1, "Update the test injection point")
         write(entry, program.replace(call, FAULT+call))
         subprocess.run(["dotnet", "build", src, "-p:NuGetAudit=false", "-p:UseSharedCompilation=false"],

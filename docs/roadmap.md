@@ -7,13 +7,12 @@
 [Phase 5A passed](milestones/1.0-m5a.md). The Windows package, synthetic
 Word layouts, local logo replacement and performance checks passed in the lab.
 
-**Phase 5B is underway.** [5B.1](milestones/1.0-m5b1.md) reproduced the
-template issues. [5B.2](milestones/1.0-m5b2.md) preserved all five synthetic
-bookmark ranges through a desktop Word save and second rebuild. Both VM
-samples now clear the bookmark error.
+**Phase 5B is underway.** [5B.3 passed](milestones/1.0-m5b3.md).
+Two templates with different style names produced identical authored
+Markdown after Word refreshed six levels of appendix headings.
 
-**Next up** — [5B.3](phase-5b.md#style-rename-test) verifies template
-mappings and extends appendix support through heading level six.
+**Next up** — [5B.4](phase-5b.md#implementation-and-acceptance) keeps
+links pointing to the right section when two headings have the same title.
 
 ## Release 1.0 progress
 
@@ -31,13 +30,13 @@ mappings and extends appendix support through heading level six.
 | Phase | Objective | Status |
 | --- | --- | --- |
 | [5A](milestones/1.0-m5a.md) | Finish CLI guidance, verify the package and measure Windows performance | ✅ Complete |
-| [5B](phase-5b.md) | [5B.1 tests](milestones/1.0-m5b1.md) and [5B.2 bookmarks](milestones/1.0-m5b2.md) passed. Next is 5B.3, template mappings | In progress |
+| [5B](phase-5b.md) | [5B.1 tests](milestones/1.0-m5b1.md) and [5B.2 bookmarks](milestones/1.0-m5b2.md) passed. [5B.3 mappings](milestones/1.0-m5b3.md) passed. Next is 5B.4 | In progress |
 
 ## What remains
 
-- **5B.3–5B.6** — Export stops at appendix level three. The mapped samples
-  still have caption errors, a duplicate heading or an appendix mismatch. Prove that a
-  [style rename](phase-5b.md#style-rename-test) needs only a mapping update.
+- **5B.4–5B.6** — Both mapped samples have appendix caption errors.
+  One also has a duplicate heading. The other needs an author decision
+  about a mismatched appendix letter. Improve guidance for each finding.
 - **5B.7–5B.8** — Run the VM review, then complete the
   [work PC checks](../checks/work-pc/work-pc-test-plan.md).
   Verify both workflows, refresh fields and compare fresh exports. Keep

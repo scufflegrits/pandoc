@@ -229,8 +229,8 @@ python checks/check_boundaries.py --exe tools/windows/RoundTrip.exe
 ~~~
 
 The first script tests the overlapping bookmarks in both layouts. It also
-pins the current failures for deeper appendix levels, duplicate headings
-and caption fields until their respective [5B steps](../../docs/phase-5b.md).
+checks six-level appendix export and pins current duplicate heading and
+caption findings until their respective [5B steps](../../docs/phase-5b.md).
 The historical `--baseline` option is for the pre-5B.2 binary only.
 
 In a signed-in Windows session with desktop Word, refresh a synthetic
@@ -240,3 +240,22 @@ rebuild and test its saved positions through another export and rebuild.
 .\checks\Invoke-WordFieldReview.ps1 -Source private/ranges/partial-split.docx -Output private/ranges/word.docx -Passes 2 -ReviewHandbook
 python checks/check_template_cases.py --exe tools/windows/RoundTrip.exe --word-saved private/ranges/word.docx
 ~~~
+
+## Template style profiles
+
+Run from the repository root. Use fresh output directories and the same
+setup as the appendix bookmark tests.
+
+~~~powershell
+python checks/check_profiles.py --exe tools/windows/RoundTrip.exe --review-dir private/profiles
+~~~
+
+Omit `--exe tools/windows/RoundTrip.exe` to use the macOS Debug build.
+The test compares the same content with default styles and two different
+sets of style IDs. It checks single-file export, split depths 1, 2 and 6,
+reconstruction, the deepest reference, caption fields and fresh export.
+It also rejects invalid maps. For desktop Word verification, refresh
+`Example-2.docx` and `Renamed-2.docx` in the review directory using the
+same review script as above and separate output names. Confirm the deepest
+reference displays A1.1.1.1.1.1 and the parts table displays B1 followed by
+the separator and 1 in both outputs.

@@ -32,7 +32,7 @@ sealed class SplitExport(int depth)
         string style = p.ParagraphProperties?.ParagraphStyleId?.Val?.Value ?? "";
         string? key = Projection.Key(p);
         if (key != null) reserved.Add(key);
-        if (Regex.IsMatch(style, @"^(Heading[1-6]|SupplementTitle|Supplement[A-Z]Level[12])$"))
+        if (Regex.IsMatch(style, @"^(Heading[1-6]|SupplementTitle|Supplement[A-Z]Level[1-6])$"))
         {
             var native = p.Elements<BookmarkStart>().Select(b => b.Name?.Value)
                 .FirstOrDefault(n => n?.StartsWith("_Ref", StringComparison.Ordinal) == true);
@@ -77,6 +77,10 @@ sealed class SplitExport(int depth)
         List<string> outline = ["---", "format_version: 1", "mode: normalize"];
         outline.AddRange(settings.Select(s => $"{s.Key}: {JsonSerializer.Serialize(s.Value)}"));
         outline.AddRange(["---", "", "# Chapters", ""]);
+        // The appendix title occupies one outline level. At split depth
+        // one, give numbered sections their own files only when necessary
+        // to keep the deepest local heading within Markdown's six levels.
+        int appendixDepth = depth;
         string group = "chapters";
         string? file = null;
         int baseLevel = 0;
@@ -90,8 +94,9 @@ sealed class SplitExport(int depth)
             section.Clear();
         }
 
-        foreach (string line in lines.Skip(end + 1))
+        for (int i=end+1; i<lines.Length; i++)
         {
+            string line=lines[i];
             var h = Regex.Match(line, @"^(#{1,6}) (.+?)(?: \{(appendix(?:-title)?)=[A-Z]\})?$");
             if (!h.Success)
             {
@@ -113,7 +118,11 @@ sealed class SplitExport(int depth)
                 outline.AddRange(["", "# Appendices", ""]);
             }
             int level = h.Groups[1].Length + (group == "appendices" && !appendix ? 1 : 0);
-            if (level <= depth)
+            if (appendix && depth == 1)
+                appendixDepth = lines.Skip(i+1)
+                    .TakeWhile(l => !Regex.IsMatch(l, @"^# .+ \{appendix-title=[A-Z]\}$"))
+                    .Any(l => l.StartsWith("###### ")) ? 2 : 1;
+            if (level <= (group == "appendices" ? appendixDepth : depth))
             {
                 if (landscape) throw new InvalidDataException($"Split at {title} crosses landscape boundaries. Choose a coarser split.");
                 Flush();

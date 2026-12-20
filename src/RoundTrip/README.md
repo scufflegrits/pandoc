@@ -205,7 +205,10 @@ From the repository root, use a fresh destination for every export.
 
 Use `--split chapter` or `--split 1` for chapters and appendix titles.
 Depths 2 through 6 also separate headings through that level. Deeper
-headings stay in their parent's file. The depth option does not add Word
+headings stay in their parent's file. An appendix can contain six numbered
+levels below its title. At depth 1, an appendix that uses all six levels
+gets separate files for its first numbered sections so each Markdown file
+uses at most six heading levels. The depth option does not add Word
 styles to the source template. Preserve the generated heading IDs.
 Images have content-based names so Word can rename its internal parts.
 Keep the hidden `.roundtrip` directory with the project.
@@ -457,5 +460,7 @@ and compares Markdown across two Word saves. It does not establish package
 fidelity by itself.
 
 The optional ROUNDTRIP_STYLES environment variable points to a local JSON
-dictionary from prototype style roles to source style IDs. Style maps and
-the packaged kit stay private. Missing mapped styles stop conversion.
+dictionary from supported roles to Word style IDs. See the
+[style map example](../../docs/architecture/template-profiles.md#today--one-local-style-map).
+Use the same map during lint, export, import and fresh export. Keep maps
+private. Missing mapped styles stop conversion.

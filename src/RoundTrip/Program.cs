@@ -124,6 +124,7 @@ try
 
     File.Copy(snapshot,scratch);
     Locked locked;
+    StyleProfile profile;
     using (var doc = WordprocessingDocument.Open(scratch,true))
     {
         var main = doc.MainDocumentPart!;
@@ -135,7 +136,7 @@ try
         var ranges=blocks.OfType<BookmarkEnd>().Select(e=>BodyBookmark.Read(body,blocks,e)).OfType<BodyBookmark>().ToList();
         foreach(var end in blocks.OfType<BookmarkEnd>()) end.Remove();
         blocks=blocks.Where(b=>b is not BookmarkEnd).ToArray();
-        var profile=new StyleProfile(main,blocks);
+        profile=new StyleProfile(main,blocks);
         locked=new Locked(main,blocks,hash,token);
         var sections=Sections.Landscape(blocks);
         if (export)
@@ -207,7 +208,7 @@ try
         split?.Write(folder, hash, locked.Keys.ToArray());
         Directory.Move(folder,destination);
     }
-    if (modular != null) modular.Publish(scratch);
+    if (modular != null) modular.Publish(scratch,profile);
     else if(args[0]=="import") File.Copy(scratch,args[2]);
 }
 catch (Exception error)

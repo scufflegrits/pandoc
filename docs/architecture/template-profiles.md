@@ -40,6 +40,20 @@ with the same executable. Confirm Word uses the new style and the same
 headings, captions and links still work. A mapping can identify a role
 only if the engine supports it throughout the conversion.
 
+Use `SupplementTitle` for the title shared by all appendices. Use
+`SupplementALevel1` through `SupplementALevel6` for the six numbered
+levels below Appendix A. Substitute the correct letter for each additional
+appendix. Map only roles that differ from the built-in IDs. Each appendix
+role needs a distinct paragraph style. Word supplies its numbering rules.
+The builder uses the mapped level-one style's display name in the caption
+field and the mapped ID on the heading itself.
+
+The local lint JSON reports `profileLoaded` and `mappingCount`. The count
+is the number of validated entries, including roles unused by the document.
+An absent profile reports false and zero. A rejected profile also reports
+DOCX002. Fix the map before interpreting results, since the remaining
+source checks require valid mappings. See the [profile tests](../../fixtures/modular/README.md#template-style-profiles).
+
 ## Future proposal — one profile per template version
 
 Start with one optional `profile.yaml` per template version. This example

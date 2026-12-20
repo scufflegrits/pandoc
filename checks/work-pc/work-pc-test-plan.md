@@ -32,6 +32,26 @@ C:\PrivateReview\
     B\styles.json       optional
 ~~~
 
+### Verify the optional style map
+
+For example, if the appendix title uses Word style ID `ExampleAppendixTitle`
+and its first numbered section uses `ExampleSectionA`, the matching
+`styles.json` would contain the following.
+
+```json
+{
+  "SupplementTitle": "ExampleAppendixTitle",
+  "SupplementALevel1": "ExampleSectionA"
+}
+```
+
+Use the IDs from each template. Merge entries into its existing map.
+See [template profiles](../../docs/architecture/template-profiles.md)
+for levels 2 through 6. After running, open `local/A/lint.json` and
+`local/B/lint.json` under the run folder. Check `profileLoaded` and
+`mappingCount` against the expected map size, even when lint fails.
+These details stay in local output. DOCX002 means the map needs attention.
+
 ## Run the tests
 
 Open PowerShell at the repository root. Keep the entire checkout together.

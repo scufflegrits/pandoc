@@ -171,8 +171,12 @@ def test(cli, root, baseline):
             profile.write_text(json.dumps(mapping))
             deep = source(prefix+"-deep", tree, styles)
             lint(deep)
-            assert "Unknown appendix style SupplementALevel3" in run("export", deep, root/prefix, fail=True)
-    print("PASS equivalent renamed styles and reproduced level 3 export limit")
+            if baseline:
+                assert "Unknown appendix style SupplementALevel3" in run("export", deep, root/prefix, fail=True)
+            else:
+                run("export", deep, root/prefix)
+                assert "###### Depth 6" in (root/prefix/"body.md").read_text(encoding="utf-8")
+    print("PASS equivalent renamed style profiles")
 
     tree = deepcopy(original)
     for i, label in enumerate(("Inlet", "Outlet")):

@@ -71,8 +71,8 @@ static class ProjectLayout
             }
             int level = match.Groups[1].Length;
             if (previous != 0 && level == 1) throw at.Error("Only one # title is allowed per file.");
-            if (level > previous + 1 || level + file.Depth > 6)
-                throw at.Error($"Invalid heading level after nesting at {file.Origin}. Use consecutive levels up to 6.");
+            if (level > previous + 1 || level + file.Depth > (file.Group == "Appendices" ? 7 : 6))
+                throw at.Error($"Invalid heading level after nesting at {file.Origin}. Use consecutive levels up to 6 within a chapter or below an appendix title.");
             previous = level;
             string title = Regex.Replace(match.Groups[2].Value.Trim(), @"\s+#+$", "");
             title = Regex.Replace(title, @"(?:^|\s+)\{#[^{}\s]+\}$", "");
@@ -84,7 +84,7 @@ static class ProjectLayout
 
     public static IEnumerable<Module> Read(ProjectReader reader, Project project)
     {
-        int[] counts = new int[6];
+        int[] counts = new int[7];
         string? current = null;
         foreach (var file in project.Files)
         {

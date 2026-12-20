@@ -2,7 +2,6 @@ using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using System.Text.RegularExpressions;
-using System.Text.Json;
 
 sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
 {
@@ -32,6 +31,9 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
     void Warn(string code,string issue,string fix)=>Add("Warning",code,issue,fix);
     void Info(string code,string issue,string fix)=>Add("Info",code,issue,fix);
 
+    public bool ProfileLoaded { get; private set; }
+    public int MappingCount { get; private set; }
+
     public void Scan()
     {
         var body=main.Document.Body??throw new InvalidDataException("Missing Word body");
@@ -41,11 +43,18 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
         if(styles.Count==0) Error("DOCX001","Missing style definitions.","Apply the source template and save a new DOCX.");
         if(Environment.GetEnvironmentVariable("ROUNDTRIP_STYLES") is {Length:>0} path)
         {
-            var map=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(path))!;
-            foreach(var (key,id) in map)
+            try
             {
-                if(!styles.ContainsKey(id)) Error("DOCX002","Missing mapped style "+id+".","Check the style profile or restore the template style.");
-                if(key.StartsWith("Supplement")) roles[id]=key;
+                var map=StyleProfile.Load(path,styles);
+                ProfileLoaded=true;
+                MappingCount=map.Count;
+                foreach(var (key,id) in map)
+                    if(key.StartsWith("Supplement")) roles[id]=key;
+            }
+            catch(InvalidDataException ex)
+            {
+                Error("DOCX002",ex.Message,"Check the style profile and template style IDs before retrying.");
+                return;
             }
         }
         foreach(var rel in main.HyperlinkRelationships) links[rel.Id]=rel.Uri.OriginalString;
@@ -153,6 +162,8 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
         }
         int depth=int.Parse(hit.Groups[2].Value);
         string letter=hit.Groups[1].Value;
+        if(letter!="" && depth>6)
+            Error("DOCX016","Appendix heading exceeds six numbered levels.","Move the heading to a supported level before export.");
         if(depth==1 && letter=="") hasChapter=true;
         bool skipped=depth>headings.Count+1;
         while(headings.Count>=depth) headings.RemoveAt(headings.Count-1);

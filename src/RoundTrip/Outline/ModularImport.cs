@@ -113,7 +113,7 @@ sealed partial class ModularImport(string root, string output, string? jsonPath)
         foreach (var (node, value) in edits) node.Text = value;
     }
 
-    public void Publish(string scratch)
+    public void Publish(string scratch, StyleProfile profile)
     {
         string stage = Path.Combine(Path.GetDirectoryName(output)!, $".roundtrip-{Guid.NewGuid():N}.tmp");
         stageName = "staged Word verification";
@@ -127,7 +127,7 @@ sealed partial class ModularImport(string root, string output, string? jsonPath)
                 if (source.CoverMappings != null)
                     CoverProfile.Check(doc, source, project.Settings.ToDictionary(x => x.Key, x => x.Value.Value));
                 logo?.Apply(doc, true);
-                WordVerification.Check(doc.MainDocumentPart!, lines, Headings, media, originalRefs, changes, protectedBlocks);
+                WordVerification.Check(doc.MainDocumentPart!, lines, Headings, profile, media, originalRefs, changes, protectedBlocks);
             }
             stageName = "publication";
             using var reports = StageReports(true);
