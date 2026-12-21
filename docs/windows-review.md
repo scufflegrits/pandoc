@@ -175,3 +175,11 @@ and exports a PDF alongside each copy. Run
 with the actual output report paths in that order. Inspect both PDFs for
 clipping, chapter numbers, cover and appendix placement and captions.
 Keep copies, PDFs and JSON private.
+
+## Optional visual comparison
+
+Export both copies from Word with matching PDF settings. Run the
+[automated PDF comparison](../checks/visual/README.md) to locate changes in page layout,
+list entries and indentation. Check the numbered page pairs and record
+any unexplained differences before accepting the rebuild. Keep all output
+local. The runner does not launch this check automatically.

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoundTrip visual review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#16354b;background:#edf2f5;font:16px/1.45 "Segoe UI",sans-serif}
+aside{position:fixed;inset:0 auto 0 0;width:222px;overflow:auto;padding:16px;background:white}
+main{margin-left:222px;padding:0 18px 24px}header{position:sticky;top:0;background:#edf2f5;padding:16px 0}
+button{font:inherit;color:inherit;background:white;border:1px solid #b7c7ce;border-radius:6px;padding:8px;cursor:pointer}
+button:hover{border-color:#075855}aside button{width:100%;text-align:left;margin:4px 0}
+[aria-pressed=true]{background:#075855;color:white}small{display:block}h1{font-size:20px;margin:0}
+p{margin:6px 0}#pages{display:flex;align-items:start;gap:10px}
+img{box-shadow:0 2px 6px #18334530}#overlay{max-width:100%;margin:auto;display:block}
+#toggle{float:right}#notes{font-weight:600}#red{color:#b31818}#blue{color:#1635b0}
+[hidden]{display:none!important}
+@media(max-width:760px){aside{position:static;width:auto;max-height:180px}main{margin:0}}
+</style>
+<aside><h1>RoundTrip review</h1><p id="counts"></p><small>Suggested pairs follow text across page breaks. Check the match before judging a change.</small>
+<nav id="pairs"></nav></aside>
+<main><header><button id="toggle">Show overlay</button>
+<b id="pair"></b><p id="notes"></p>
+<small id="help">Original on the left, rebuilt on the right. Both use the same scale.</small>
+<small id="legend" hidden><b id="red">Red original</b> and <b id="blue">blue rebuilt</b> overlap in gray. Movement can look like deletion. Check colors in side-by-side view.</small></header>
+<section id="pages"><img id="left" alt="Original"><img id="right" alt="Rebuilt"></section>
+<img hidden id="overlay" alt="Difference overlay"></main>
+<script>
+const data=REPORT_DATA;
+const el=id=>document.getElementById(id);
+el("counts").textContent=data.pageCounts.join(" → ")+" pages at "+data.dpi+" dpi";
+data.pairs.forEach((p,k)=>{
+  const b=document.createElement("button");
+  const label=(k+1)+". Pages "+p.original+" → "+p.rebuilt;
+  const notes=[];
+  for(const [key,name] of [["figureLines","Figure"],["tableLines","Table"]]){
+    const [before,after]=p[key];
+    if(before!==after) notes.push(name+" lines "+before+" → "+after);
+  }
+  const shifts=p.horizontalShiftsPt;
+  if(shifts.length) notes.push("Line starts shifted by "+[...new Set(shifts)].join(", ")+" pt (negative means left)");
+  const status=p.identical?"Identical pixels":"Review changes";
+  b.textContent=label;
+  const sub=document.createElement("small");
+  sub.textContent=status;
+  b.append(sub);
+  b.onclick=()=>{
+    for(const item of el("pairs").children)item.setAttribute("aria-pressed",item===b);
+    el("pair").textContent=label;
+    el("notes").textContent=notes.join(" / ") || status;
+    el("left").src="Original"+p.original+".png";
+    el("right").src="Reconstructed"+p.rebuilt+".png";
+    el("overlay").src="Diff"+p.original+"-"+p.rebuilt+".png";
+    const total=p.sizes[0][0]+p.sizes[1][0];
+    for(const [i,id] of ["left","right"].entries()){
+      el(id).style.width="calc((100% - 10px) * "+(p.sizes[i][0]/total)+")";
+    }
+    window.scrollTo(0,0);
+  };
+  el("pairs").append(b);
+});
+el("toggle").onclick=()=>{
+  const show=el("overlay").hidden;
+  el("pages").hidden=el("help").hidden=show;
+  el("overlay").hidden=el("legend").hidden=!show;
+  el("toggle").textContent=show?"Show side by side":"Show overlay";
+};
+el("pairs").firstChild.click();
+</script></html>
