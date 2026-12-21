@@ -14,6 +14,9 @@ figure entries, body indentation and the two reviewed table layouts.
 Both rebuilt drafts now have 11 pages, matching the original.
 The reviewer [accepted all four visual checks](milestones/1.0-m5b7-layout.md#sample-a-visual-acceptance),
 including the remaining spacing differences.
+The [cover and appendix trials](milestones/1.0-m5b7-cover.md) passed
+on disposable copies with consistent markings for A and a corrected
+heading style for B. Both original samples still need decisions.
 
 **Next up** — [5B.8](phase-5b.md#implementation-and-acceptance) is the work
 PC review. Review the [CM/DM draft](cm-dm/template-and-sample-findings.md)
@@ -50,9 +53,10 @@ and update it with the work PC results. Resolve open decisions before release.
 - **Sample B needs an author decision.** Should the heading use the style
   for Appendix A, or should a missing Appendix B title precede it?
   Two caption corrections depend on this choice. See DOCX012 and DOCX024.
-- **Sample A needs cover mappings.** Split final import still needs a mapped
-  title, document number, revision and marking. The current cover reader
-  supports the tagged Handbook.
+- **Sample A needs an approved marking.** The [cover mappings](architecture/template-profiles.md#styled-covers)
+  now extract title, document number and revision. Reconcile conflicting
+  header and footer markings before split final import. Confirm whether
+  the separate header identifier should match the cover.
 - **5B.8** — Complete the [work PC checks](../checks/work-pc/work-pc-test-plan.md).
   Apply the [style mappings](architecture/template-profiles.md#figure-captions-and-first-paragraphs).
   Verify both workflows, refresh fields, inspect layout and compare fresh

@@ -79,7 +79,12 @@ Locate DOCX012 in Sample B's source review, then inspect the preceding
 appendix title and the heading style. If the section belongs to A, apply
 the corresponding A style at the same depth. If it starts B, insert the
 missing B title with the approved title style. Confirm intent before editing.
-Both exports stopped and DOCX024 deferred two caption fixes. Rerun review,
+Both exports stopped and DOCX024 deferred two caption fixes.
+
+The last level-one example explicitly names Appendix A but uses the B
+style. On a disposable copy, changing just that style to Appendix A let
+both workflows rebuild and survive two Word refreshes. This is the
+recommended correction pending author confirmation. Rerun review,
 both exports and the T3 checks after the author approves the change.
 
 ## A1 · Cover and style conventions · Confirmation requested
@@ -91,11 +96,27 @@ the figure caption style used by the List of Figures and the preferred
 first paragraph, compact paragraph and table styles. Document these choices
 for existing files. No template redesign is required to review them.
 
+## A2 · Repeated identifiers and markings · Confirm on the work PC
+
+In Sample A the running header uses a different identifier placeholder
+from the cover table. The designation block heading and running markings
+also use different wording. A block label and a page marking may serve
+different purposes. Check the first page and each section's headers and
+footers, including the appendix. Ask CM/DM which values must agree. Link
+repeated values to a single approved source where appropriate. Change one
+test value in a copy, update fields and verify every occurrence in print
+preview. Do not infer an approved marking from a placeholder.
+
+The VM review also found differences between the running headers and
+footers themselves. Check the spelling of each occurrence, especially the
+last footer. The [cover and appendix trials](../milestones/1.0-m5b7-cover.md)
+used a synthetic value only to verify the conversion.
+
 ## Conversion findings for context
 
 | Sample A observation | Disposition and verification |
 | --- | --- |
-| Split final import lacked four mapped cover values | RoundTrip work open. Compare title, number, revision and marking with the source after rebuilding. |
+| Split final import initially lacked four values | Three now map directly. A consistent test marking allowed final import. See A2. |
 | Empty List of Figures and lost body indents | Corrected with local style mappings. Verify all three entries after refresh. |
 | Tables 2-1 and 2-2 lost widths, borders, heading rule and cell alignment | Builder corrected. Compare the plain and marked layouts separately. Only the latter needs merged marking rows. |
 | Figure 2-2 has overlaid text boxes and Table 2-2 has merged cells | Accepted examples outside ordinary Markdown editing. Check preservation in Word. |
@@ -113,14 +134,3 @@ Compare the heading tree, lists, page breaks and references before replacing
 a working copy. Record each finding as confirmed, corrected, accepted or
 unresolved, with an owner and the Word check that supports the decision.
 Keep document text, screenshots and local logs outside the public repository.
-
-## A2 · Repeated identifiers and markings · Confirm on the work PC
-
-In Sample A the running header uses a different identifier placeholder
-from the cover table. The designation block heading and running markings
-also use different wording. A block label and a page marking may serve
-different purposes. Check the first page and each section's headers and
-footers, including the appendix. Ask CM/DM which values must agree. Link
-repeated values to a single approved source where appropriate. Change one
-test value in a copy, update fields and verify every occurrence in print
-preview. Do not infer an approved marking from a placeholder.
