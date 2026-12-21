@@ -30,6 +30,16 @@ $result=[ordered]@{
     session=[Diagnostics.Process]::GetCurrentProcess().SessionId
     passes=@()
 }
+# Word can hold its file handle briefly after Close on large documents.
+function Invoke-AfterWordClose([scriptblock]$Operation) {
+    for ($attempt=0; ; $attempt++) {
+        try { & $Operation; return }
+        catch [System.IO.IOException] {
+            if (($_.Exception.HResult -band 65535) -ne 32 -or $attempt -ge 40) { throw }
+            Start-Sleep -Milliseconds 250
+        }
+    }
+}
 $word=$null
 $doc=$null
 $noSave=0
@@ -91,7 +101,7 @@ try {
     $doc.Close([ref]$noSave)
     $doc=$null
     if ((Get-FileHash -LiteralPath $inputFile).Hash -ne $result.inputHash) { throw 'Source changed during review.' }
-    [IO.File]::Move($work,$target)
+    Invoke-AfterWordClose { [IO.File]::Move($work,$target) }
     $result.status='Updated'
 } catch {
     $result.failure=$_.Exception.Message
@@ -100,12 +110,17 @@ try {
     try {
         if ($null -ne $doc) { $doc.Close([ref]$noSave) }
     } finally {
-        if ($null -ne $word) {
-            try {
-                if ($null -ne $priorLinks) { $word.Options.UpdateLinksAtOpen=$priorLinks }
-            } finally { $word.Quit([ref]$noSave) }
+        try {
+            if ($null -ne $word) {
+                try {
+                    if ($null -ne $priorLinks) { $word.Options.UpdateLinksAtOpen=$priorLinks }
+                } finally { $word.Quit([ref]$noSave) }
+            }
+        } finally {
+            $result | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $report -Encoding utf8
+            if (Test-Path -LiteralPath $work) {
+                Invoke-AfterWordClose { [IO.File]::Delete($work) }
+            }
         }
-        if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work }
-        $result | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $report -Encoding utf8
     }
 }

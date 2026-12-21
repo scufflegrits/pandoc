@@ -56,6 +56,9 @@ sealed class References(string token,MainDocumentPart main,MainDocumentPart edit
             return id==null ? null : dest.Elements<NumberingInstance>().Single(n=>n.NumberID!.Value==id)
                 .GetFirstChild<AbstractNumId>()!.Val!.Value;
         }
+        // Word requires numIdMacAtCleanup to remain the last child.
+        void AppendInstance(NumberingInstance instance) =>
+            dest.Elements<NumberingInstance>().Last().InsertAfterSelf(instance);
         var cellDefinition=Definition("PumpCellBullet");
         int num=dest.Elements<NumberingInstance>().Max(n=>n.NumberID!.Value);
         int abs=dest.Elements<AbstractNum>().Max(n=>n.AbstractNumberId!.Value);
@@ -78,7 +81,7 @@ sealed class References(string token,MainDocumentPart main,MainDocumentPart edit
                 dest.InsertBefore(def,dest.Elements<NumberingInstance>().First());
                 }
                 bullet=++num;
-                dest.Append(new NumberingInstance(new AbstractNumId {Val=cellDefinition??abs}){NumberID=bullet});
+                AppendInstance(new NumberingInstance(new AbstractNumId {Val=cellDefinition??abs}){NumberID=bullet});
             }
             foreach(var line in lines)
                 p.InsertBeforeSelf(new Paragraph(new ParagraphProperties(new ParagraphStyleId {Val=cellDefinition==null?"Normal":"PumpCellBullet"},new NumberingProperties(
@@ -115,7 +118,7 @@ sealed class References(string token,MainDocumentPart main,MainDocumentPart edit
                 }
                 {
                     assigned=++num;
-                    dest.Append(new NumberingInstance(new AbstractNumId {Val=template},
+                    AppendInstance(new NumberingInstance(new AbstractNumId {Val=template},
                         new LevelOverride(new StartOverrideNumberingValue {Val=1}){LevelIndex=level}){NumberID=assigned});
                     map.Add(old,assigned);
                 }
@@ -131,7 +134,7 @@ sealed class References(string token,MainDocumentPart main,MainDocumentPart edit
                 key.Val=abs;
                 instance.NumberID=fresh=++num;
                 dest.InsertBefore(definition,dest.Elements<NumberingInstance>().First());
-                dest.Append(instance);
+                AppendInstance(instance);
                 map.Add(old,fresh);
             }
             n.Val=fresh;

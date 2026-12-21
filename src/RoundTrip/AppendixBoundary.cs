@@ -23,8 +23,19 @@ sealed class AppendixBoundary
         heading.ElementsAfter().Prepend(heading).OfType<Paragraph>()
             .Where(p=>TextOf(p)==value).ToArray();
 
-    static string? Following(Paragraph p) =>
-        p.NextSibling() is Paragraph next ? TextOf(next) : null;
+    static string? Following(Paragraph p)
+    {
+        if (p.NextSibling() is not Paragraph next) return null;
+        if (!AppendixCaption.Instructions(next).Any(code=>code.StartsWith("REF ")))
+            return TextOf(next);
+        // Compare live targets and prose, independent of cached Word numbers.
+        // Keep a separate namespace so literal Markdown cannot impersonate a field.
+        var copy=(Paragraph)next.CloneNode(true);
+        var projection=new Projection(Guid.NewGuid().ToString("N"));
+        projection.Fields(copy);
+        var text=projection.Restore(TextOf(copy));
+        return "\0REF:"+string.Join(" ",text.Split(' ',StringSplitOptions.RemoveEmptyEntries));
+    }
 
     // Context must identify exactly one paragraph. Count and index are
     // additional guards against deleting or exchanging repeated targets.

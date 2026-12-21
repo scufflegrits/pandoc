@@ -2,7 +2,7 @@
 
 [Roadmap](roadmap.md#milestone-5-breakdown) · [Template profiles](architecture/template-profiles.md) · [Work PC commands](../checks/work-pc/work-pc-test-plan.md)
 
-**In progress. Next step is 5B.7.** Keep the Windows executable the same
+**In progress. Next step is 5B.8.** Keep the Windows executable the same
 when a template changes only its style names. Use the existing local
 `styles.json` for 1.0. New profile formats, export filters and a settings
 screen remain future work.
@@ -43,7 +43,7 @@ Follow the [testing strategy](testing-strategy.md) at each step.
 | [5B.4 passed](milestones/1.0-m5b4.md) | Give repeated titles distinct, stable identities. | Both headings survive reordering and links keep their targets. Report ambiguous references instead of guessing. |
 | [5B.5 passed](milestones/1.0-m5b5.md) | Correct appendix caption fields when the numbered section is unambiguous. | Report each correction and verify table and figure numbers and references after Word refresh. Block uncertain targets. |
 | [5B.6 passed](milestones/1.0-m5b6.md) | Explain who can resolve each finding. | Identify the section, issue and next action. Test all four categories below. |
-| 5B.7 | Run both workflows on the Windows VM with desktop Word. | Verify packaged builds, source integrity, field refresh and repeated exports. Record unresolved author decisions separately. |
+| [5B.7 reviewed](milestones/1.0-m5b7.md) | Run both workflows on the Windows VM with desktop Word. | Verify packaged builds, source integrity, field refresh and repeated exports. Record unresolved author decisions separately. |
 | 5B.8 | Repeat both workflows on both real templates on the authorized work PC. | Meet the [release criteria](roadmap.md#release-acceptance-criteria) and publish a sanitized milestone report. |
 
 ## Style rename test

@@ -43,7 +43,8 @@ static class Review
         var retained=main.Document.Descendants<FootnoteReference>().Select(n=>n.Id!.Value).ToHashSet();
         var part=main.FootnotesPart;
         if(part!=null)
-            foreach(var n in part.Footnotes.Elements<Footnote>().Where(n=>n.Id!.Value>0 && !retained.Contains(n.Id.Value)).ToArray())
+            foreach(var n in part.Footnotes.Elements<Footnote>().Where(n=>n.Id!.Value>0 &&
+                (n.Type==null || n.Type.Value==FootnoteEndnoteValues.Normal) && !retained.Contains(n.Id.Value)).ToArray())
                 n.Remove();
         var refs=output.SelectMany(x=>x.Descendants<FootnoteReference>()).ToArray();
         if(refs.Length==0) return;

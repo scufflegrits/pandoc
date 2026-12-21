@@ -291,3 +291,21 @@ cover missing, conflicting and unmapped headings and a wrong sequence.
 In desktop Word, update fields twice in copies of `normal-split.docx`
 and `second-split.docx`. Check that the table and figure each show B1‑1
 in the first copy and B2‑1 in the second. The table link must agree.
+
+## Shared image tests
+
+Run from the repository root with a fresh output folder.
+
+```powershell
+python checks/check_reused_images.py --exe tools/windows/RoundTrip.exe --review-dir private/reused
+python checks/check_modular_content.py --exe tools/windows/RoundTrip.exe
+python checks/check_template_cases.py --exe tools/windows/RoundTrip.exe
+```
+
+On macOS omit the executable arguments to use the Debug build. The first
+test generates an EMF rectangle and reuses one part for the cover and two
+body drawings. Check the original bytes, IDs and widths after two imports
+in each layout. Use copies of `single1.docx` and `split1.docx` for desktop
+Word refresh. The second body drawing should be half the first one's width.
+The other checks cover numbering order, footnote notices, nested formatting,
+table structure and live references following a repeated bookmark target.

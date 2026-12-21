@@ -234,6 +234,32 @@ def test(cli, root, baseline):
     blank, br, table = partial_ranges(tree[0])
     verify(tree[0], True)
     partial = source("partial", tree)
+    # A repeated endpoint can be identified by a following live reference.
+    # Its cached number and trailing spaces change during reconstruction.
+    linked = deepcopy(tree)
+    context = next(p for p in linked[0] if text(p) == "Record observations.")
+    context.find(".//"+W+"t").text = "Record  observations. "
+    field = ET.SubElement(context, W+"fldSimple", {W+"instr": r" REF Rt_tbl_parts \h "})
+    ET.SubElement(ET.SubElement(field,W+"r"),W+"t").text = "Table 9-9"
+    ET.SubElement(ET.SubElement(context,W+"r"),W+"t").text = "   "
+    linked_doc = source("linked-context", linked)
+    for name, flags in [("single", []), ("split", ["--split","2"])]:
+        project = root/("context-"+name)
+        run("export", linked_doc, project, *flags)
+        target = project.with_suffix(".docx")
+        run("import", project, target, "-Final")
+        with ZipFile(target) as z:
+            rebuilt = ET.fromstring(z.read(DOC))[0]
+            for key in ("703","704"):
+                marker, = rebuilt.findall(f".//{W}bookmarkEnd[@{W}id='{key}']")
+                following = marker.getparent().getnext()
+                assert "Rt_tbl_parts" in following.find(W+"fldSimple").get(W+"instr")
+        if not flags:
+            md = project/"body.md"
+            original_text = md.read_text(encoding="utf8")
+            md.write_text(original_text.replace("Record observations.", "Changed."),encoding="utf8")
+            assert "endpoint" in run("import",project,root/"changed-context.docx","-Final",fail=True)
+        print("PASS reference context", name)
     bad = blank[-1]
     bad.set(W+"id", "982")
     lint(source("missing-end", tree), "DOCX005")

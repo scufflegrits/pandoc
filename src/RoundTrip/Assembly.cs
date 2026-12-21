@@ -16,11 +16,23 @@ static class Assembly
         int sub=0, headingIndex=0;
         var nextId = body.Descendants<DocumentFormat.OpenXml.Drawing.Wordprocessing.DocProperties>()
             .Select(d=>d.Id!.Value).DefaultIfEmpty().Max();
-        var images = new Dictionary<string,Paragraph>();
+        // Word can share one part across drawings with different sizes and IDs.
+        var images = new Dictionary<string,Queue<Paragraph>>();
         foreach (var p in source.OfType<Paragraph>().Where(p=>!locked.Contains(p) && p.Descendants<Blip>().Any()))
         {
             var id = p.Descendants<Blip>().Single().Embed!.Value!;
-            images[token+"ImagePath=./media/"+Path.GetFileName(main.GetPartById(id).Uri.ToString())] = p;
+            var part=main.GetPartById(id);
+            var name=Path.GetFileName(part.Uri.ToString());
+            if (headings!=null)
+            {
+                // SplitExport names each media file by its content.
+                using var stream=part.GetStream(FileMode.Open,FileAccess.Read);
+                name=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(stream))
+                    +Path.GetExtension(name).ToLowerInvariant();
+            }
+            var key="./media/"+name;
+            if (!images.TryGetValue(key,out var placements)) images[key]=placements=new();
+            placements.Enqueue(p);
         }
         var styles = main.StyleDefinitionsPart!.Styles!.Elements<Style>()
             .Select(s=>s.StyleId?.Value).ToHashSet();
@@ -173,7 +185,8 @@ static class Assembly
             else if (text.StartsWith(token+"ImagePath="))
             {
                 var path=text[(token.Length+"ImagePath=".Length)..];
-                if (!images.Remove(token+"ImagePath="+(path.StartsWith("./") ? path : "./"+path),out var image))
+                if (!images.TryGetValue(path.StartsWith("./") ? path : "./"+path,out var placements) ||
+                    !placements.TryDequeue(out var image))
                     image=Png.Insert(main,folder,path,checked(++nextId));
                 if (++i>=items.Length || items[i] is not Paragraph figure || !figure.InnerText.StartsWith("Figure: "))
                     throw new InvalidDataException("Image needs a Figure: caption");

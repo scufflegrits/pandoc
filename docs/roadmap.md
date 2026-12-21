@@ -7,12 +7,12 @@
 [Phase 5A passed](milestones/1.0-m5a.md). The Windows package, synthetic
 Word layouts, local logo replacement and performance checks passed in the lab.
 
-**Phase 5B is underway.** [5B.6 passed](milestones/1.0-m5b6.md).
-Lint reports now show who can resolve each finding and what to do next.
+**Phase 5B is underway.** [5B.7 VM review complete](milestones/1.0-m5b7.md).
+Sample A passed single-file final import and split draft import with a trial
+profile. Word refreshed both drafts and each rebuilt again after saving.
 
-**Next up** — [5B.7](phase-5b.md#implementation-and-acceptance) will check
-both workflows on the Windows VM. Start by reproducing the EMF image
-that blocks sample A with a synthetic test.
+**Next up** — [5B.8](phase-5b.md#implementation-and-acceptance) is the work
+PC review. Resolve the outstanding decisions below before release.
 
 ## Release 1.0 progress
 
@@ -36,20 +36,20 @@ that blocks sample A with a synthetic test.
 | [5B.4](milestones/1.0-m5b4.md) | Preserve separate targets for repeated headings | ✅ Complete |
 | [5B.5](milestones/1.0-m5b5.md) | Correct unambiguous appendix caption fields | ✅ Complete |
 | [5B.6](milestones/1.0-m5b6.md) | Explain who can resolve each finding | ✅ Complete |
-| [5B.7](phase-5b.md#implementation-and-acceptance) | Verify both workflows on the Windows VM | ⏭️ Next |
-| [5B.8](phase-5b.md) | Repeat both workflows on the work PC | Pending |
+| [5B.7](milestones/1.0-m5b7.md) | Verify both workflows on the Windows VM | Review complete with open findings |
+| [5B.8](phase-5b.md) | Repeat both workflows on the work PC | ⏭️ Next |
 
 ## What remains
 
-- **Author decision** — Sample B needs an author to resolve a conflicting
-  appendix letter before two caption targets can be trusted.
-- **Before full conversion** — Reproduce the EMF image issue with a synthetic
-  test and decide how to preserve the image. The importer accepts PNG.
-- **5B.7–5B.8** — Run the VM review, then complete the
-  [work PC checks](../checks/work-pc/work-pc-test-plan.md).
-  Verify both workflows, refresh fields and compare fresh exports. Keep
-  originals and results there. Report any unsupported cover as a blocker.
-  The pilot currently extracts only the tagged Handbook profile.
+- **Sample B needs an author decision.** Should the heading use the style
+  for Appendix A, or should a missing Appendix B title precede it?
+  Two caption corrections depend on this choice. See DOCX012 and DOCX024.
+- **Sample A needs template review.** Confirm the trial paragraph and table
+  styles. Split final import still needs a mapped title, document number,
+  revision and marking. The current cover reader supports the tagged Handbook.
+- **5B.8** — Complete the [work PC checks](../checks/work-pc/work-pc-test-plan.md).
+  Verify both workflows, refresh fields, inspect layout and compare fresh
+  exports. Keep original documents and results on the work PC.
 
 See the [implementation plan](modular-markdown.md#milestones-15) for the
 detailed sequence and the [testing strategy](testing-strategy.md) for

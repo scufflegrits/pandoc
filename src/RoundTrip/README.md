@@ -23,6 +23,10 @@ Move, add or delete chapters, paragraphs and simple pipe tables. Keep a
 image. Move or remove existing images. To add a new one, put a PNG in
 the export's media directory and use a new simple filename such as
 `![](media/flow.png)`. Existing paths reuse the original embedded bytes.
+When multiple drawings share one image, the builder assigns their original
+sizes in source order. This includes reused EMF drawings. Reordering identical
+image links does not tell the builder which size belongs to which caption.
+Check those sizes after edits. Use PNG for new images.
 Word may rename media on save. Start the next edit from the latest export.
 
 ## How RoundTrip builds a Word document

@@ -30,7 +30,7 @@ static class WordVerification
         var bookmarks = blocks.SelectMany(b => b.Descendants<BookmarkStart>())
             .ToDictionary(b => b.Name!.Value!, b => b.Parent);
         int heading = 0;
-        string? tableId = null;
+        string? tableId = null, marking = null;
         for (int i = 0; i < lines.Count; i++)
         {
             string text = lines[i].Text.Trim();
@@ -52,6 +52,14 @@ static class WordVerification
                 tableId = null;
                 continue;
             }
+            var mark = Regex.Match(text, @"^<!-- marking-rows: (.+) -->$");
+            if (mark.Success)
+            {
+                Require(marking == null && lines.Skip(i+1).FirstOrDefault(l=>l.Text.Trim().Length>0)?
+                    .Text.TrimStart().StartsWith("Table: ") == true, "marking rows");
+                marking = mark.Groups[1].Value;
+                continue;
+            }
             if (text == "<!-- no caption -->")
             {
                 Require(tableId == null && blocks.TryPeek(out var nextTable) && nextTable is Table &&
@@ -65,13 +73,36 @@ static class WordVerification
                 Require(blocks.TryPeek(out var next) && next is Table, id);
                 var table = (Table)blocks.Dequeue();
                 var rows = table.Elements<TableRow>().ToArray();
-                int row = 0;
+                if (marking != null)
+                {
+                    int width = table.GetFirstChild<TableGrid>()!.Elements<GridColumn>().Count();
+                    foreach (var edge in new[] {rows.First(),rows.Last()})
+                        Require(edge.Elements<TableCell>().Count()==1 && edge.InnerText==marking &&
+                            edge.Descendants<GridSpan>().SingleOrDefault()?.Val?.Value==width, "marking rows");
+                    rows = rows[1..^1];
+                    marking = null;
+                }
+                // Pandoc writes an empty header before the separator for
+                // headerless tables. Every row below it is still required.
+                int first = i, row = 0;
                 for (; i < lines.Count && lines[i].Text.TrimStart().StartsWith('|'); i++)
                 {
                     var cells = lines[i].Text.Trim().Trim('|').Split('|', StringSplitOptions.TrimEntries);
-                    if (cells.All(c => Regex.IsMatch(c, @"^:?-+:?$"))) continue;
-                    Require(row < rows.Length && cells.SequenceEqual(rows[row++].Elements<TableCell>()
-                        .Select(c => c.InnerText)), id);
+                    if (i == first && cells.All(c => c.Length == 0))
+                    {
+                        Require(cells.Length == table.GetFirstChild<TableGrid>()!.Elements<GridColumn>().Count(), id);
+                        continue;
+                    }
+                    if (i == first+1 && cells.All(c => Regex.IsMatch(c, @"^:?-+:?$"))) continue;
+                    Require(row < rows.Length, id);
+                    var actual = rows[row++].Elements<TableCell>().ToArray();
+                    Require(cells.Length == actual.Length, id);
+                    for (int column = 0; column < cells.Length; column++)
+                    {
+                        var paragraphs = actual[column].Elements<Paragraph>().ToArray();
+                        Require(paragraphs.Length == 1, id);
+                        CheckInline(main, paragraphs[0], cells[column], Require, true);
+                    }
                 }
                 Require(row == rows.Length, id);
                 i--;
@@ -80,7 +111,11 @@ static class WordVerification
             }
             Require(blocks.TryPeek(out var block) && block is Paragraph, "paragraph");
             var p = (Paragraph)blocks.Dequeue();
-            if (text.StartsWith('#'))
+            if (text == "<!-- page-break -->")
+            {
+                Require(p.InnerText.Length == 0 && p.Descendants<Break>().SingleOrDefault()?.Type?.Value == BreakValues.Page, "page break");
+            }
+            else if (text.StartsWith('#'))
             {
                 var h = headings[heading++];
                 string value = h.Style == "SupplementTitle" ? $"Appendix {h.Number[0]} – {h.Title}" : h.Title;
@@ -122,15 +157,15 @@ static class WordVerification
                 Require(fields.Count == 0, "unexpected field");
             }
         }
-        if (blocks.Count != 0 || heading != headings.Count)
+        if (marking != null || blocks.Count != 0 || heading != headings.Count)
             throw new InvalidDataException("Unexpected staged Word blocks or missing headings.");
     }
 
-    static void CheckInline(MainDocumentPart main, Paragraph p, string markdown, Action<bool,string> require)
+    static void CheckInline(MainDocumentPart main, Paragraph p, string markdown, Action<bool,string> require, bool cell = false)
     {
         var item = Regex.Match(markdown, @"^(?:([-+*])|[0-9]+[.)])\s+");
         var num = p.ParagraphProperties?.NumberingProperties;
-        if (item.Success)
+        if (!cell && item.Success)
         {
             var numbering = main.NumberingDefinitionsPart!.Numbering!;
             var instance = numbering.Elements<NumberingInstance>()
@@ -146,27 +181,50 @@ static class WordVerification
 
         // Compare formatting by character range so run splitting cannot hide lost emphasis.
         var plain = new System.Text.StringBuilder();
-        List<(int Start, int End, bool Bold)> spans = [];
-        int previous = 0;
-        foreach (Match m in Regex.Matches(markdown, @"(?<!\*)\*\*([^*]+)\*\*(?!\*)|(?<!\*)\*([^*]+)\*(?!\*)"))
+        List<(int Start, int End, string Style)> spans = [];
+        // Pandoc can nest emphasis and underline within a highlight.
+        // Decode only supported markup and verify every enclosing style.
+        void Parse(string value, int depth)
         {
-            plain.Append(markdown, previous, m.Index - previous);
-            int start = plain.Length;
-            plain.Append(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
-            spans.Add((start, plain.Length, m.Groups[1].Success));
-            previous = m.Index + m.Length;
+            if (depth > 12) throw new InvalidDataException("Inline formatting nested too deeply.");
+            int previous = 0;
+            const string pattern = @"\\([*#()])|(?<!\*)(\*{1,3})(?!\*)([^*]+)\2(?!\*)|\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\{\.(mark|underline)\}";
+            foreach (Match m in Regex.Matches(value, pattern, RegexOptions.None, TimeSpan.FromSeconds(1)))
+            {
+                plain.Append(value, previous, m.Index - previous);
+                previous = m.Index + m.Length;
+                if (m.Groups[1].Success) { plain.Append(m.Groups[1].Value); continue; }
+                int start = plain.Length;
+                int stars = m.Groups[2].Length;
+                Parse(m.Groups[stars == 0 ? 4 : 3].Value, depth + 1);
+                if (stars == 0) spans.Add((start, plain.Length, m.Groups[5].Value));
+                if (stars >= 2) spans.Add((start, plain.Length, "bold"));
+                if (stars is 1 or 3) spans.Add((start, plain.Length, "italic"));
+            }
+            plain.Append(value, previous, value.Length - previous);
         }
-        plain.Append(markdown, previous, markdown.Length - previous);
-        require(p.InnerText == plain.ToString(), "paragraph text");
+        Parse(markdown, 0);
+        string Visible(DocumentFormat.OpenXml.OpenXmlElement node) => cell
+            ? string.Concat(node.Descendants().Select(n => n is Break ? "<br>" : n is Text t ? t.Text : ""))
+            : node.InnerText;
+        require(Visible(p) == plain.ToString(), "paragraph text");
         if (spans.Count == 0) return;
         int offset = 0;
         foreach (var run in p.Descendants<Run>())
         {
-            int end = offset + run.InnerText.Length;
+            int end = offset + Visible(run).Length;
             foreach (var span in spans.Where(s => s.Start < end && s.End > offset))
             {
-                OnOffType? property = span.Bold ? run.RunProperties?.Bold : run.RunProperties?.Italic;
-                require(property != null && property.Val?.Value != false, "inline emphasis");
+                var props = run.RunProperties;
+                if (span.Style == "mark")
+                    require(props?.Highlight?.Val?.Value == HighlightColorValues.Yellow, "highlight");
+                else if (span.Style == "underline")
+                    require(props?.Underline?.Val?.Value == UnderlineValues.Single, "underline");
+                else
+                {
+                    OnOffType? property = span.Style == "bold" ? props?.Bold : props?.Italic;
+                    require(property != null && property.Val?.Value != false, "inline emphasis");
+                }
             }
             offset = end;
         }

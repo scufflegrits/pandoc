@@ -24,6 +24,37 @@ def blocks(path):
             for tag in tags if block.find(".//{*}"+tag) is not None]
 
 
+def check_word_parts(cli):
+    with TemporaryDirectory() as temp:
+        root = Path(temp)
+        with ZipFile(ROOT/"fixtures/modular/Handbook.docx") as z:
+            parts = {k: z.read(k) for k in z.namelist()}
+        numbering = ET.fromstring(parts["word/numbering.xml"])
+        ET.SubElement(numbering, W+"numIdMacAtCleanup", {W+"val": "1102"})
+        parts["word/numbering.xml"] = ET.tostring(numbering)
+        notes = ET.fromstring(parts["word/footnotes.xml"])
+        notice = ET.SubElement(notes, W+"footnote", {W+"type":"continuationNotice", W+"id":"1"})
+        ET.SubElement(notice, W+"p")
+        parts["word/footnotes.xml"] = ET.tostring(notes)
+        src = root/"parts.docx"
+        save(parts, src)
+        project = root/"book"
+        out = root/"out.docx"
+        result = invoke(cli, root, ["export", src, project])
+        require(result.returncode == 0, result.stderr)
+        md = project/"body.md"
+        write(md, md.read_text()+"\n- Inspect valve\n- Stop pump\n")
+        result = invoke(cli, root, ["import", project, out, "-Final"])
+        require(result.returncode == 0, result.stderr)
+        with ZipFile(out) as z:
+            dest = ET.fromstring(z.read("word/numbering.xml"))
+            retained = ET.fromstring(z.read("word/footnotes.xml"))
+            require(len(dest)>len(numbering), "Missing imported numbering")
+            require(dest[-1].tag == W+"numIdMacAtCleanup", "Numbering after cleanup marker")
+            require(retained.find(W+"footnote[@"+W+"id='1']") is not None, "Missing continuation notice")
+        print("PASS numbering order and footnote notice")
+
+
 def check_content(cli, review_dir=None, damaged=False):
     if review_dir:
         review_dir.mkdir()
@@ -89,6 +120,11 @@ def check_content(cli, review_dir=None, damaged=False):
         def rich(project):
             path = project/"chapters/introduction.md"
             write(path, path.read_text()+"\nUse **steady** pressure and *inspect* the seal.\n\n"
+                  "Check \\* [pressure]{.mark} and [valves]{.underline}.\n\n"
+                  "[Test ***[all]{.underline}*** items \\#2]{.mark}.\n\n<!-- page-break -->\n\n"
+                  "<!-- marking-rows: SAMPLE -->\n\nTable: Tools {#tbl-tools}\n\n"
+                  "| **Part** | **Count** |\n| --- | --- |\n| Seal<br>Ring | \\(2\\) |\n|  |  |\n\n"
+                  "<!-- no caption -->\n\n|  |  |\n| --- | --- |\n|  |  |\n|  |  |\n\n"
                   "- First check\n- Second check\n\n1. Open valve\n2. Record reading\n")
 
         out = exercise("formatted", edit=rich)
@@ -99,6 +135,22 @@ def check_content(cli, review_dir=None, damaged=False):
         for value, tag in [("steady", "b"), ("inspect", "i")]:
             require(any(text(run) == value and run.find(W+"rPr/"+W+tag) is not None
                         for run in para.iter(W+"r")), "Lost "+value)
+        nested = paragraphs["Test all items #2."]
+        emph, = [r for r in nested.iter(W+"r") if text(r) == "all"]
+        assert all(emph.find(W+"rPr/"+W+tag) is not None for tag in ("b","i","u","highlight"))
+        assert body.find(".//"+W+"br[@"+W+"type='page']") is not None
+        blank, = [t for t in body.findall(W+"tbl") if not text(t)]
+        assert [len(r.findall(W+"tc")) for r in blank.findall(W+"tr")] == [2, 2]
+        tools, = [t for t in body.findall(W+"tbl") if "SealRing" in text(t)]
+        rows = tools.findall(W+"tr")
+        assert len(rows) == 5 and text(rows[0]) == text(rows[-1]) == "SAMPLE"
+        assert rows[2].find(".//"+W+"br") is not None
+        assert len(rows[1].findall(".//"+W+"b")) == 2
+        marked = paragraphs["Check * pressure and valves."]
+        for value, tag, setting in [("pressure", "highlight", "yellow"), ("valves", "u", "single")]:
+            require(any(text(run) == value and run.find(W+"rPr/"+W+tag) is not None and
+                        run.find(W+"rPr/"+W+tag).get(W+"val") == setting
+                        for run in marked.iter(W+"r")), "Lost "+tag)
         for value, style in [("First check", "PumpBullet"), ("Second check", "PumpBullet"),
                              ("Open valve", "PumpOrdered"), ("Record reading", "PumpOrdered")]:
             p = paragraphs[value]
@@ -113,4 +165,5 @@ if __name__ == "__main__":
     parser.add_argument("--review-dir", type=Path)
     args = parser.parse_args()
     cli = [args.exe.resolve()] if args.exe else ["dotnet", ROOT/"src/RoundTrip/bin/Debug/net10.0/RoundTrip.dll"]
+    check_word_parts(cli)
     check_content(cli, args.review_dir)
