@@ -16,7 +16,8 @@ The reviewer [accepted all four visual checks](milestones/1.0-m5b7-layout.md#sam
 including the remaining spacing differences.
 
 **Next up** — [5B.8](phase-5b.md#implementation-and-acceptance) is the work
-PC review. Resolve the outstanding decisions below before release.
+PC review. Review the [CM/DM draft](cm-dm/template-and-sample-findings.md)
+and update it with the work PC results. Resolve open decisions before release.
 
 ## Release 1.0 progress
 
@@ -42,6 +43,7 @@ PC review. Resolve the outstanding decisions below before release.
 | [5B.6](milestones/1.0-m5b6.md) | Explain who can resolve each finding | ✅ Complete |
 | [5B.7](milestones/1.0-m5b7.md) | Verify both workflows on the Windows VM | Review complete with open findings |
 | [5B.8](phase-5b.md) | Repeat both workflows on the work PC | ⏭️ Next |
+| [5B.8 deliverable](#cmdm-reference-document) | Prepare a prioritized outline of template and sample issues for CM/DM | Draft ready |
 
 ## What remains
 
@@ -59,6 +61,29 @@ PC review. Resolve the outstanding decisions below before release.
 See the [implementation plan](modular-markdown.md#milestones-15) for the
 detailed sequence and the [testing strategy](testing-strategy.md) for
 the Mac and Windows checks.
+
+### CM/DM reference document
+
+Check the [findings and proposed fixes](cm-dm/template-and-sample-findings.md)
+against the current template and both original samples on the work PC.
+Keep identifying details and evidence locally, outside Git.
+
+Open with a short, prioritized list of changes and decisions requested
+from CM/DM. Follow it with a complete issue list covering the template,
+Sample A and Sample B. Each entry should cover the following points.
+
+1. Where it occurs, down to the section, style, field or table. Record
+   which template version or date was tested and which samples are affected.
+2. What should happen, what Word actually does, how to reproduce it and
+   why it matters to authors or readers.
+3. Who can fix it, the recommended change, alternatives where useful and
+   how to verify the fix in Word. Address documents already in progress.
+4. Status and supporting evidence. Flag uncertain causes for confirmation.
+
+Check appendix heading levels, contents entries and caption numbering
+after field refresh. Keep Sample B’s heading mismatch under author decisions
+until its cause is confirmed. Record RoundTrip defects and accepted visual
+differences separately so CM/DM can see which changes belong in the template.
 
 ## Completed milestones
 

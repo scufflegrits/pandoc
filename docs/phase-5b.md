@@ -46,6 +46,10 @@ Follow the [testing strategy](testing-strategy.md) at each step.
 | [5B.7 reviewed](milestones/1.0-m5b7.md) | Run both workflows on the Windows VM with desktop Word. | Verify packaged builds, source integrity, field refresh and repeated exports. Record unresolved author decisions separately. |
 | 5B.8 | Repeat both workflows on both real templates on the authorized work PC. | Meet the [release criteria](roadmap.md#release-acceptance-criteria) and publish a sanitized milestone report. |
 
+During 5B.8, complete the [CM/DM reference document](roadmap.md#cmdm-reference-document).
+Reconcile the earlier findings with both work PC reviews and keep the
+detailed issue list separate from the public milestone report.
+
 ## Style rename test
 
 1. Run an unchanged synthetic template with its local map. Keep a separate
