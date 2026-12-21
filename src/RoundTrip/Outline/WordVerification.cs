@@ -100,8 +100,10 @@ static class WordVerification
                     for (int column = 0; column < cells.Length; column++)
                     {
                         var paragraphs = actual[column].Elements<Paragraph>().ToArray();
-                        Require(paragraphs.Length == 1, id);
-                        CheckInline(main, paragraphs[0], cells[column], Require, true);
+                        string[] segments = paragraphs.Length == 1 ? [cells[column]] : cells[column].Split("<br>");
+                        Require(paragraphs.Length == segments.Length, id);
+                        for (int n = 0; n < segments.Length; n++)
+                            CheckInline(main, paragraphs[n], segments[n], Require, true);
                     }
                 }
                 Require(row == rows.Length, id);

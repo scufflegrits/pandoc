@@ -29,6 +29,23 @@ image links does not tell the builder which size belongs to which caption.
 Check those sizes after edits. Use PNG for new images.
 Word may rename media on save. Start the next edit from the latest export.
 
+## Table layout
+
+Keep the caption identifier when editing an existing table. If the identifier
+uniquely matches a source table and the row count, grid and cell spans match,
+RoundTrip reuses its table and column widths, borders, cell margins, header
+flags and cell paragraph styles. Cell text still comes from Markdown.
+Formatting follows row and column positions. Check the result after
+reordering rows. For multi-paragraph cells, keep the exported
+`<br>` separators. Where the original paragraph count and stand-alone breaks
+match, import restores each paragraph and its own style. Ambiguous cells
+keep the generated formatting.
+
+New, uncaptioned, reshaped and vertically merged tables use the existing
+conversion rules. Locked tables stay protected. Inspect changed layouts
+before publishing. The [style map](../../docs/architecture/template-profiles.md#figure-captions-and-first-paragraphs)
+also controls the paragraph styles used for figure captions and body text.
+
 ## How RoundTrip builds a Word document
 
 When you import Markdown, Pandoc reads the text and formatting. A Lua

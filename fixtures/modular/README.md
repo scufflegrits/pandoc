@@ -309,3 +309,13 @@ in each layout. Use copies of `single1.docx` and `split1.docx` for desktop
 Word refresh. The second body drawing should be half the first one's width.
 The other checks cover numbering order, footnote notices, nested formatting,
 table structure and live references following a repeated bookmark target.
+
+## Visual style regression
+
+Run `python checks/check_visual_styles.py --exe tools/windows/RoundTrip.exe`
+on Windows or omit the executable arguments for the Mac Debug build.
+Two synthetic style sets exercise single-file and split import. Check that
+the mapped figure and paragraph styles survive, edited cell text replaces
+the original, and an unchanged table shape retains widths, grid borders,
+header rules and column styles. Adding a row must keep the new content
+without copying the old row layout by position.

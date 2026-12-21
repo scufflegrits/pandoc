@@ -54,6 +54,29 @@ An absent profile reports false and zero. A rejected profile also reports
 DOCX002. Fix the map before interpreting results, since the remaining
 source checks require valid mappings. See the [profile tests](../../fixtures/modular/README.md#template-style-profiles).
 
+## Figure captions and first paragraphs
+
+If a refreshed List of Figures is empty, check the style named by the Word
+list field. Map `FigureCaption` to that paragraph style's ID. To restore
+indentation below headings, map `FirstParagraph` to the body paragraph
+style used in the source. Merge these example entries into the local map.
+
+```json
+{
+  "FigureCaption": "ExamplePictureTitle",
+  "FirstParagraph": "ExampleIndentedBody"
+}
+```
+
+Use your template's actual IDs. A display name in Word may differ from its
+ID. Rebuild with the same profile, refresh the fields twice in desktop Word
+and verify the entries and destinations. The [visual comparison](../../checks/visual/README.md)
+can flag changes in the number of figure lines and the first-line indent.
+
+A generic table style alone cannot reproduce borders drawn directly on cells.
+See [table layout](../../src/RoundTrip/README.md#table-layout) for the source
+properties RoundTrip reuses on import.
+
 ## Future proposal — one profile per template version
 
 Start with one optional `profile.yaml` per template version. This example

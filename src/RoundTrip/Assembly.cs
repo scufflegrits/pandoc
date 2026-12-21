@@ -218,6 +218,7 @@ static class Assembly
         locked.Insert(output);
         Sections.Rebuild(main,source,output);
         profile.Restore(output);
+        SourceTableLayout.Restore(source,output,locked);
         foreach (var node in source) node.Remove();
         Review.Notes(main,draft,output);
         var comments=main.WordprocessingCommentsPart?.Comments;
