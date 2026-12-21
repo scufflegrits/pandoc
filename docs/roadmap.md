@@ -12,6 +12,8 @@ Sample A passed single-file final import and split draft import with a trial
 profile. The [layout follow-up](milestones/1.0-m5b7-layout.md) restored all three
 figure entries, body indentation and the two reviewed table layouts.
 Both rebuilt drafts now have 11 pages, matching the original.
+The reviewer [accepted all four visual checks](milestones/1.0-m5b7-layout.md#sample-a-visual-acceptance),
+including the remaining spacing differences.
 
 **Next up** — [5B.8](phase-5b.md#implementation-and-acceptance) is the work
 PC review. Resolve the outstanding decisions below before release.
@@ -46,11 +48,11 @@ PC review. Resolve the outstanding decisions below before release.
 - **Sample B needs an author decision.** Should the heading use the style
   for Appendix A, or should a missing Appendix B title precede it?
   Two caption corrections depend on this choice. See DOCX012 and DOCX024.
-- **Sample A needs template review.** Confirm the [style mappings](architecture/template-profiles.md#figure-captions-and-first-paragraphs)
-  and inspect remaining vertical spacing and page flow in the [PDF comparison](../checks/visual/README.md).
-  Split final import still needs a mapped title, document number,
-  revision and marking. The current cover reader supports the tagged Handbook.
+- **Sample A needs cover mappings.** Split final import still needs a mapped
+  title, document number, revision and marking. The current cover reader
+  supports the tagged Handbook.
 - **5B.8** — Complete the [work PC checks](../checks/work-pc/work-pc-test-plan.md).
+  Apply the [style mappings](architecture/template-profiles.md#figure-captions-and-first-paragraphs).
   Verify both workflows, refresh fields, inspect layout and compare fresh
   exports. Keep original documents and results on the work PC.
 
