@@ -9,11 +9,41 @@ sealed class SplitExport(int depth)
 {
     readonly Dictionary<string, string> settings = [];
     readonly Dictionary<string, string[]> mappings = [];
-    public void ReadCover(WordprocessingDocument doc, Paragraph front)
+    string? coverWarning;
+    public void ReadCover(WordprocessingDocument doc, Paragraph front, StyleProfile profile)
     {
         var tags = front.ElementsBefore().Append(front).SelectMany(p => p.Descendants<Tag>())
             .Select(t => t.Val?.Value).ToHashSet();
-        if (!tags.Contains("Title")) return;
+        if (!tags.Contains("Title"))
+        {
+            if (profile.Mapped("CoverTitle") is string title)
+                mappings.Add("title", ["coverStyle:" + title]);
+            if (profile.Mapped("CoverColumnLabels") is string labels)
+            {
+                mappings.Add("document_number", ["numberColumn:" + labels]);
+                mappings.Add("revision", ["revisionColumn:" + labels]);
+            }
+            var marking = new List<string>();
+            foreach (var role in new[] { "HeaderMarking", "FooterMarking", "AlternateFooterMarking" })
+                if (profile.Mapped(role) is string style)
+                    marking.Add((role == "HeaderMarking" ? "headerStyle:" : "footerStyle:") + style);
+            if (marking.Count > 0)
+                mappings.Add("marking", marking.ToArray());
+            if (mappings.Count != 0)
+            {
+                try
+                {
+                    CoverProfile.Check(doc, new(1, "", settings, [], [], [], mappings), settings, extract:true);
+                }
+                catch (CoverProfile.MarkingConflict)
+                {
+                    mappings.Remove("marking");
+                    settings.Remove("marking");
+                    coverWarning = "Conflicting marking values in mapped headers or footers. Review each section in Word and export again before final import.";
+                }
+            }
+            return;
+        }
         settings.Add("template", "handbook");
         mappings.Add("title", ["coverTag:Title", "headerTag:Title", "coreTitle"]);
         mappings.Add("document_number", ["coverCell:Document number", "headerTag:Number"]);
@@ -26,6 +56,8 @@ sealed class SplitExport(int depth)
 
     public void Write(string root, string hash, string[] locked, Queue<string> headings)
     {
+        if (coverWarning != null)
+            File.AppendAllText(Path.Combine(root, "export-report.md"), "\n- " + coverWarning + "\n");
         string body = Path.Combine(root, "body.md");
         var lines = File.ReadAllLines(body);
         Dictionary<string, string> names = [];

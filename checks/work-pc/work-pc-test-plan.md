@@ -57,6 +57,12 @@ verify [the corresponding style IDs](../../docs/architecture/template-profiles.m
 Compare table widths, header rules and column alignment in Word after
 refresh. A zero error count alone cannot establish the correct layout.
 
+For a styled title and a horizontal identifier table, check the
+[cover mappings](../../docs/architecture/template-profiles.md#styled-covers)
+before running. Compare the four exported values to Word. If marking
+copies disagree, keep the original, record the difference and ask the
+author to confirm the wording before retesting a corrected copy.
+
 ## Run the tests
 
 Open PowerShell at the repository root. Keep the entire checkout together.

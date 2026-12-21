@@ -241,7 +241,10 @@ Keep the hidden `.roundtrip` directory with the project.
 Read `export-report.md`. The supported Handbook has a Title tag with
 matching header and property, a labeled document number, revision and
 marking destinations and optional CompanyCode. Conflicting copies stop
-export. Without this profile, expect a draft with missing settings.
+export for this tagged layout. Untagged documents can use
+[styled cover mappings](../../docs/architecture/template-profiles.md#styled-covers)
+for the title, identifier table and running markings. Without either
+mapping, expect a draft with missing settings.
 The supplied pump sample demonstrates this limit. A draft check does
 not certify that the source can be rebuilt.
 

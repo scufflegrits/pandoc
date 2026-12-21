@@ -11,6 +11,7 @@ sealed class StyleProfile
     readonly Dictionary<string,string> names=new();
 
     public string Display(string role,string fallback) => names.GetValueOrDefault(role,fallback);
+    public string? Mapped(string role) => ids.GetValueOrDefault(role);
     public string Actual(string role) => ids.GetValueOrDefault(role,role);
 
     public static Dictionary<string,string> Load(string path, IReadOnlyDictionary<string,Style> styles)

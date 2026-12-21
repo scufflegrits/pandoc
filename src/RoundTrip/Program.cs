@@ -151,7 +151,7 @@ try
             File.WriteAllText(Path.Combine(folder,"export-report.md"),Review.Accept(blocks)+"\n"+string.Join("\n",locked.Keys.Select(k=>"- Locked "+k)));
             foreach(var correction in corrections)
                 File.AppendAllText(Path.Combine(folder,"export-report.md"),"\n- "+correction.Description);
-            split?.ReadCover(doc, front);
+            split?.ReadCover(doc, front, profile);
             while (body.FirstChild != blocks.First()) body.FirstChild!.Remove();
 
             locked.Project();

@@ -13,7 +13,7 @@ using the existing style map.
 | Change a title, marking or local logo | Author | Supported document settings in frontmatter |
 | Rename an appendix style | Template maintainer | Local style map |
 | Change caption separators, warning labels or emojis | Template maintainer | Proposed profile settings once supported |
-| Recognize another cover field using a known mechanism | Template maintainer | Proposed field mapping once supported |
+| Recognize another cover field using a known mechanism | Template maintainer | [Supported cover roles](#styled-covers) in the local map |
 | Transform content that configuration cannot describe | Advanced maintainer | Possible future Lua export filter if Pandoc exposes the content |
 | Preserve a new kind of Word object or bookmark range | Developer | C# and Open XML |
 
@@ -76,6 +76,46 @@ can flag changes in the number of figure lines and the first-line indent.
 A generic table style alone cannot reproduce borders drawn directly on cells.
 See [table layout](../../src/RoundTrip/README.md#table-layout) for the source
 properties RoundTrip reuses on import.
+
+## Styled covers
+
+For split export, add the applicable entries to the local style map.
+Use paragraph style IDs from the source. These examples are synthetic.
+
+```json
+{
+  "CoverTitle": "ExampleDocumentTitle",
+  "CoverColumnLabels": "ExampleLabel",
+  "HeaderMarking": "ExampleHeader",
+  "FooterMarking": "ExampleFooter",
+  "AlternateFooterMarking": "ExampleFirstFooter"
+}
+```
+
+- **CoverTitle** identifies one plain title paragraph before the front
+  matter boundary. Choose the document title, even if another line above
+  it looks like a title. When edited, the first text run supplies formatting.
+- **CoverColumnLabels** identifies the label paragraphs for Document Number
+  and Release/Revision. Case and a trailing colon are optional. The values
+  must be directly below their labels in aligned, unmerged cells. Only
+  these cover cells change. Check any separate header identifier manually.
+- **HeaderMarking**, **FooterMarking** and **AlternateFooterMarking** identify
+  repeated plain marking paragraphs in referenced headers and footers.
+  Include all applicable styles. A designation block label is a separate
+  item. If copies disagree, read `export-report.md`. The draft preserves
+  the source, omits `marking` and fails final checks. Have the author
+  reconcile the copies in Word and export again. An agreed value still
+  requires human review for correctness.
+
+Tagged Handbook controls take precedence. Without cover roles, an untagged
+source keeps its existing behavior. Use the same map for repeat exports.
+To edit mapped values, set `mode: restructure`. Inspect the rebuilt
+cover, first page and each section in Word before release.
+
+Run `python checks/check_styled_cover.py` after a Debug build with Pandoc
+on PATH. The [test](../../checks/check_styled_cover.py) checks renamed
+styles, moved columns, duplicate titles, conflicting markings, final
+import and a second export.
 
 ## Future proposal — one profile per template version
 

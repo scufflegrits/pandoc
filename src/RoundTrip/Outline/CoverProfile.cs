@@ -8,6 +8,7 @@ namespace RoundTrip.Outline;
 // before applying edits and use the same selectors on the reopened output.
 static class CoverProfile
 {
+    internal sealed class MarkingConflict : Exception;
     record Slot(string Location, string Value, object Identity, Action<string> Write);
 
     public static void Check(WordprocessingDocument doc, SourceInventory map,
@@ -36,7 +37,7 @@ static class CoverProfile
             foreach (string selector in selectors.Where(s => s.StartsWith("footerField:", StringComparison.Ordinal)))
                 if (!selectors.Contains("property:" + selector["footerField:".Length..]))
                     throw new InvalidDataException($"Missing property mapping for {selector} on {key}.");
-            var slots = selectors.Select(Resolve).ToList();
+            var slots = selectors.SelectMany(ResolveAll).ToList();
             if (slots.Any(s => !used.Add(s.Identity)))
                 throw new InvalidDataException($"Repeated Word destination for {key}.");
             if (extract)
@@ -45,6 +46,9 @@ static class CoverProfile
                 if (string.IsNullOrWhiteSpace(value)) throw new InvalidDataException($"Blank {key}.");
                 expected.Add(key, value);
             }
+            if (extract && key == "marking" && selectors.All(s => s.StartsWith("headerStyle:") || s.StartsWith("footerStyle:")) &&
+                slots.Any(s => s.Value != value))
+                throw new MarkingConflict();
             if (slots.Any(s => s.Value != value))
                 throw new InvalidDataException($"Conflicting {key}. Expected '{value}'. " +
                     string.Join(", ", slots.Select(s => $"{s.Location} = '{s.Value}'")));
@@ -53,6 +57,19 @@ static class CoverProfile
             foreach (var slot in slots) pending.Add(() => slot.Write(proposed));
         }
         foreach (var apply in pending) apply();
+
+        IEnumerable<Slot> ResolveAll(string selector)
+        {
+            var parts = selector.Split(':', 2);
+            if (parts.Length != 2 || parts[0] is not ("headerStyle" or "footerStyle"))
+                return [Resolve(selector)];
+            IEnumerable<OpenXmlElement> roots = parts[0] == "headerStyle" ? headerRoots : footerRoots;
+            var matches = roots.SelectMany(root => root.Elements<Paragraph>())
+                .Where(p => p.ParagraphProperties?.ParagraphStyleId?.Val?.Value == parts[1]).ToArray();
+            if (matches.Length == 0 || string.IsNullOrWhiteSpace(parts[1]))
+                throw new InvalidDataException($"Missing marking paragraph at {selector}.");
+            return matches.Select(p => PlainParagraph(p, selector, allowDrawing:true));
+        }
 
         Slot Resolve(string selector)
         {
@@ -79,6 +96,24 @@ static class CoverProfile
                 return new(selector, leaf.Text, leaf, v => leaf.Text = v);
             }
             OpenXmlElement node;
+            bool Styled(Paragraph p) => p.ParagraphProperties?.ParagraphStyleId?.Val?.Value == name;
+            if (split[0] == "coverStyle")
+                return PlainParagraph(Unique(cover.OfType<Paragraph>().Where(Styled)), selector);
+            if (split[0] is "numberColumn" or "revisionColumn")
+            {
+                var label = split[0] == "numberColumn" ? "DOCUMENT NUMBER" : "RELEASE/REVISION";
+                var column = Unique(cover.OfType<Table>().SelectMany(t => t.Elements<TableRow>())
+                    .SelectMany(row => row.Elements<TableCell>().Select((cell, index) => (row, cell, index)))
+                    .Where(c => c.cell.Elements<Paragraph>().Any(Styled) &&
+                        c.cell.InnerText.Trim().TrimEnd(':').Equals(label, StringComparison.OrdinalIgnoreCase)));
+                var values = column.row.NextSibling<TableRow>();
+                if (values == null || values.Elements<TableCell>().Count() != column.row.Elements<TableCell>().Count() ||
+                    new[] { column.row, values }.Any(row => row.Descendants<GridSpan>().Any() ||
+                        row.Descendants<VerticalMerge>().Any() || row.Descendants<GridBefore>().Any()))
+                    throw new InvalidDataException($"Expected aligned cover columns at {selector}.");
+                var cell = values.Elements<TableCell>().ElementAt(column.index);
+                return PlainParagraph(Unique(cell.Elements<Paragraph>()), selector);
+            }
             if (split[0] == "coverCell")
             {
                 var row = Unique(cover.OfType<Table>().SelectMany(t => t.Elements<TableRow>())
@@ -108,6 +143,20 @@ static class CoverProfile
                 throw new InvalidDataException($"Nested field at {selector} is unsupported.");
             return new(selector, text.Text, text, v => text.Text = v);
         }
+    }
+
+    static Slot PlainParagraph(Paragraph p, string selector, bool allowDrawing = false)
+    {
+        var texts = p.Elements<Run>().SelectMany(r => r.Elements<Text>()).ToArray();
+        if (texts.Length == 0 || p.ChildElements.Any(e => e is not (ParagraphProperties or Run or BookmarkStart or BookmarkEnd)) ||
+            p.Elements<Run>().Any(r => r.ChildElements.Any(e => e is not (RunProperties or Text) && !(allowDrawing && e is Drawing))))
+            throw new InvalidDataException($"Expected plain text at {selector}.");
+        return new(selector, string.Concat(texts.Select(t => t.Text)), texts[0], value =>
+        {
+            texts[0].Text = value;
+            texts[0].Space = SpaceProcessingModeValues.Preserve;
+            foreach (var t in texts.Skip(1)) t.Text = "";
+        });
     }
 
     // Word can expand a simple property field into several runs on save.
