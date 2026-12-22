@@ -308,8 +308,8 @@ They cannot establish real template acceptance.
 
 ## Optional visual comparison
 
-Export both copies from Word with matching PDF settings. Run the
-[automated PDF comparison](../visual/README.md) to locate changes in page layout,
+Run the [side-by-side comparison](../visual/README.md)
+on the two DOCX files or their PDF exports to locate changes in page layout,
 list entries and indentation. Check the numbered page pairs and record
 any unexplained differences before accepting the rebuild. Keep all output
 local. The runner does not launch this check automatically.

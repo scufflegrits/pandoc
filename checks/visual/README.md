@@ -1,25 +1,47 @@
-# Compare two Word PDF exports
+# Compare Word documents side by side
 
-Use this optional check during [Windows acceptance](../../docs/windows-review.md).
-It compares saved PDFs without opening Word or changing either input.
-The converter and the work PC runner still work without Python.
+Use this optional [Windows review](../../docs/windows-review.md) to spot layout changes.
+Keep the report private. It contains images of every page.
+The converter and work PC runner work without this Python environment.
 
-## Run on Windows
+## One-time setup
 
-1. In desktop Word, export a disposable source copy and the refreshed rebuild
-   to PDF using the same print settings. Use all pages and the same markup
-   visibility. Keep both PDFs and the comparison folder private.
-2. From the repository root, use a local Python environment. Install the
-   dependencies once using an approved package source. The comparison
-   itself runs offline. These examples use Python 3.13.
-3. Run the comparison in PowerShell. Change the two PDF paths if necessary.
-   Use a fresh output name on each run.
+From the repository root in PowerShell 7.4 or later, install the dependencies
+from an approved package source.
 
 ~~~powershell
 py -3.13 -m venv .\private\visual-env
 $python = ".\private\visual-env\Scripts\python.exe"
 & $python -m pip install --only-binary=:all: -r .\checks\visual\requirements.txt
 & $python .\checks\visual\test_compare.py
+~~~
+
+## Compare a pair
+
+Sign in to Windows with desktop Word installed. Substitute the paths to
+two trusted local documents, original first.
+
+~~~powershell
+.\checks\visual\Compare-WordDocuments.ps1 .\original.docx .\rebuilt.docx
+~~~
+
+Word repaginates read-only temporary copies and exports them to PDF.
+The launcher removes the copies and opens the local report in your browser.
+Complete any required field updates before comparing. The launcher skips
+the separate field refresh and acceptance checks. Either input can also be
+a PDF. Use two PDFs exported with matching settings to skip Word entirely.
+
+Each run creates a fresh `split-comparison-<id>` folder beside the second file.
+Use `-Output` to choose a new folder under an existing directory, `-NoOpen`
+to print the report path without opening it and `-Python` to choose another
+interpreter. Differences count as a successful review run. Check the
+`status` in `summary.json` for `identical` or `review`.
+
+## Direct PDF comparison for automation
+
+The Python command reports differences through its exit code.
+
+~~~powershell
 $folder = 'C:\PrivateReview\VisualReview\A'
 $out = Join-Path $folder 'Comparison-01'
 & $python .\checks\visual\compare.py "$folder\Original.pdf" "$folder\Reconstructed.pdf" $out

@@ -10,3 +10,6 @@ baselines/
 
 # Python check helpers
 __pycache__/
+
+# Local full-page document comparisons
+split-comparison-*/

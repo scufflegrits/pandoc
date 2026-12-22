@@ -54,6 +54,13 @@ Before adding a transformation, review
 - For documentation-only edits, verify links and examples and run
   `git diff --check`. Check new files too. Avoid unnecessary VM or Word runs.
 
+## Reuse review scripts
+
+Check `checks/`, `scripts/` and `private/review-scripts/` before writing a helper.
+Keep reusable scripts with their checks. Save lab scripts in
+`private/review-scripts/` and briefly index their purpose and cleanup needs.
+Leave credentials and document content out of scripts.
+
 ## Protect the user's documents
 
 Use synthetic documents, profiles and images on the development Mac and

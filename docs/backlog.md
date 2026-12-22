@@ -6,6 +6,7 @@ its [release brief](roadmap.md) and remove it here.
 
 | Idea | Benefit | What to settle first |
 | --- | --- | --- |
+| Optional batch [visual comparison](../checks/visual/README.md) in the work PC runner (low priority) | Open reports for several rebuilt documents after a review. | Keep Python optional and page images private. |
 | Reusable read-only Word structure inspector | Help maintainers diagnose styles, sections, bookmarks and caption fields without exporting document text. | Define a privacy-safe report and verify source integrity. Keep desktop Word optional for conversion. |
 | [Lua filters for Word export](architecture/lua-export-filters.md) | Carry warning labels and emojis through both conversions and reduce manual formatting cleanup. | Verify which Word styles Pandoc exposes and test a warning through a full round trip. |
 | [Corporate logo from an HTTPS URL](modular-markdown.md#optional-corporate-logo) | Let authors reuse a centrally maintained image. | Make retrieval opt-in. Validate the download, cache a version with its checksum for repeatable offline builds and embed the image in Word. |

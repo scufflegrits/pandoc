@@ -223,6 +223,10 @@ Each had one completion report. Milestone 2 follows the original phase plan.
 
 ## Future releases
 
+The [side-by-side viewer](../checks/visual/README.md) is available now.
+[Batch comparisons in the work PC runner](backlog.md) are low priority
+and do not block Release 1.0.
+
 The order below is proposed. No delivery dates have been set.
 
 | Release | User outcome | Stopping point |
