@@ -72,6 +72,41 @@ See the [implementation plan](modular-markdown.md#milestones-15) for the
 detailed sequence and the [testing strategy](testing-strategy.md) for
 the Mac and Windows checks.
 
+### Table and figure checks and split table repair
+
+Planned for work PC review. See the [author checklist](cm-dm/template-and-sample-findings.md#author-guidance-for-tables-and-figures).
+Start with synthetic tests for all five observations.
+
+1. Test the existing missing-caption warnings for tables (DOCX107) and
+   figures (DOCX105). Include intentionally uncaptioned tables and decorative
+   graphics as controls. Confirm warnings identify the section and object.
+2. Check table and figure caption paragraph styles independently of live
+   fields. Use the mapped TableCaption and FigureCaption roles. Report the
+   actual and expected style names. Test renamed styles and templates that
+   legitimately use Caption. Verify both lists after a Word refresh.
+3. Warn about a possible detached continuation when two tables share a
+   column layout and show evidence such as repeated headings or continuing
+   step numbers. Test empty paragraphs, manual page breaks and section
+   breaks. Report both table locations and the observed separator. Offer
+   the continuation check before suggesting a second caption. A single
+   table flowing across pages and distinct captioned tables with matching
+   columns must pass.
+4. **Rejoin confirmed continuations during Word-to-Markdown export** in
+   both single-file and split projects. Work on the conversion copy before
+   Pandoc reads it. Keep one caption and one column header, remove only
+   verified duplicate headers and retain every instruction in order.
+   Preserve numbering, images, links, bookmarks and cross-references.
+   Report which tables were joined. Leave the source DOCX untouched.
+5. Matching widths or a missing caption alone cannot establish intent.
+   Automatically join clear continuations with compatible grids, matching
+   header rows, continuing step numbers and no independent second caption.
+   Ask for author confirmation when evidence is ambiguous. Flag section
+   changes that affect layout, headers, footers or numbering for resolution
+   before joining. Never silently discard section settings.
+6. Verify one Markdown table and one rebuilt Word table with repeating
+   header rows, one list entry when captioned and every step present once.
+   Check a second export after desktop Word repaginates the document.
+
 ### CM/DM reference document
 
 Check the [findings and proposed fixes](cm-dm/template-and-sample-findings.md)

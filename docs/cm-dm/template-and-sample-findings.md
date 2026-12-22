@@ -111,6 +111,49 @@ the last one. Do not infer an approved marking from a placeholder.
 The [cover and appendix trials](../milestones/1.0-m5b7-cover.md)
 used a synthetic value only to verify the conversion.
 
+## Author guidance for tables and figures
+
+These work PC observations need confirmation in the current template.
+They have not been attributed to either sample.
+
+### One instruction table across multiple pages
+
+Keep a continuous procedure in one Word table. Let Word paginate it and
+use **Table Layout → Repeat Header Rows** for the column headings.
+To keep an individual step together when it fits on a page, select its
+row and clear **Allow row to break across pages** in Table Properties →
+Row. A step taller than a page needs room to flow.
+
+If a continuation looks like a second table, turn on **Home → ¶** and
+inspect the boundary. Use the table selection handle to see whether it
+selects both parts. The original separator is unknown. Check for an empty
+paragraph, manual page break or section break. Preserve section settings
+such as orientation and headers. On a copy, move continuation rows into
+the first table, remove any duplicate heading row and verify numbering,
+cell alignment, page layout and the next section. Keep separate tables
+when they represent different procedures.
+
+**Planned RoundTrip behavior.** Word-to-Markdown export will rejoin
+confirmed continuations into one table and record the repair in the export
+report. The original Word file stays unchanged. If the relationship is
+unclear or the break changes section settings, review the flagged boundary
+before combining the tables. See the [conversion plan](../roadmap.md#table-and-figure-checks-and-split-table-repair).
+
+### Caption checklist
+
+| Finding | Author action |
+| --- | --- |
+| Data or instruction table missing a caption | First check for a detached continuation. Otherwise use References → Insert Caption, label Table, above the table. |
+| Table caption uses Caption | Apply **Caption - Table** to the existing paragraph. Preserve the number fields and bookmarks. |
+| Figure missing a caption | For an illustration that belongs in the figure list, insert a Figure caption below it. Exclude decorative images. |
+| Figure caption uses Caption | Apply **Caption - Figure** to the existing paragraph. Keep its fields and cross-references intact. |
+
+Update the entire List of Tables and List of Figures. Check that each
+intended item appears once with the correct title and page number.
+A caption can look correct and still be absent from a style-based list.
+Ask CM/DM to supply correctly styled examples and a multipage instruction
+table in the author guidance.
+
 ## Conversion findings for context
 
 | Sample A observation | Disposition and verification |
