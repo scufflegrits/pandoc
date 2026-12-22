@@ -126,6 +126,7 @@ try
     File.Copy(snapshot,scratch);
     Locked locked;
     StyleProfile profile;
+    HeaderIdentity? identity;
     AppendixCaption[] corrections;
     using (var doc = WordprocessingDocument.Open(scratch,true))
     {
@@ -142,6 +143,7 @@ try
         foreach(var end in blocks.OfType<BookmarkEnd>()) end.Remove();
         blocks=blocks.Where(b=>b is not BookmarkEnd).ToArray();
         profile=new StyleProfile(main,blocks);
+        identity=modular?.Identity ?? HeaderIdentity.From(profile.Mapped);
         locked=new Locked(main,blocks,hash,token);
         var sections=Sections.Landscape(blocks);
         var styles=main.StyleDefinitionsPart!.Styles!.Elements<Style>().ToDictionary(s=>s.StyleId!.Value!);
@@ -157,6 +159,8 @@ try
                     "\n- "+(pair.Safe ? "DOCX112 Joined. " : "DOCX113 Review separately. ")+pair.Description);
             foreach(var correction in corrections)
                 File.AppendAllText(Path.Combine(folder,"export-report.md"),"\n- "+correction.Description);
+            if(CoverProfile.Identifiers(doc,identity) is >0 and var count)
+                File.AppendAllText(Path.Combine(folder,"export-report.md"),$"\n- DOCX118 Rebuild will synchronize {count} header copies from the cover.");
             split?.ReadCover(doc, front, profile);
             while (body.FirstChild != blocks.First()) body.FirstChild!.Remove();
 
@@ -197,6 +201,12 @@ try
         {
             modular?.CaptureLocked(locked, main);
             modular?.ApplyCover(doc, body, front);
+            int repaired=CoverProfile.Identifiers(doc,identity,write:true);
+            if(repaired>0)
+            {
+                if(modular!=null) modular.RecordHeaderRepair(repaired);
+                else Console.WriteLine($"DOCX118 synchronized {repaired} header copies from the cover.");
+            }
             var singleIds=MarkdownCheck.Validate(args[0]=="check" ? args[2] : markdown, main.StyleDefinitionsPart!.Styles!, modular?.Headings);
             var input=Draft.Prepare(locked,args[0]=="check"?args[2]:markdown,temp.FullName,token,final,
                 Path.Combine(modular == null ? folder : temp.FullName,"warnings.txt"),
@@ -228,6 +238,11 @@ try
                 throw new InvalidDataException("Lost locked item "+key);
         split?.Write(folder, hash, locked.Keys.ToArray(), keys);
         Directory.Move(folder,destination);
+    }
+    if(args[0]=="import" && identity!=null)
+    {
+        using var built=WordprocessingDocument.Open(scratch,false);
+        CoverProfile.VerifyIdentifiers(built,identity);
     }
     if(args[0]=="import" && corrections.Length>0)
     {

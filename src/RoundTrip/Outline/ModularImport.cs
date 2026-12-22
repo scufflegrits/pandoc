@@ -113,6 +113,10 @@ sealed partial class ModularImport(string root, string output, string? jsonPath)
         foreach (var (node, value) in edits) node.Text = value;
     }
 
+    public HeaderIdentity? Identity => source.HeaderIdentity;
+    public void RecordHeaderRepair(int count) =>
+        changes.Add(new("corrected","header identifiers",null,Reason:$"DOCX118 synchronized {count} header copies from the cover."));
+
     public void RecordCorrections(IEnumerable<Change> verified) => changes.AddRange(verified);
 
     public void Publish(string scratch, StyleProfile profile)
@@ -128,6 +132,7 @@ sealed partial class ModularImport(string root, string output, string? jsonPath)
             {
                 if (source.CoverMappings != null)
                     CoverProfile.Check(doc, source, project.Settings.ToDictionary(x => x.Key, x => x.Value.Value));
+                CoverProfile.VerifyIdentifiers(doc,Identity);
                 logo?.Apply(doc, true);
                 WordVerification.Check(doc.MainDocumentPart!, lines, Headings, profile, media, originalRefs, changes, protectedBlocks);
             }

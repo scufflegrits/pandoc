@@ -30,6 +30,20 @@ static class Sections
             .OfType<SectionProperties>().Append(end).ToList();
         var previous=Array.FindIndex(source,Title);
         var template=previous > 0 ? (source[previous-1] as Paragraph)?.ParagraphProperties?.SectionProperties ?? end : end;
+        // An existing appendix may have its own disclaimer and marking.
+        // Reuse its footer relationships by letter, independent of output order.
+        var appendixFooters=new Dictionary<char,FooterReference[]>();
+        if(previous>0 && template!=end)
+        {
+            for(int i=previous;i<source.Length;i++)
+            {
+                if(!Title(source[i]) || !source[i].InnerText.StartsWith("Appendix ") ||
+                    source[i].InnerText.Length<10) continue;
+                var original=source.Skip(i+1).OfType<Paragraph>()
+                    .Select(p=>p.ParagraphProperties?.SectionProperties).FirstOrDefault(s=>s!=null) ?? end;
+                appendixFooters[source[i].InnerText[9]]=original.Elements<FooterReference>().ToArray();
+            }
+        }
         var current=(SectionProperties)template.CloneNode(true);
         var mainSections=output.SelectMany(x=>x.Descendants<SectionProperties>()).Append(current).ToArray();
         foreach(var section in mainSections) section.RemoveAllChildren<PageNumberType>();
@@ -52,6 +66,11 @@ static class Sections
             current.AddChild(new SectionType {Val=SectionMarkValues.NextPage});
             current.RemoveAllChildren<PageNumberType>();
             current.AddChild(new PageNumberType {Start=1,Format=NumberFormatValues.Decimal});
+            if(appendixFooters.TryGetValue(letter,out var existing) && existing.Length>0)
+            {
+                foreach(var link in existing) current.AddChild(link.CloneNode(true));
+                continue;
+            }
             var footer=main.AddNewPart<FooterPart>();
             footer.Footer=new Footer(new Paragraph(new Run(new Text("Page "+letter)),
                 new SimpleField(new Run(new Text("1"))){Instruction=" PAGE "}));

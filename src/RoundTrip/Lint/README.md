@@ -129,6 +129,7 @@ Run it without `--write` to check coverage and detect stale documentation.
 | DOCX112–113 | Automatic instruction table repair or possible continuation requiring review |
 | DOCX114 | Caption label, sequence or placement needs review |
 | DOCX115–117 | Typed substeps, mapped cell styles and repeating headers |
+| DOCX118–119 | [Header identifiers and conflicting page markings](../../../docs/architecture/template-profiles.md#styled-covers) |
 | DOCX201–204 | Tracked edits, body comments, highlighting and possible missing portion marks |
 | DOCX301 | Objects expected to become locked placeholders |
 

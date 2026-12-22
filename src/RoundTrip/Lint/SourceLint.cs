@@ -1,3 +1,4 @@
+using RoundTrip.Outline;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -49,6 +50,22 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
             try
             {
                 var map=StyleProfile.Load(path,styles);
+                var identity=HeaderIdentity.From(key=>map.GetValueOrDefault(key));
+                var count=CoverProfile.Identifiers((WordprocessingDocument)main.OpenXmlPackage,identity);
+                if(count>0)
+                    Warn("DOCX118",$"{count} mapped header identifier(s) differ from the cover.",
+                        "Confirm the cover document number and revision. Rebuild updates each mapped copy.");
+                var pages=CoverProfile.PageMappings(main,key=>map.GetValueOrDefault(key));
+                if(pages.Count>0)
+                {
+                    Dictionary<string,string> values=[];
+                    try { CoverProfile.Check((WordprocessingDocument)main.OpenXmlPackage,new(1,"",values,[],[],[],pages),values,extract:true); }
+                    catch(CoverProfile.MarkingConflict conflict)
+                    {
+                        Warn("DOCX119",$"Conflicting copies of {conflict.Message}.",
+                            "Check equivalent sections and the style mapping. Resolve the conflict before final split import.");
+                    }
+                }
                 ProfileLoaded=true;
                 MappingCount=map.Count;
                 foreach(var (key,id) in map)

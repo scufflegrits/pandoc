@@ -62,6 +62,8 @@ Lint reads the source without editing it. Automatic actions happen during conver
 | [DOCX115](#docx115-warning) | Warning | Possible typed substep |
 | [DOCX116](#docx116-warning) | Warning | Table paragraph differs from the profile |
 | [DOCX117](#docx117-warning) | Warning | Check repeating header rows |
+| [DOCX118](#docx118-warning) | Warning | Header identifier differs from cover |
+| [DOCX119](#docx119-warning) | Warning | Conflicting page markings |
 
 ## DOCX001 Error
 
@@ -582,3 +584,23 @@ The mapped table header may not repeat across pages.
 **What to do** — Check Repeat Header Rows in Word for multipage tables.
 
 **Conversion** — Joined procedures repeat the first header. Other tables retain their settings.
+
+## DOCX118 Warning
+
+**Header identifier differs from cover** · Safe automatic correction · RoundTrip
+
+The mapped header copies disagree with the cover.
+
+**What to do** — Confirm the cover number and revision and check all header copies after rebuilding.
+
+**Conversion** — Rebuild synchronizes mapped copies from the cover.
+
+## DOCX119 Warning
+
+**Conflicting page markings** · Author decision · Author
+
+Repeated paragraphs in one marking location disagree.
+
+**What to do** — Check equivalent sections and verify the mapping in Word.
+
+**Conversion** — Final split import needs consistent values within each location.

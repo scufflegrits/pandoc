@@ -23,9 +23,10 @@ heading style for B. The author confirmed the Appendix A correction.
 checks. Both workflows preserved all 80 steps through Word field refresh
 and re-export. Work PC acceptance remains open.
 
-**Next up** — Test independent header, footer and cover markings. Then
-synchronize document numbers and revisions from the cover and finish
-review cleanup before the
+[Independent markings and header identifiers](milestones/1.0-page-settings.md)
+passed lab checks on disposable copies of both samples.
+
+**Next up** — Finish whole-document review cleanup before the
 [5B.8 work PC review](phase-5b.md#implementation-and-acceptance). Review the [CM/DM draft](cm-dm/template-and-sample-findings.md)
 and update it with the work PC results. Verify the approved corrections before release.
 
@@ -53,22 +54,17 @@ and update it with the work PC results. Verify the approved corrections before r
 | [5B.6](milestones/1.0-m5b6.md) | Explain who can resolve each finding | ✅ Complete |
 | [5B.7](milestones/1.0-m5b7.md) | Verify both workflows on the Windows VM | Review complete with open findings |
 | [Section 4](milestones/1.0-section4.md) | Correct caption advice and preserve instruction rows and bullets | ✅ Synthetic review passed |
-| [Markings and identifiers](#what-remains) | Keep independent markings and synchronize header identifiers | ⏭️ Next |
+| [Markings and identifiers](milestones/1.0-page-settings.md) | Keep independent markings and synchronize header identifiers | ✅ Lab checks passed |
+| [Review cleanup](#review-history-cleanup) | Accept supported edits and verify the entire package | ⏭️ Next |
 | [5B.8](phase-5b.md) | Repeat both workflows on the work PC | Pending |
 | [5B.8 deliverable](#cmdm-reference-document) | Prepare a prioritized outline of template and sample issues for CM/DM | Draft ready |
 
 ## What remains
 
-- **Sample A marking rules.** Headers and footers can differ on the
-  same page. The cover can have separate requirements. Plan tests for a
-  default marking with independent body and cover header/footer overrides.
-  Keep the designation block separate. The [current build](architecture/template-profiles.md#styled-covers)
-  still expects one value across mapped locations. Preserve legitimate
-  differences and flag conflicting copies within each location.
-- **Sample A identifiers.** The cover document number and revision must
-  always match their header copies. Add tests for linting mismatches,
-  rebuilding headers from cover values and verifying each occurrence.
-  The current build updates only the mapped cover cells.
+- **Markings and identifiers.** Confirm the [mapped locations](architecture/template-profiles.md#styled-covers)
+  on the work PC. Resolve disagreements within each location. Verify that
+  header copies match the cover after both workflows and that copyright and
+  designation text remain separate.
 - **Sample B correction approved.** Apply `Heading 1 Appendix A` to the
   disputed paragraph in a working copy. Check DOCX012, DOCX024 and both
   captions after field refresh.

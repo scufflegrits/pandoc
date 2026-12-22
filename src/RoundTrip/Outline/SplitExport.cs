@@ -10,8 +10,10 @@ sealed class SplitExport(int depth)
     readonly Dictionary<string, string> settings = [];
     readonly Dictionary<string, string[]> mappings = [];
     string? coverWarning;
+    HeaderIdentity? identity;
     public void ReadCover(WordprocessingDocument doc, Paragraph front, StyleProfile profile)
     {
+        identity=HeaderIdentity.From(profile.Mapped);
         var tags = front.ElementsBefore().Append(front).SelectMany(p => p.Descendants<Tag>())
             .Select(t => t.Val?.Value).ToHashSet();
         if (!tags.Contains("Title"))
@@ -23,23 +25,23 @@ sealed class SplitExport(int depth)
                 mappings.Add("document_number", ["numberColumn:" + labels]);
                 mappings.Add("revision", ["revisionColumn:" + labels]);
             }
-            var marking = new List<string>();
-            foreach (var role in new[] { "HeaderMarking", "FooterMarking", "AlternateFooterMarking" })
-                if (profile.Mapped(role) is string style)
-                    marking.Add((role == "HeaderMarking" ? "headerStyle:" : "footerStyle:") + style);
-            if (marking.Count > 0)
-                mappings.Add("marking", marking.ToArray());
+            var pages=CoverProfile.PageMappings(doc.MainDocumentPart!,profile.Mapped);
+            foreach(var (key,selectors) in pages) mappings.Add(key,selectors);
             if (mappings.Count != 0)
             {
                 try
                 {
                     CoverProfile.Check(doc, new(1, "", settings, [], [], [], mappings), settings, extract:true);
                 }
-                catch (CoverProfile.MarkingConflict)
+                catch (CoverProfile.MarkingConflict conflict)
                 {
-                    mappings.Remove("marking");
+                    foreach(var key in pages.Keys)
+                    {
+                        mappings.Remove(key);
+                        settings.Remove(key);
+                    }
                     settings.Remove("marking");
-                    coverWarning = "Conflicting marking values in mapped headers or footers. Review each section in Word and export again before final import.";
+                    coverWarning = $"Conflicting marking values in {conflict.Message}. Review each section in Word and export again before final import.";
                 }
             }
             return;
@@ -174,7 +176,7 @@ sealed class SplitExport(int depth)
         List<Change> changes = [];
         var findings = ProjectChecks.Validate(reader, project, modules, root, images, changes);
         var media = images.ToDictionary(x => x.Key, x => SourceInventory.Digest(reader.ResolveFile(x.Key, x.Value)));
-        var inventory = new SourceInventory(1, hash, settings, sections.ToArray(), media, locked, mappings);
+        var inventory = new SourceInventory(1, hash, settings, sections.ToArray(), media, locked, mappings,identity);
         File.WriteAllText(Path.Combine(state,"document.map.json"), JsonSerializer.Serialize(inventory,
             new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true }));
         Workflow.Check(new ProjectReader(root), project, modules, root, false, images, changes, findings);

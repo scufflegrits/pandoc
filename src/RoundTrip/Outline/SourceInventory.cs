@@ -12,7 +12,9 @@ record SourceSection(string Id, string Path, string? Parent, string Group, strin
 
 record SourceInventory(int FormatVersion, string SourceSha256, Dictionary<string, string> Settings,
     SourceSection[] Sections, Dictionary<string, string> Media, string[] Locked,
-    Dictionary<string,string[]>? CoverMappings = null)
+    Dictionary<string,string[]>? CoverMappings = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    HeaderIdentity? HeaderIdentity = null)
 {
     public static string Digest(string path)
     {

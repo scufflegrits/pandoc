@@ -111,6 +111,12 @@ the last one. Do not infer an approved marking from a placeholder.
 The [cover and appendix trials](../milestones/1.0-m5b7-cover.md)
 used a synthetic value only to verify the conversion.
 
+In the lab, some footer copyright paragraphs shared the marking style.
+Give them distinct styles so automated checks can identify each purpose.
+[LastFooterMarking](../architecture/template-profiles.md#styled-covers)
+is a temporary option when the last matching paragraph always has the
+marking. Check that assumption in each work PC template.
+
 ## Author guidance for tables and figures
 
 These work PC observations need confirmation in the current template.

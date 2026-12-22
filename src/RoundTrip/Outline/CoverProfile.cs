@@ -6,9 +6,9 @@ namespace RoundTrip.Outline;
 
 // Only the trusted source inventory supplies selectors. Validate every copy
 // before applying edits and use the same selectors on the reopened output.
-static class CoverProfile
+static partial class CoverProfile
 {
-    internal sealed class MarkingConflict : Exception;
+    internal sealed class MarkingConflict(string key) : Exception(key);
     record Slot(string Location, string Value, object Identity, Action<string> Write);
 
     public static void Check(WordprocessingDocument doc, SourceInventory map,
@@ -29,6 +29,8 @@ static class CoverProfile
         foreach (var (key, selectors) in map.CoverMappings!)
         {
             expected.TryGetValue(key, out string? value);
+            bool page=IsPageKey(key);
+            if(page) value??=expected.GetValueOrDefault("marking");
             if (key is "template" or "mode" or "format_version" or "corporate_logo" ||
                 (!extract && string.IsNullOrWhiteSpace(value)) ||
                 selectors == null || selectors.Length == 0 || selectors.Any(string.IsNullOrWhiteSpace))
@@ -44,22 +46,32 @@ static class CoverProfile
             {
                 value = slots[0].Value;
                 if (string.IsNullOrWhiteSpace(value)) throw new InvalidDataException($"Blank {key}.");
-                expected.Add(key, value);
+                if(page)
+                {
+                    expected.TryAdd("marking",value);
+                    if(value!=expected["marking"]) expected.Add(key,value);
+                }
+                else expected.Add(key, value);
             }
-            if (extract && key == "marking" && selectors.All(s => s.StartsWith("headerStyle:") || s.StartsWith("footerStyle:")) &&
-                slots.Any(s => s.Value != value))
-                throw new MarkingConflict();
+            if(extract && page && slots.Any(s=>s.Value!=value)) throw new MarkingConflict(key);
             if (slots.Any(s => s.Value != value))
                 throw new InvalidDataException($"Conflicting {key}. Expected '{value}'. " +
                     string.Join(", ", slots.Select(s => $"{s.Location} = '{s.Value}'")));
-            if (edits == null || edits[key].Value == value) continue;
-            string proposed = edits[key].Value;
+            if (edits == null) continue;
+            string proposed = edits[page && !edits.ContainsKey(key) ? "marking" : key].Value;
+            if(proposed==value) continue;
             foreach (var slot in slots) pending.Add(() => slot.Write(proposed));
         }
         foreach (var apply in pending) apply();
 
         IEnumerable<Slot> ResolveAll(string selector)
         {
+            if(selector.StartsWith("page:") || selector.StartsWith("pageLast:"))
+            {
+                var page=PageParagraphs(main,selector).Select(p=>PlainParagraph(p,selector,true)).ToArray();
+                if(page.Length==0) throw new InvalidDataException($"Missing marking paragraph at {selector}.");
+                return page;
+            }
             var parts = selector.Split(':', 2);
             if (parts.Length != 2 || parts[0] is not ("headerStyle" or "footerStyle"))
                 return [Resolve(selector)];
@@ -148,8 +160,12 @@ static class CoverProfile
     static Slot PlainParagraph(Paragraph p, string selector, bool allowDrawing = false)
     {
         var texts = p.Elements<Run>().SelectMany(r => r.Elements<Text>()).ToArray();
+        var inline=p.Elements<Run>().SelectMany(r=>r.ChildElements).ToArray();
+        if(allowDrawing && texts.Length>1 && inline.SkipWhile(x=>x!=texts[0]).TakeWhile(x=>x!=texts[^1])
+            .Any(x=>x is TabChar or Drawing))
+            throw new InvalidDataException($"Multiple text regions at {selector}.");
         if (texts.Length == 0 || p.ChildElements.Any(e => e is not (ParagraphProperties or Run or BookmarkStart or BookmarkEnd)) ||
-            p.Elements<Run>().Any(r => r.ChildElements.Any(e => e is not (RunProperties or Text) && !(allowDrawing && e is Drawing))))
+            p.Elements<Run>().Any(r => r.ChildElements.Any(e => e is not (RunProperties or Text) && !(allowDrawing && e is (Drawing or TabChar)))))
             throw new InvalidDataException($"Expected plain text at {selector}.");
         return new(selector, string.Concat(texts.Select(t => t.Text)), texts[0], value =>
         {

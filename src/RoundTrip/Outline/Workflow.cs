@@ -63,7 +63,9 @@ static class Workflow
                 continue;
             }
             if (map.CoverMappings != null && old != setting.Value &&
-                (!map.CoverMappings.ContainsKey(key) || string.IsNullOrWhiteSpace(setting.Value)))
+                ((!map.CoverMappings.ContainsKey(key) &&
+                  !(key=="marking" && map.CoverMappings.Keys.Any(CoverProfile.IsPageKey))) ||
+                  string.IsNullOrWhiteSpace(setting.Value)))
                 findings.Add(new("META002", "error", setting.Origin,
                     $"Cannot apply blank or unmapped setting {key}.", "Restore the source value or use a mapped nonblank field."));
         }

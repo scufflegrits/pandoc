@@ -89,6 +89,7 @@ Use paragraph style IDs from the source. These examples are synthetic.
 {
   "CoverTitle": "ExampleDocumentTitle",
   "CoverColumnLabels": "ExampleLabel",
+  "HeaderIdentifier": "ExampleNumberAndRevision",
   "HeaderMarking": "ExampleHeader",
   "FooterMarking": "ExampleFooter",
   "AlternateFooterMarking": "ExampleFirstFooter"
@@ -100,15 +101,43 @@ Use paragraph style IDs from the source. These examples are synthetic.
   it looks like a title. When edited, the first text run supplies formatting.
 - **CoverColumnLabels** identifies the label paragraphs for Document Number
   and Release/Revision. Case and a trailing colon are optional. The values
-  must be directly below their labels in aligned, unmerged cells. Only
-  these cover cells change. Check any separate header identifier manually.
-- **HeaderMarking**, **FooterMarking** and **AlternateFooterMarking** identify
-  repeated plain marking paragraphs in referenced headers and footers.
-  Include all applicable styles. A designation block label is a separate
-  item. If copies disagree, read `export-report.md`. The draft preserves
-  the source, omits `marking` and fails final checks. Have the author
-  reconcile the copies in Word and export again. An agreed value still
-  requires human review for correctness.
+  must be directly below their labels in aligned, unmerged cells.
+- **HeaderIdentifier** names the complete plain paragraph containing
+  `number, Rev value`. Map it together with CoverColumnLabels. DOCX118
+  flags stale header copies. Both workflows rebuild all matching nonblank
+  lines from the cover and verify them after reopening. Split projects
+  remember this mapping. Use the same profile for every single-file command.
+  A date needs its own style. Fields, mixed text regions and unsupported
+  identifier formats need author review.
+- **HeaderMarking**, **FooterMarking** and **AlternateFooterMarking**
+  identify plain paragraphs in referenced stories. Alignment tabs and
+  drawings outside the text remain in place. If copyright and marking
+  paragraphs use the same style, replace FooterMarking with
+  **LastFooterMarking** only after confirming that the last matching
+  paragraph in each applicable footer is the marking. Keep the designation
+  block separate. Do not map the same paragraph twice.
+
+### Independent page markings
+
+The first section's first-page header and footer belong to the cover.
+Running headers and footers are separate groups. In a split export,
+`marking` defaults to the running header when available. Only differing
+locations need overrides. For example, a mapped project can contain
+
+~~~yaml
+marking: "EXAMPLE"
+footer_marking: "EXAMPLE FOOTER"
+cover_header_marking: "EXAMPLE COVER"
+cover_footer_marking: "EXAMPLE COVER FOOTER"
+~~~
+
+To change a location, use `mode: restructure`. A mapped running header
+can also have a `header_marking` override. Missing settings inherit their
+source values. To replace an existing override with the default, explicitly
+set both values equal. Verify every section after a change. If equivalent
+copies disagree, DOCX119 identifies the group. The draft preserves them,
+omits marking settings and stops final import. Resolve conflicts on an
+authorized source copy first. RoundTrip cannot choose approved wording.
 
 Tagged Handbook controls take precedence. Without cover roles, an untagged
 source keeps its existing behavior. Use the same map for repeat exports.
