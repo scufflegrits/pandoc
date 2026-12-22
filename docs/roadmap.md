@@ -72,6 +72,22 @@ See the [implementation plan](modular-markdown.md#milestones-15) for the
 detailed sequence and the [testing strategy](testing-strategy.md) for
 the Mac and Windows checks.
 
+### Linter reports for authors
+
+Planned for Release 1.0. An author should be able to find and correct an
+issue without knowing what a rule code means. Deliver in this order.
+
+1. Generate `docs/linter-reference.md` from a shared catalog covering every
+   code, including cases where the same code has different outcomes.
+2. Show a plain-language title alongside each stable code.
+3. Make each code expandable in the offline HTML report. Use the same
+   explanations as the reference guide.
+4. Improve heading paths, excerpts and paragraph, table, row and cell
+   descriptions. Clearly label inferred numbers.
+
+See the [report design and checks](../src/RoundTrip/Lint/README.md#planned-report-improvements).
+Word-assisted page numbers and layout checks follow Release 1.0.
+
 ### Review history cleanup
 
 Complete the [agreed review policy](../src/RoundTrip/README.md#comments-and-track-changes)
@@ -218,6 +234,11 @@ The order below is proposed. No delivery dates have been set.
 | [1.2 · Document quality](document-quality.md) | Check an existing document against team standards and review proposed changes. | A reviewer can locate each issue and compare the proposed result before publishing. |
 | [1.3 · Team distribution](team-distribution.md) | Hand a reproducible project to a teammate. | A second machine can verify and rebuild it offline. |
 | [2.0 · Local web application](web-workspace.md) | Launch a Python application on a Windows workstation and assemble a guide in the browser, offline. | Browser and command line produce equivalent documents and diagnostics. |
+
+After 1.0, add [optional desktop Word verification](../src/RoundTrip/Lint/README.md#future-word-assisted-verification)
+in two steps. First locate findings by actual page and displayed heading
+number. Then verify caption numbering, list entries and pagination,
+including tables spanning pages. Keep standard lint available without Word.
 
 After 1.0, evaluate [creation from Markdown](create-mode.md) alongside
 the site guide pilot. Prioritize independent templates, generated lists,

@@ -160,7 +160,46 @@ bounded by two breaks. Breaks immediately before recognized appendix titles
 are handled separately. Check the appendix style mapping and the layout in
 Word before changing any breaks.
 
+## Planned report improvements
+
+The [Release 1.0 plan](../../../docs/roadmap.md#linter-reports-for-authors)
+adds an individual entry for every code. Until then, use the
+[rule summary](#rules-and-limits) and the next step in each finding.
+
+The planned report will lead with a title such as **Word comments detected
+(DOCX202)**. Expanding the code will explain what happened, why it matters,
+who should act, how to fix it in Word, whether conversion can proceed and
+what RoundTrip corrects automatically. Show the severity and category for
+the specific finding. For example, DOCX024 can be an automatic correction
+or a blocker depending on the appendix context.
+
+Generate the Markdown reference and embedded HTML help from the same rule
+catalog. Keep document excerpts in the local report. Preserve the code for
+searches, JSON consumers and support requests.
+
+### Acceptance checks
+
+1. Test for missing catalog entries and stale generated documentation.
+   Exercise both outcomes of DOCX024 and the DOCX202 warning.
+2. Open the HTML file offline. Expand a code using the keyboard, find the
+   corrective steps and verify that search and severity filters still work.
+3. Use repeated headings and a table with multiple cells to confirm an
+   author can find the passage using the heading path, local position and
+   excerpt. Compare the report with the annotated Word copy. Label
+   document-wide issues explicitly when no single paragraph is responsible.
+
 ## Future Word-assisted verification
+
+After Release 1.0, first add actual page numbers and displayed heading
+numbers on Windows. Record locations after repagination on an unannotated
+copy before refreshing fields, since comments and updates can move text.
+If a passage cannot be matched reliably, keep its static location and
+explain the uncertainty. Never guess a page number.
+
+Next compare refreshed captions, contents and figure/table lists, and
+inspect pagination. Distinguish one table flowing across pages from two
+separate tables. Keep the original location separate from any page number
+that changes during refresh.
 
 The current lint command has no Word automation flag. A separate Windows
 [COM review script](../../../checks/Invoke-WordFieldReview.ps1) now records
