@@ -21,8 +21,9 @@ heading style for B. The author confirmed the Appendix A correction.
 [Instruction table repair](milestones/1.0-instruction-tables.md) passed
 the synthetic VM review. Work PC acceptance remains open.
 
-**Next up** — implement independent page markings, synchronize header
-identifiers with the cover and finish review history cleanup before the
+**Next up** — [caption and instruction table follow-up](instruction-table-follow-up.md).
+Start with object identification and caption spacing. Then resume
+independent page markings, header identifiers and review cleanup before the
 [5B.8 work PC review](phase-5b.md#implementation-and-acceptance). Review the [CM/DM draft](cm-dm/template-and-sample-findings.md)
 and update it with the work PC results. Verify the approved corrections before release.
 
@@ -135,6 +136,10 @@ and [caption checks](../checks/check_lint_captions.py).
 5. [Windows verification](milestones/1.0-instruction-tables.md) covers
    one rebuilt table, repeated headers, one list entry and a second export.
    Confirm the behavior with a representative work PC procedure.
+6. **Planned follow-up.** The [Section 4 trial](instruction-table-follow-up.md)
+   found a spacing blocker, misleading caption advice, lost manual breaks
+   and a continuation row treated as a heading. Verify content as well as
+   export success.
 
 ### CM/DM reference document
 

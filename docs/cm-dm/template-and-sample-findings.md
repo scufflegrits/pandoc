@@ -139,6 +139,22 @@ report. The original Word file stays unchanged. If the relationship is
 unclear or the break changes section settings, review the flagged boundary
 before combining the tables (DOCX113). See the [repair criteria](../../src/RoundTrip/README.md#split-instruction-tables).
 
+### Caption labels and instruction lists
+
+On a working copy, check the object, visible label, numbering field and
+paragraph style together. Use Alt+F9 in Word to inspect the fields. A table
+needs a Table label and a `SEQ Table` field. A figure needs a Figure label
+and a `SEQ Figure` field. Changing the style alone leaves a wrong sequence
+in place. Check cross-references after correcting it.
+
+Please provide examples of a manual line break within one bullet, a new
+bullet and a numbered substep. Confirm the preferred styles for column
+headings and body cells. Include a continuous table that spans pages.
+
+The current converter can reject single-space caption separators and lose
+breaks inside list items. Track these as [converter findings](../instruction-table-follow-up.md)
+unless independently reproduced in the corporate template.
+
 ### Caption checklist
 
 | Finding | Author action |
