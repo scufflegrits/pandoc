@@ -6,7 +6,7 @@ static class SourceTableLayout
 {
     static string? Identity(Table table) =>
         table.PreviousSibling() is Paragraph caption &&
-        AppendixCaption.Instructions(caption).Any(code => code.StartsWith("SEQ Table "))
+        CaptionEvidence.Read(caption,caption.PreviousSibling(),table)?.Kind=="Table"
             ? HeadingIds.Existing(caption) : null;
 
     static void Copy<T>(OpenXmlCompositeElement? from, OpenXmlCompositeElement to)
@@ -80,7 +80,23 @@ static class SourceTableLayout
     static void RestoreParagraphs(TableCell oldCell, TableCell cell)
     {
         var original = oldCell.Elements<Paragraph>().ToArray();
-        if (original.Length == 0 || cell.Elements<Paragraph>().Count() != 1) return;
+        var rebuilt = cell.Elements<Paragraph>().ToArray();
+        if (original.Length == 0) return;
+        // A rebuilt list already has one paragraph per item. Borrow the
+        // source styles only when each item still has the same boundaries.
+        if (original.Length == rebuilt.Length && original.Zip(rebuilt).All(pair =>
+            pair.First.ParagraphProperties?.NumberingProperties != null &&
+            pair.Second.ParagraphProperties?.NumberingProperties != null &&
+            pair.First.Descendants<Break>().Count() == pair.Second.Descendants<Break>().Count()))
+        {
+            foreach (var (before, after) in original.Zip(rebuilt))
+            {
+                Copy<ParagraphStyleId>(before.ParagraphProperties, after.ParagraphProperties!);
+                Copy<Justification>(before.ParagraphProperties, after.ParagraphProperties!);
+            }
+            return;
+        }
+        if (rebuilt.Length != 1) return;
         var first = cell.Elements<Paragraph>().Single();
         if (original.Length > 1)
         {

@@ -153,6 +153,10 @@ From the repository root in PowerShell 7, use a fresh review directory.
 
 ```powershell
 $work = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+foreach ($test in 'caption_identity','instruction_guidance','appendix_captions','lint_captions','visual_styles') {
+    python ".\checks\check_$test.py" --exe .\tools\windows\RoundTrip.exe
+    if ($LASTEXITCODE) { throw "Failed $test" }
+}
 python checks/check_split_tables.py --exe .\tools\windows\RoundTrip.exe --review-dir $work
 if ($LASTEXITCODE) { throw 'Instruction table tests failed' }
 foreach ($mode in 'single','split') {

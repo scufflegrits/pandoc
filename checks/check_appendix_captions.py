@@ -40,6 +40,9 @@ def fixture(root, mode):
         first.set(W+"instr", r" STYLEREF 1 \s ")
         first.find(".//"+W+"t").text = "3"
         second.set(W+"instr", f" SEQ {kind} "+r"\* ARABIC \s 1 ")
+        if mode=="normal":
+            title=list(caption.iter(W+"t"))[-1]
+            title.text=" "+title.text.lstrip()
         if caption == figure:
             complex_field(first)
             complex_field(second)

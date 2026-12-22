@@ -127,6 +127,8 @@ Run it without `--write` to check coverage and detect stale documentation.
 | DOCX101–109 | Heading gaps, possible typed numbers and references, empty standard sections, missing or unfinished captions, merged cells and boundary review |
 | DOCX110–111 | Recognized table or figure caption uses a different paragraph style from the local map |
 | DOCX112–113 | Automatic instruction table repair or possible continuation requiring review |
+| DOCX114 | Caption label, sequence or placement needs review |
+| DOCX115–117 | Typed substeps, mapped cell styles and repeating headers |
 | DOCX201–204 | Tracked edits, body comments, highlighting and possible missing portion marks |
 | DOCX301 | Objects expected to become locked placeholders |
 
@@ -165,6 +167,12 @@ DOCX113 asks the author to review the boundary. Both identify the original
 pair of body tables and the intervening break or paragraph. The finding
 points to the second table. Check the continuation before adding a second
 caption. Lint itself leaves the tables unchanged.
+
+See [caption repair](../README.md#caption-repair) for DOCX114.
+DOCX115 identifies likely typed substeps such as `1. Inspect the panel`.
+A version such as `1.2.3` alone does not trigger it. The optional
+[table paragraph mappings](../../../docs/architecture/template-profiles.md#table-paragraph-checks)
+enable DOCX116 and DOCX117. Confirm exceptions in Word.
 
 ## Bookmark and section errors
 

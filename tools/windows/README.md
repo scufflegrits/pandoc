@@ -106,7 +106,7 @@ separate from this synthetic check.
 ## Package contents and provenance
 
 - RoundTrip was built from the [converter source](../../src/RoundTrip/)
-  at revision f8a3828 plus the instruction table changes in this update
+  at revision 562c2cd plus the Section 4 changes in this update
   with .NET SDK 10.0.405 for Windows x64. The executable is unsigned.
   The bundled runtime is 10.0.16. See [licenses](licenses/) for .NET,
   System.IO.Packaging 8.0.1 and Open XML SDK 3.3.0 notices.

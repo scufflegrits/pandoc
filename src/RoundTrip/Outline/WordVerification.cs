@@ -100,7 +100,9 @@ static class WordVerification
                     for (int column = 0; column < cells.Length; column++)
                     {
                         var paragraphs = actual[column].Elements<Paragraph>().ToArray();
-                        string[] segments = paragraphs.Length == 1 ? [cells[column]] : cells[column].Split("<br>");
+                        string[] segments = cells[column].StartsWith("- ") ?
+                            Regex.Split(cells[column], @"<br>(?=- )") :
+                            paragraphs.Length == 1 ? [cells[column]] : cells[column].Split("<br>");
                         Require(paragraphs.Length == segments.Length, id);
                         for (int n = 0; n < segments.Length; n++)
                             CheckInline(main, paragraphs[n], segments[n], Require, true);
@@ -167,7 +169,7 @@ static class WordVerification
     {
         var item = Regex.Match(markdown, @"^(?:([-+*])|[0-9]+[.)])\s+");
         var num = p.ParagraphProperties?.NumberingProperties;
-        if (!cell && item.Success)
+        if (item.Success && (!cell || markdown.StartsWith("- ")))
         {
             var numbering = main.NumberingDefinitionsPart!.Numbering!;
             var instance = numbering.Elements<NumberingInstance>()
@@ -190,7 +192,7 @@ static class WordVerification
         {
             if (depth > 12) throw new InvalidDataException("Inline formatting nested too deeply.");
             int previous = 0;
-            const string pattern = @"\\([*#()])|(?<!\*)(\*{1,3})(?!\*)([^*]+)\2(?!\*)|\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\{\.(mark|underline)\}";
+            const string pattern = @"\\([*#().])|(?<!\*)(\*{1,3})(?!\*)([^*]+)\2(?!\*)|\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\{\.(mark|underline)\}";
             foreach (Match m in Regex.Matches(value, pattern, RegexOptions.None, TimeSpan.FromSeconds(1)))
             {
                 plain.Append(value, previous, m.Index - previous);

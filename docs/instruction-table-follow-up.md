@@ -1,12 +1,12 @@
 # Instruction tables and captions — Release 1.0 follow-up
 
-**Decision recorded 21 December 2026. Implementation pending.** Extend
+**Synthetic review passed 22 December 2026.** See the [test results and remaining checks](milestones/1.0-section4.md). This work extends
 [the first table repair](milestones/1.0-instruction-tables.md) before
 starting independent page markings. Use synthetic cases in Git.
 
 ## What the Section 4 trial established
 
-Single-file and split exports gave the same results on isolated copies.
+Before the fix, single-file and split exports gave the same results on isolated copies.
 
 | Change to the test section | Current export result |
 | --- | --- |

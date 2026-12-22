@@ -1,21 +1,12 @@
+using static CaptionEvidence;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Wordprocessing;
 using System.Text.RegularExpressions;
 
 sealed partial class SourceLint
 {
-    static bool Picture(OpenXmlElement? b)=>b is Paragraph &&
-        b.Descendants().Any(x=>x.LocalName is "drawing" or "pict" or "object");
-    static OpenXmlElement? Neighbor(OpenXmlElement[] nodes,int index,int step)
-    {
-        for(int i=index+step;i>=0 && i<nodes.Length;i+=step)
-        {
-            var n=nodes[i];
-            if(n is Paragraph p && Visible(p)=="" && !Picture(p) && p.ParagraphProperties?.SectionProperties==null) continue;
-            return n;
-        }
-        return null;
-    }
+    static bool CaptionCandidate(OpenXmlElement? n,OpenXmlElement owner,string kind) =>
+        n is Paragraph p && (Visible(p).StartsWith(kind+" ") || CaptionEvidence.Read(p,kind=="Figure" ? owner : null,kind=="Table" ? owner : null)!=null);
 
     void Inspect(Paragraph p,OpenXmlElement[] nodes,int i,bool inCell=false)
     {
@@ -64,7 +55,7 @@ sealed partial class SourceLint
         if(inCell || Role(p).StartsWith("Supplement") || Role(p).StartsWith("Heading")) return;
         var before=Neighbor(nodes,i,-1);
         var after=Neighbor(nodes,i,1);
-        if(Picture(p) && !(after is Paragraph && Visible(after).StartsWith("Figure ")))
+        if(Picture(p) && !CaptionCandidate(after,p,"Figure"))
             Warn("DOCX105","Picture or object has no following figure caption.","Check whether it needs a Figure caption below it.");
         var label=Regex.Match(excerpt,@"^(Table|Figure)\s+([A-Z]?\d+[-‑]\d+)\b");
         bool hasCounter=codes.Any(c=>c.StartsWith("SEQ "));
@@ -79,10 +70,17 @@ sealed partial class SourceLint
             }
         }
         string kind=excerpt.StartsWith("Table ")?"Table":excerpt.StartsWith("Figure ")?"Figure":"";
-        if(!hasCounter || !hasChapter || kind=="" || !codes.Any(c=>c.StartsWith("SEQ "+kind+" ")))
+        var evidence=CaptionEvidence.Read(p,before,after);
+        if(evidence==null || (evidence.Ambiguous && evidence.Changed))
             Error("DOCX021","Caption is typed or has missing or mismatched number fields.","Reinsert the caption with chapter numbering and the correct Table or Figure sequence.");
-        else if(!excerpt.Contains("  "))
-            Error("DOCX022","Caption has no two-space separator.","Put two spaces between the live number and title.");
+        else if(evidence.Title==null)
+            Error("DOCX022","Caption separator or title is missing or invalid.","Put one or two spaces between the live number and title.");
+        else
+        {
+            kind=evidence.Kind;
+            if(evidence.Changed || evidence.Ambiguous)
+                Warn("DOCX114",evidence.Explanation,"Verify caption placement, numbering and list entries after rebuilding.");
+        }
         if(counters[1]==0) Error("DOCX023","Caption precedes a numbered chapter or appendix section.","Move it below the first numbered heading.");
         if(captionReviews.TryGetValue(p,out var review))
         {
@@ -92,7 +90,7 @@ sealed partial class SourceLint
             else Warn("DOCX024",$"Chapter numbering will be replaced with appendix section {review.Section} on rebuild.",
                 "Refresh the caption and its references in Word and verify the displayed number.");
         }
-        if(kind!="" && captionStyles.TryGetValue(kind+"Caption",out var expected) && Id(p)!=expected)
+        if(evidence?.Ambiguous!=true && kind!="" && reviewStyles.TryGetValue(kind+"Caption",out var expected) && Id(p)!=expected)
         {
             string Display(string id)=>styles.GetValueOrDefault(id)?.StyleName?.Val?.Value ?? id;
             var actual=Id(p)=="" ? "default paragraph style" : Display(Id(p));
@@ -121,7 +119,7 @@ sealed partial class SourceLint
             Warn("DOCX112",boundary.Description,"Export joins the steps. Verify one header and all rows after rebuilding.");
         else if(boundary!=null)
             Warn("DOCX113",boundary.Description,"Check whether the instructions continue. Resolve the boundary in Word before adding a caption.");
-        else if(!standard && (prior is not Paragraph || !Visible(prior).StartsWith("Table ")))
+        else if(!standard && !CaptionCandidate(prior,t,"Table"))
             Warn("DOCX107","No recognized caption above this table.","Add a caption for a data table or confirm the intentional no-caption marker after export.");
         if(t.Descendants<Table>().Any())
         {
@@ -140,6 +138,11 @@ sealed partial class SourceLint
         if(rows.Where((r,index)=>!markings || (index>0 && index<rows.Count-1))
             .Any(r=>r.Descendants<GridSpan>().Any(s=>s.Val?.Value>1) || r.Descendants<VerticalMerge>().Any()))
             Warn("DOCX108","Merged cells may be split and their contents repeated.","Check repeated values and totals after export. Matching full-width marking rows are handled separately.");
+        int header=boundary is {Repeated:false} ? 0 : markings ? 2 : 1;
+        var repeat=header>0 && rows.Count>header ? rows[header-1].TableRowProperties?.GetFirstChild<TableHeader>() : null;
+        if(header>0 && rows.Count>header && reviewStyles.ContainsKey("TableHeaderText") &&
+            (repeat==null || repeat.Val?.Value==OnOffOnlyValues.Off))
+            Warn("DOCX117","Header row is not set to repeat.","For a multipage table, check Repeat Header Rows in Word.");
         int row=0;
         foreach(var tr in t.Elements<TableRow>())
         {
@@ -153,6 +156,17 @@ sealed partial class SourceLint
                 {
                     location=$"{tableLocation}, row {row}, cell {col}, paragraph {++n}{caption}";
                     excerpt=Visible(p);
+                    if(!markings || (row>1 && row<rows.Count))
+                    {
+                        string role=row==header ? "TableHeaderText" : "TableBodyText";
+                        if(excerpt!="" && reviewStyles.TryGetValue(role,out var mapped) && Id(p)!=mapped)
+                            Warn("DOCX116",$"Cell paragraph uses '{Id(p)}' instead of the mapped {role} style.",
+                                $"Check whether '{styles[mapped].StyleName!.Val!.Value}' is appropriate. Keep deliberate exceptions.");
+                        if(row>header && p.ParagraphProperties?.NumberingProperties==null &&
+                            Regex.IsMatch(excerpt,@"^\d+[.)]\s+\S"))
+                            Warn("DOCX115","Possible manually numbered substep. Export keeps the typed number.",
+                                "Check the sequence after editing. Leave intentional numbers in place.");
+                    }
                     InspectReview(p.Descendants());
                     Inspect(p,nodes,i,true);
                 }

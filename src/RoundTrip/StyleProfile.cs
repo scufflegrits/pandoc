@@ -34,6 +34,8 @@ sealed class StyleProfile
                     throw new InvalidDataException("Duplicate style profile role "+key);
                 if(!styles.TryGetValue(id,out var style) || string.IsNullOrWhiteSpace(style.StyleName?.Val?.Value))
                     throw new InvalidDataException("Missing or unnamed profile style "+id+" for "+key);
+                if(key is "TableHeaderText" or "TableBodyText" && style.Type?.Value!=StyleValues.Paragraph)
+                    throw new InvalidDataException("Expected a paragraph style for "+key);
                 if(!key.StartsWith("Supplement",StringComparison.Ordinal)) continue;
                 if(!Regex.IsMatch(key,@"^Supplement(Title|[A-Z]Level[1-6])\z") ||
                     style.Type?.Value!=StyleValues.Paragraph)
@@ -55,6 +57,9 @@ sealed class StyleProfile
         var styles=main.StyleDefinitionsPart!.Styles!;
         var lookup=styles.Elements<Style>().ToDictionary(s=>s.StyleId!.Value!);
         ids=Load(path,lookup);
+        // Guidance roles never remap a source paragraph during conversion.
+        ids.Remove("TableHeaderText");
+        ids.Remove("TableBodyText");
         foreach(var (key,id) in ids)
         {
             var style=lookup[id];

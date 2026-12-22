@@ -151,3 +151,23 @@ styles:
 
 Revisit the format after 1.0 when a recurring template change exceeds the
 current map. Review the need for each setting before implementing it.
+
+## Table paragraph checks
+
+Add either or both entries to the existing local style map. Substitute
+paragraph style IDs from the template for these examples.
+
+~~~json
+{
+  "TableHeaderText": "ExampleHeader",
+  "TableBodyText": "ExampleBody"
+}
+~~~
+
+These entries guide lint only. DOCX116 compares nonempty cell paragraphs
+with the mapped role. The first row is the header unless a recognized
+marking row comes first or the table continues directly with data.
+DOCX117 asks you to check repeating headers when a header mapping is
+present. Word determines whether the table actually spans pages.
+Keep intentional column differences. Neither check forces a new style,
+column width or alignment on the rebuilt table.

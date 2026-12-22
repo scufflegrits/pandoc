@@ -8,11 +8,11 @@ using System.Text.RegularExpressions;
 static class InstructionTables
 {
     public record Boundary(Table First, Table Second, Paragraph[] Gap, int Number,
-        string Separator, string? Reason)
+        string Separator, bool Repeated, string? Reason)
     {
         public bool Safe => Reason == null;
         public string Description => $"Body tables {Number} and {Number+1} ({Separator}). " +
-            (Safe ? "Matching headings and consecutive instruction steps." : Reason);
+            (Safe ? "Matching columns and consecutive instruction steps." : Reason);
     }
 
     static string[] Labels(TableRow row) =>
@@ -25,12 +25,12 @@ static class InstructionTables
         return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n > 0 ? n : null;
     }
 
-    static bool Plain(Table table, int width)
+    static bool Plain(Table table, int width, int step, bool header)
     {
         // A dropped header or moved row must not hide a field, revision,
-        // control, bookmark, drawing, nested table or automatic list.
+        // control, bookmark, drawing, nested table or automatically numbered step.
         if (table.Descendants().Any(e=>e.LocalName.EndsWith("Change",StringComparison.Ordinal) ||
-            e.LocalName is "numPr" or "ins" or "del" or "moveFrom" or "moveTo" or "cellIns" or "cellDel" or "cellMerge" or "sectPr"
+            e.LocalName is "ins" or "del" or "moveFrom" or "moveTo" or "cellIns" or "cellDel" or "cellMerge" or "sectPr"
                 or "gridSpan" or "vMerge" or "hMerge" or "gridBefore" or "gridAfter" or "tblCaption" or "tblDescription"))
             return false;
         if (table.ChildElements.Any(e=>e is not (TableProperties or TableGrid or TableRow))) return false;
@@ -40,11 +40,17 @@ static class InstructionTables
                 row.ChildElements.Any(e=>e is not (TableRowProperties or TableCell))) return false;
             foreach (var c in row.Elements<TableCell>())
             {
-                if (c.Elements<Paragraph>().Count()!=1 || c.ChildElements.Any(e=>e is not (TableCellProperties or Paragraph)))
+                bool data=(!header || row!=table.Elements<TableRow>().First()) && c!=row.Elements<TableCell>().ElementAt(step);
+                if (!c.Elements<Paragraph>().Any() || c.ChildElements.Any(e=>e is not (TableCellProperties or Paragraph)))
                     return false;
-                var p=c.GetFirstChild<Paragraph>()!;
-                if (p.ChildElements.Any(e=>e is not (ParagraphProperties or Run)) ||
-                    p.Elements<Run>().Any(r=>r.ChildElements.Any(e=>e is not (RunProperties or Text or LastRenderedPageBreak)))) return false;
+                if(!data && (c.Elements<Paragraph>().Count()!=1 || c.Descendants<NumberingProperties>().Any())) return false;
+                foreach(var p in c.Elements<Paragraph>())
+                {
+                    if (p.ChildElements.Any(e=>e is not (ParagraphProperties or Run))) return false;
+                    if (p.Elements<Run>().SelectMany(r=>r.ChildElements).Any(e=>
+                        e is not (RunProperties or Text or LastRenderedPageBreak) &&
+                        !(data && e is Break br && (br.Type==null || br.Type.Value==BreakValues.TextWrapping)))) return false;
+                }
             }
         }
         return true;
@@ -94,18 +100,18 @@ static class InstructionTables
             string separator=section ? "section break" : page ? "page break" :
                 gap.Any(p=>p.Descendants<Break>().Any()) ? "line break" :
                 gap.Length==0 ? "adjacent" : "blank paragraph";
-            var steps=a.Skip(1).Concat(b.Skip(1)).Select(r=>Step(r,col)).ToArray();
+            var steps=a.Skip(1).Concat(b.Skip(repeated ? 1 : 0)).Select(r=>Step(r,col)).ToArray();
             var grid=Grid(first);
             string? reason=
                 section ? "Review section settings before combining tables." :
                 columns.Length!=1 ? "Repeated headings without a unique Step column." :
-                !repeated || b.Length<2 ? "The second table has no matching header and data row." :
+                (repeated ? b.Length<2 : Step(b[0],col)==null || b[0].Descendants<TableHeader>().Any()) ? "The second table has no matching header and data row." :
                 grid.Length!=labels.Length || grid.Any(string.IsNullOrWhiteSpace) || !grid.SequenceEqual(Grid(second)) ? "Column widths differ or are unavailable." :
                 !gap.All(Disposable) ? "The separator contains additional structure." :
-                !Plain(first,labels.Length) || !Plain(second,labels.Length) ? "The tables contain complex content." :
+                !Plain(first,labels.Length,col,true) || !Plain(second,labels.Length,col,repeated) ? "The tables contain complex content." :
                 steps.Any(s=>s==null) || steps.Where((step,k)=>k>0 && step!=steps[k-1]+1).Any()
                     ? "Step numbering is unclear or restarts." : null;
-            yield return new(first,second,gap,number,separator,reason);
+            yield return new(first,second,gap,number,separator,repeated,reason);
         }
     }
 
@@ -118,7 +124,7 @@ static class InstructionTables
             var props=header.TableRowProperties ??= new TableRowProperties();
             props.RemoveAllChildren<TableHeader>();
             props.AddChild(new TableHeader());
-            foreach (var row in pair.Second.Elements<TableRow>().Skip(1).ToArray())
+            foreach (var row in pair.Second.Elements<TableRow>().Skip(pair.Repeated ? 1 : 0).ToArray())
             {
                 row.Remove();
                 pair.First.Append(row);

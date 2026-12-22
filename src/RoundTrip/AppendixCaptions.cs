@@ -66,13 +66,13 @@ sealed record AppendixCaption(string Kind, string? Id, string Title, string? Sec
                     uncertain=true;
                 continue;
             }
-            var parts=TextOf(p).Split("  ",2);
-            var kind=parts[0].Split(' ')[0];
+            var evidence=CaptionEvidence.Read(p);
+            var kind=evidence?.Label??"";
             bool valid=!uncertain && number>0 && kind is "Table" or "Figure" &&
-                parts.Length==2 && !string.IsNullOrWhiteSpace(parts[1]) &&
+                evidence?.Title!=null &&
                 fields.Length==2 && Regex.IsMatch(fields[0],@"^STYLEREF\s+1\s+\\s$") &&
                 Regex.IsMatch(fields[1],@"^SEQ\s+"+kind+@"(?:\s+\\\*\s+ARABIC)?(?:\s+\\s\s+1)?$");
-            result[p]=new(kind,HeadingIds.Existing(p),parts.Last(),valid ? letter+number : null);
+            result[p]=new(kind,HeadingIds.Existing(p),evidence?.Title??TextOf(p),valid ? letter+number : null);
         }
         return result;
     }

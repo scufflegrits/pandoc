@@ -162,6 +162,14 @@ try
 
             locked.Project();
             blocks=blocks.Where(b=>!locked.Contains(b)).ToArray();
+            var captions=new Dictionary<W.Paragraph,CaptionEvidence>();
+            for(int i=0;i<blocks.Length;i++)
+            {
+                if(blocks[i] is not W.Paragraph p || CaptionEvidence.Read(p,
+                    CaptionEvidence.Neighbor(blocks,i,-1),CaptionEvidence.Neighbor(blocks,i,1)) is not {} evidence) continue;
+                captions[p]=evidence;
+                projection.RememberCaption(p,evidence);
+            }
             foreach(var p in body.Descendants<W.Paragraph>().ToList()) projection.Fields(p);
             foreach(var t in blocks.OfType<W.Table>()) projection.TableBlocks(t);
             foreach (var p in blocks.OfType<W.Paragraph>())
@@ -169,19 +177,16 @@ try
                 headingIds.Remember(p);
                 if (!Supplements.Project(p,token) && (p.Descendants<FieldCode>().Any() || p.Elements<SimpleField>().Any()))
                 {
-                    var visible = string.Concat(p.Descendants<W.Text>().Select(t=>t.Text));
-                    var label = visible.Split(' ')[0];
-                    var title = visible.Split("  ",2);
-                    var codes = AppendixCaption.Instructions(p).ToArray();
-                    if (label is not ("Table" or "Figure") || title.Length != 2 ||
-                        codes.Length!=2 || !codes[0].TrimStart().StartsWith("STYLEREF ") ||
-                        !codes[1].TrimStart().StartsWith("SEQ "+label+" "))
+                    var caption=captions.GetValueOrDefault(p);
+                    if(caption?.Title==null || (caption.Ambiguous && caption.Changed))
                         throw new InvalidDataException("Unsupported field paragraph");
+                    if(caption.Changed || caption.Ambiguous)
+                        File.AppendAllText(Path.Combine(folder,"export-report.md"),$"\n- DOCX114 {caption.Title}. {caption.Explanation}");
                     var suffix=projection.CaptionId(p);
                     foreach (var child in p.ChildElements.Where(c=>c is not ParagraphProperties).ToList())
                         child.Remove();
                     p.ParagraphProperties?.RemoveAllChildren<ParagraphStyleId>();
-                    p.Append(new W.Run(new W.Text(label+": "+title[1]+suffix)));
+                    p.Append(new W.Run(new W.Text(caption.Kind+": "+caption.Title+suffix)));
                 }
                 if (p.ParagraphProperties?.SectionProperties is {} section && sections.Contains(section))
                     p.InsertAfterSelf(new W.Paragraph(new W.Run(new W.Text(

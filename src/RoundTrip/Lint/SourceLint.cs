@@ -8,7 +8,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
     Dictionary<Paragraph,AppendixCaption> captionReviews=[];
     readonly Dictionary<string,Style> styles=new();
     readonly Dictionary<string,string> roles=new();
-    readonly Dictionary<string,string> captionStyles=new();
+    readonly Dictionary<string,string> reviewStyles=new();
     readonly Dictionary<string,string> bookmarks=new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string,string> links=new();
     readonly HashSet<string> partIds=new();
@@ -53,7 +53,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
                 MappingCount=map.Count;
                 foreach(var (key,id) in map)
                     if(key.StartsWith("Supplement")) roles[id]=key;
-                    else if(key is "TableCaption" or "FigureCaption") captionStyles[key]=id;
+                    else if(key is "TableCaption" or "FigureCaption" or "TableHeaderText" or "TableBodyText") reviewStyles[key]=id;
             }
             catch(InvalidDataException ex)
             {

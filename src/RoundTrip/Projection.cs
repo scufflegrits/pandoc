@@ -26,12 +26,20 @@ sealed class Projection(string token)
         return key==null?"":Hold(" {#"+key+"}");
     }
 
+    readonly Dictionary<string,string> captionTargets=new();
+    public void RememberCaption(Paragraph p,CaptionEvidence caption)
+    {
+        if(!caption.Ambiguous && HeadingIds.Existing(p) is {} key)
+            captionTargets[key]=caption.Kind;
+    }
+
     string Reference(string code,string result,OpenXmlElement start)
     {
         string key=code.Trim().Split(' ',StringSplitOptions.RemoveEmptyEntries)[1];
         if (key.StartsWith("_Ref")) key="Rt_ref_"+key[4..];
         if (!key.StartsWith("Rt_")) throw new InvalidDataException("Unknown reference "+key);
         string label=result.StartsWith("Table ")? "Table":result.StartsWith("Figure ")? "Figure":"Section";
+        if(captionTargets.TryGetValue(key[3..].Replace('_','-'),out var kind)) label=kind;
         if(label=="Section")
         {
             var previous=start.ElementsBefore().SelectMany(e=>e.Descendants<Text>()).LastOrDefault();
@@ -75,7 +83,8 @@ sealed class Projection(string token)
             var paras=cell.Elements<Paragraph>().ToList();
             if(paras.Count>1 || paras.Any(p=>p.ParagraphProperties?.NumberingProperties!=null))
             {
-                var lines=paras.Select(p=>(p.ParagraphProperties?.NumberingProperties==null?"":"- ")+p.InnerText);
+                var lines=paras.Select(p=>(p.ParagraphProperties?.NumberingProperties==null?"":"- ")+
+                    string.Concat(p.Descendants().Select(e=>e is Break ? "<br>" : e is Text t ? t.Text : "")));
                 var value=Hold(string.Join("<br>",lines));
                 cell.RemoveAllChildren<Paragraph>();
                 cell.Append(new Paragraph(new Run(new Text(value))));
@@ -85,7 +94,7 @@ sealed class Projection(string token)
         }
         var rows=table.Elements<TableRow>().ToList();
         var above=table.PreviousSibling() as Paragraph;
-        bool caption=above!=null && above.InnerText.StartsWith("Table ");
+        bool caption=above!=null && (above.InnerText.StartsWith("Table ") || CaptionEvidence.Read(above,above.PreviousSibling(),table)?.Kind=="Table");
         var anchor=caption ? (OpenXmlElement)above! : table;
         void Before(string s)=>anchor.InsertBeforeSelf(new Paragraph(new Run(new Text(Hold(s)))));
         int width=table.GetFirstChild<TableGrid>()!.ChildElements.Count;

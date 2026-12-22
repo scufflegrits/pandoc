@@ -58,6 +58,10 @@ Lint reads the source without editing it. Automatic actions happen during conver
 | [DOCX203](#docx203-warning) | Warning | Highlighted text needs review |
 | [DOCX204](#docx204-warning) | Warning | Possible missing portion marking |
 | [DOCX301](#docx301-info) | Info | Object will be preserved as a placeholder |
+| [DOCX114](#docx114-warning) | Warning | Caption placement or numbering needs review |
+| [DOCX115](#docx115-warning) | Warning | Possible typed substep |
+| [DOCX116](#docx116-warning) | Warning | Table paragraph differs from the profile |
+| [DOCX117](#docx117-warning) | Warning | Check repeating header rows |
 
 ## DOCX001 Error
 
@@ -213,9 +217,9 @@ A typed number or the wrong sequence can prevent renumbering.
 
 **Caption separator missing** · Author decision · Author
 
-The converter expects two spaces between the live number and the title.
+The converter expects one or two spaces between the live number and the title.
 
-**What to do** — Insert two spaces after the number while preserving the fields.
+**What to do** — Insert one or two spaces after the number while preserving the fields.
 
 **Conversion** — Resolve before conversion. No automatic correction.
 
@@ -473,11 +477,11 @@ The paragraph style differs from the template mapping. The List of Figures may o
 
 **Instruction tables will be joined** · Safe automatic correction · RoundTrip
 
-Consecutive steps and matching columns and headings indicate one continuous procedure.
+Consecutive steps and matching columns indicate one continuous procedure.
 
 **What to do** — Verify every step and the repeating header in the rebuilt document.
 
-**Conversion** — Export joins the rows on a copy and removes the repeated heading.
+**Conversion** — Export joins the rows on a copy and removes a duplicate header only when present.
 
 ## DOCX113 Warning
 
@@ -538,3 +542,43 @@ The original object is retained outside the editable Markdown text.
 **What to do** — Keep its marker and caption together when moving content.
 
 **Conversion** — Export inserts a locked marker. Rebuild uses the preserved object.
+
+## DOCX114 Warning
+
+**Caption placement or numbering needs review** · Author decision · Author
+
+The neighboring object differs from the label or sequence, or the caption sits between two objects.
+
+**What to do** — Check the object and confirm the label, sequence and lists after rebuilding.
+
+**Conversion** — Export uses the only adjacent match. Between two objects it keeps a consistent label and sequence.
+
+## DOCX115 Warning
+
+**Possible typed substep** · Author decision · Author
+
+A cell starts with a typed number and punctuation.
+
+**What to do** — Check the sequence after editing.
+
+**Conversion** — Typed numbers remain text.
+
+## DOCX116 Warning
+
+**Table paragraph differs from the profile** · Author decision · Author
+
+A header or body paragraph uses another style.
+
+**What to do** — Compare with the named style and keep intentional exceptions.
+
+**Conversion** — No automatic style change.
+
+## DOCX117 Warning
+
+**Check repeating header rows** · Author decision · Author
+
+The mapped table header may not repeat across pages.
+
+**What to do** — Check Repeat Header Rows in Word for multipage tables.
+
+**Conversion** — Joined procedures repeat the first header. Other tables retain their settings.

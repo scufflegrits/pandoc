@@ -18,12 +18,14 @@ The [cover and appendix trials](milestones/1.0-m5b7-cover.md) passed
 on disposable copies with consistent markings for A and a corrected
 heading style for B. The author confirmed the Appendix A correction.
 
-[Instruction table repair](milestones/1.0-instruction-tables.md) passed
-the synthetic VM review. Work PC acceptance remains open.
+[Instruction table repair](milestones/1.0-instruction-tables.md) and the
+[Section 4 follow-up](milestones/1.0-section4.md) passed synthetic Windows
+checks. Both workflows preserved all 80 steps through Word field refresh
+and re-export. Work PC acceptance remains open.
 
-**Next up** — [caption and instruction table follow-up](instruction-table-follow-up.md).
-Start with object identification and caption spacing. Then resume
-independent page markings, header identifiers and review cleanup before the
+**Next up** — Test independent header, footer and cover markings. Then
+synchronize document numbers and revisions from the cover and finish
+review cleanup before the
 [5B.8 work PC review](phase-5b.md#implementation-and-acceptance). Review the [CM/DM draft](cm-dm/template-and-sample-findings.md)
 and update it with the work PC results. Verify the approved corrections before release.
 
@@ -50,7 +52,9 @@ and update it with the work PC results. Verify the approved corrections before r
 | [5B.5](milestones/1.0-m5b5.md) | Correct unambiguous appendix caption fields | ✅ Complete |
 | [5B.6](milestones/1.0-m5b6.md) | Explain who can resolve each finding | ✅ Complete |
 | [5B.7](milestones/1.0-m5b7.md) | Verify both workflows on the Windows VM | Review complete with open findings |
-| [5B.8](phase-5b.md) | Repeat both workflows on the work PC | ⏭️ Next |
+| [Section 4](milestones/1.0-section4.md) | Correct caption advice and preserve instruction rows and bullets | ✅ Synthetic review passed |
+| [Markings and identifiers](#what-remains) | Keep independent markings and synchronize header identifiers | ⏭️ Next |
+| [5B.8](phase-5b.md) | Repeat both workflows on the work PC | Pending |
 | [5B.8 deliverable](#cmdm-reference-document) | Prepare a prioritized outline of template and sample issues for CM/DM | Draft ready |
 
 ## What remains
@@ -136,10 +140,10 @@ and [caption checks](../checks/check_lint_captions.py).
 5. [Windows verification](milestones/1.0-instruction-tables.md) covers
    one rebuilt table, repeated headers, one list entry and a second export.
    Confirm the behavior with a representative work PC procedure.
-6. **Planned follow-up.** The [Section 4 trial](instruction-table-follow-up.md)
-   found a spacing blocker, misleading caption advice, lost manual breaks
-   and a continuation row treated as a heading. Verify content as well as
-   export success.
+6. ✅ [Section 4 regressions](milestones/1.0-section4.md) cover one-space
+   captions, mismatched labels and sequences, headerless continuations,
+   line breaks within bullets, typed substeps and mapped table styles.
+   On the work PC, check the list entries, page breaks and exceptions.
 
 ### CM/DM reference document
 

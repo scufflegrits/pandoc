@@ -70,8 +70,7 @@ sealed class References(string token,MainDocumentPart main,MainDocumentPart edit
         {
             var p=cell.Elements<Paragraph>().SingleOrDefault();
             if(p==null || !p.InnerText.StartsWith("- ")) continue;
-            var lines=string.Concat(p.Descendants().Select(e=>e is Break?"\n":e is Text t?t.Text:"")).Split('\n');
-            if(!lines.All(s=>s.StartsWith("- "))) continue;
+            var lines=string.Concat(p.Descendants().Select(e=>e is Break?"\n":e is Text t?t.Text:"")).Split("\n- ");
             if(bullet==0)
             {
                 if(cellDefinition==null)
@@ -83,9 +82,17 @@ sealed class References(string token,MainDocumentPart main,MainDocumentPart edit
                 bullet=++num;
                 AppendInstance(new NumberingInstance(new AbstractNumId {Val=cellDefinition??abs}){NumberID=bullet});
             }
-            foreach(var line in lines)
-                p.InsertBeforeSelf(new Paragraph(new ParagraphProperties(new ParagraphStyleId {Val=cellDefinition==null?"Normal":"PumpCellBullet"},new NumberingProperties(
-                    new NumberingLevelReference {Val=0},new NumberingId {Val=bullet})),new Run(new Text(line[2..]))));
+            foreach(var item in lines.Select((line,i)=>i==0 ? line[2..] : line))
+            {
+                var run=new Run();
+                foreach(var part in item.Split('\n'))
+                {
+                    if(run.HasChildren) run.Append(new Break());
+                    run.Append(new Text(part) {Space=SpaceProcessingModeValues.Preserve});
+                }
+                p.InsertBeforeSelf(new Paragraph(new ParagraphProperties(new ParagraphStyleId {Val=cellDefinition==null?"Normal":"PumpCellBullet"},
+                    new NumberingProperties(new NumberingLevelReference {Val=0},new NumberingId {Val=bullet})),run));
+            }
             p.Remove();
         }
         foreach(var n in imported)

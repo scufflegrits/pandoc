@@ -59,7 +59,7 @@ def fixture(path, case, size=2):
                 ET.SubElement(p, W+"bookmarkEnd", {W+"id":"851"})
             elif case == "line":
                 ET.SubElement(ET.SubElement(p, W+"r"), W+"br")
-            elif case != "blank":
+            elif case not in ("blank","bullets"):
                 ET.SubElement(ET.SubElement(p, W+"r"), W+"br", {W+"type":"page"})
             body[-1].addprevious(p)
             if case == "caption":
@@ -76,7 +76,7 @@ def fixture(path, case, size=2):
                 table.find(".//"+W+"gridCol").set(W+"w","2500")
             if case == "different":
                 table.findall(".//"+W+"t")[1].text = "Other"
-            if case == "no-header":
+            if case in ("no-header","bullets"):
                 table.remove(table.find(W+"tr"))
         row = deepcopy(template)
         values = row.findall(".//"+W+"t")
@@ -87,6 +87,22 @@ def fixture(path, case, size=2):
             props = row.find(".//"+W+"pPr")
             num = ET.SubElement(props,W+"numPr")
             ET.SubElement(num,W+"numId",{W+"val":"1"})
+        if case=="bullets" and n==size+1:
+            cell = row.findall(W+"tc")[1]
+            p = cell.find(W+"p")
+            props = p.find(W+"pPr")
+            if props is None:
+                props = ET.Element(W+"pPr")
+                p.insert(0, props)
+            num = ET.SubElement(props,W+"numPr")
+            ET.SubElement(num,W+"ilvl",{W+"val":"0"})
+            ET.SubElement(num,W+"numId",{W+"val":"1102"})
+            other = deepcopy(p)
+            other.find(".//"+W+"t").text = "Close panel"
+            cell.append(other)
+            r = p.find(W+"r")
+            ET.SubElement(r,W+"br")
+            ET.SubElement(r,W+"t").text = "Inspect valve"
         table.append(row)
     parts[DOC] = ET.tostring(tree)
     save(parts, path)
@@ -96,7 +112,7 @@ def test(cli, root):
     def execute(*args, codes=(0,)):
         result = invoke(cli, root, list(args))
         assert result.returncode in codes, (args, result.stdout, result.stderr)
-    for case in ["line","automatic","chain","uncaptioned","marked","page","blank","section","restart","width","bookmark","different","no-header","one","text","caption"]:
+    for case in ["no-header","bullets","line","automatic","chain","uncaptioned","marked","page","blank","section","restart","width","bookmark","different","one","text","caption"]:
         source = root/(case+".docx")
         fixture(source, case)
         original = source.read_bytes()
@@ -104,8 +120,8 @@ def test(cli, root):
         execute("lint",source,"--report",report,codes=(0,1))
         rows = json.loads(report.read_bytes())["findings"]
         codes = [r["code"] for r in rows if r["code"] in ("DOCX112","DOCX113","DOCX107")]
-        join = case in ("page","blank","line","chain","uncaptioned")
-        review = case in ("automatic","marked","section","restart","width","bookmark","different","no-header")
+        join = case in ("page","blank","line","chain","uncaptioned","no-header","bullets")
+        review = case in ("automatic","marked","section","restart","width","bookmark","different")
         expected = ["DOCX112"] if join else ["DOCX113"] if review else ["DOCX107"] if case=="text" else []
         if case=="chain":
             expected = ["DOCX112","DOCX112"]
@@ -150,6 +166,8 @@ def test(cli, root):
                 md.write_text(content, encoding="utf8")
             captions = int(case != "uncaptioned")
             assert content.count("Instruction")==1 and content.count("Spare parts")==captions
+            if case=="bullets":
+                assert "- Action 003<br>Inspect valve<br>- Close panel" in content, content
             end = 7 if case == "chain" else 5
             assert all(content.count(f"Action {n:03d}") == 1 for n in range(1,end))
             for cycle in range(2):
@@ -161,8 +179,15 @@ def test(cli, root):
                 assert len(tables)==1
                 tr = tables[0].findall(W+"tr")
                 assert tr[0].find(W+"trPr/"+W+"tblHeader") is not None
+                if case=="bullets":
+                    paras = tr[3].findall(W+"tc")[1].findall(W+"p")
+                    assert [text(p) for p in paras]==["Action 003Inspect valve","Close panel"]
+                    assert all(p.find(".//"+W+"numId") is not None for p in paras)
+                    assert all(p.find(".//"+W+"pStyle").get(W+"val")=="Compact" for p in paras)
+                    assert len(paras[0].findall(".//"+W+"br"))==1
+                    assert not paras[1].findall(".//"+W+"br")
                 assert [[text(c) for c in row.findall(W+"tc")] for row in tr] == [
-                    ["Step","Instruction"], *[[str(n), f"Action {n:03d}"] for n in range(1,end)]]
+                    ["Step","Instruction"], *[[str(n), f"Action {n:03d}"+("Inspect valveClose panel" if case=="bullets" and n==3 else "")] for n in range(1,end)]]
                 assert sum("Spare parts" in text(p) for p in body.findall(W+"p"))==captions
                 if cycle == 0:
                     project = root/(case+mode+"-repeat")

@@ -46,6 +46,21 @@ conversion rules. Locked tables stay protected. Inspect changed layouts
 before publishing. The [style map](../../docs/architecture/template-profiles.md#figure-captions-and-first-paragraphs)
 also controls the paragraph styles used for figure captions and body text.
 
+### Caption repair
+
+A live Table or Figure caption can have one or two spaces after its number.
+RoundTrip checks the text immediately after the sequence field. A pair of
+spaces later in the title cannot substitute for the separator. As elsewhere
+in Markdown, repeated spaces in ordinary prose can collapse to one.
+
+When a caption has a table below it or a picture above it, export uses
+that object to resolve a conflicting Table or Figure label and sequence.
+Check DOCX114 in the lint and export reports. Rebuild uses the mapped
+caption style. Refresh both lists and check references in Word.
+Between a picture and a table, review placement yourself. A conflicting
+label and sequence there needs correction in Word. Missing fields and
+uncertain appendix numbering can still block conversion.
+
 ### Split instruction tables
 
 A single table can span several pages in Word. If an author has split
@@ -62,15 +77,21 @@ The same checks run during single-file and split export.
   A separate table may need its own caption. Existing checks can block
   unsupported section layouts or protected content.
 
-Automatic repair requires matching column widths and header text, one
-recognizable Step column (for example, Step, Step No. or Step #), and
-consecutive positive integers in that column. A period or closing
-parenthesis after the number is allowed. The rows must have plain text
-in one paragraph per cell. Tables can be adjacent or separated by simple
-empty paragraphs, line breaks or page breaks. A separate caption or
-intervening prose stops the match. Section changes, merged cells, automatic
-numbering, drawings, links and bookmarks inside a candidate table prevent
-automatic joining.
+Automatic repair requires matching column widths, one recognizable Step
+column (Step, Step No. or Step #) and consecutive positive integers.
+A period or closing parenthesis after the number is allowed. The next
+table may repeat the same headings or begin with the next step. Export
+keeps that first data row. It removes only a matching header.
+
+Tables can be adjacent or separated by simple empty paragraphs, line
+breaks or page breaks. A second caption or intervening prose stops the
+match. Section changes, merged cells, automatic step numbers, drawings,
+links and bookmarks prevent automatic joining.
+
+Keep the exported bullet markers in instruction cells. For example,
+`- Open panel<br>Check seal<br>- Close panel` gives two bullets.
+Check seal starts on a new line inside the first bullet. Typed numbers
+remain text. Review manual numbers after moving instructions.
 
 For example, two tables containing steps 1–10 and 11–20 become one
 Markdown table with one header and steps 1–20. The original caption stays
