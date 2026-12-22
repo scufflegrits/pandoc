@@ -1,5 +1,7 @@
 # Word linter quick start for Windows
 
+Look up a code and its severity in the [Word linter reference](linter-reference.md).
+
 Run these PowerShell commands from the repository root. The included
 `tools\windows\RoundTrip.exe` reads a local DOCX without starting Word.
 You can run lint without installing Pandoc, Python or the .NET SDK.

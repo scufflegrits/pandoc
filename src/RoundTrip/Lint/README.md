@@ -100,6 +100,15 @@ For example, the synthetic pump document produced this finding.
 
 ## Rules and limits
 
+Use the [individual rule reference](../../../docs/linter-reference.md)
+for the meaning, owner, remedy and conversion impact of each finding.
+
+Maintainers edit [rules.tsv](rules.tsv), one row per code and severity.
+The tab-separated columns are code, severity, title, category, owner,
+explanation, action and conversion impact. From the repository root run
+`python checks/check_lint_catalog.py --write` to regenerate the guide.
+Run it without `--write` to check coverage and detect stale documentation.
+
 | Codes | Coverage |
 | --- | --- |
 | DOCX001–008 | Style definitions and configured mappings, explicit Roman front-matter boundary, empty body, unsupported blocks, locked-object conflicts, review markup, section topology and missing main chapters |

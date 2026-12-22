@@ -77,8 +77,8 @@ the Mac and Windows checks.
 Planned for Release 1.0. An author should be able to find and correct an
 issue without knowing what a rule code means. Deliver in this order.
 
-1. Generate `docs/linter-reference.md` from a shared catalog covering every
-   code, including cases where the same code has different outcomes.
+1. ✅ [Individual code reference](linter-reference.md) generated from the
+   shared catalog, including severity-specific outcomes.
 2. Show a plain-language title alongside each stable code.
 3. Make each code expandable in the offline HTML report. Use the same
    explanations as the reference guide.

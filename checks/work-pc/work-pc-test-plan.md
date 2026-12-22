@@ -86,6 +86,21 @@ the run's **local** folder. Avoid free text at the prompts.
 
 ## What to check
 
+### Approved cover and appendix decisions
+
+1. Compare each body and cover header and footer marking with its intended
+   value. Record legitimate differences separately from typos. The current
+   shared marking check can block final import. Keep the original wording.
+2. Compare every header document number and revision with the authoritative
+   cover values. Record any stale copies even when lint succeeds.
+3. Retain the original Sample B result. In a separate working copy, change
+   the disputed last level-one example to `Heading 1 Appendix A`. Keep its
+   text and title. Repeat both workflows in a fresh run and verify DOCX012
+   clears, DOCX024 no longer blocks export and both A2 captions and lists
+   refresh correctly.
+
+### Review the run
+
 | Test | Expected result |
 | --- | --- |
 | Control 01–05 | Package, help, split export, final check and final import succeed on the [synthetic Handbook](../../fixtures/modular/Handbook.docx). |

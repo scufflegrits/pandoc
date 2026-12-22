@@ -52,6 +52,21 @@ Synthetic documents passed two Word cycles per style profile on the Windows lab 
 
 ## Modular release checklist
 
+### Cover and appendix decisions
+
+Use disposable copies. Record each result separately, including unsupported
+cases. A shared marking in a test file cannot establish support for
+independent values.
+
+1. Use different body header, body footer, cover header and cover footer
+   values. Check each after a second Word save and export. Preserve the
+   separate designation block.
+2. Introduce a mismatched header identifier and revision. Check that lint
+   reports the discrepancy and that every rebuilt header matches the cover.
+3. Reproduce Sample B’s mismatch with a synthetic heading under Appendix A.
+   Correct only its style to `Heading 1 Appendix A`. Verify both exports,
+   both dependent captions under A2 and the refreshed lists.
+
 Use the [logged Phase 5B test plan](../checks/work-pc/work-pc-test-plan.md) for a complete run with one JSON record per test. The steps below are a manual reference.
 
 Run on the authorized Windows work PC only. Keep originals, copies, template
