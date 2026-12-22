@@ -23,15 +23,22 @@ try {
   // Exercise the generated filter against two rows and a changing search.
   const rows = ['pump', 'motor'].map(textContent => ({textContent, className: 'Warning'}));
   const group = {querySelectorAll: () => rows, querySelector: () => ({textContent: 'Procedure'})};
-  const search = {value: ''}, count = {};
+  const search = {value: ''}, count = {}, level = {textContent: 'All'};
   const document = {
-    querySelectorAll: tag => tag === 'details' ? [group] : [],
-    querySelector: tag => tag === 'input' ? search : {textContent: 'All'},
+    querySelectorAll: tag => tag === 'main > details' ? [group] : [],
+    querySelector: tag => tag === 'input' ? search : level,
     getElementById: () => count
   };
   runInNewContext(report.match(/<script>([\s\S]*?)<\/script>/)[1], {document});
   assert.equal(count.textContent, '2 findings shown');
   search.value = 'pump';
+  search.oninput();
+  assert.equal(count.textContent, '1 finding shown');
+  assert.equal(group.open, true);
+  level.textContent = 'Error';
+  search.oninput();
+  assert.equal(count.textContent, '0 findings shown');
+  level.textContent = 'Warning';
   search.oninput();
   assert.equal(count.textContent, '1 finding shown');
   search.value = 'missing';

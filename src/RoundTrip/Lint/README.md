@@ -84,7 +84,7 @@ a conflicting heading. Check the severity and next step together.
 For example, the synthetic pump document produced this finding.
 
 ```text
-[Warning DOCX106] 2 Equipment › 2.2 Layout / Paragraph 4
+[Warning DOCX106] Caption title is unfinished — 2 Equipment › 2.2 Layout / Paragraph 4
   Author decision | Author
   “Table 2‑3  [caption needed]”
   Caption title is unfinished.
@@ -172,22 +172,17 @@ bounded by two breaks. Breaks immediately before recognized appendix titles
 are handled separately. Check the appendix style mapping and the layout in
 Word before changing any breaks.
 
-## Planned report improvements
+## Offline report help
 
-The [Release 1.0 plan](../../../docs/roadmap.md#linter-reports-for-authors)
-adds an individual entry for every code. Until then, use the
-[rule summary](#rules-and-limits) and the next step in each finding.
+Select a finding title such as **Word comments detected (DOCX202)**
+or use Tab and Enter to expand the explanation. The location, issue,
+owner and immediate next step stay visible when help is collapsed.
+Use the search box to find a title, code, excerpt or help text.
 
-The planned report will lead with a title such as **Word comments detected
-(DOCX202)**. Expanding the code will explain what happened, why it matters,
-who should act, how to fix it in Word, whether conversion can proceed and
-what RoundTrip corrects automatically. Show the severity and category for
-the specific finding. For example, DOCX024 can be an automatic correction
-or a blocker depending on the appendix context.
-
-Generate the Markdown reference and embedded HTML help from the same rule
-catalog. Keep document excerpts in the local report. Preserve the code for
-searches, JSON consumers and support requests.
+The [individual reference](../../../docs/linter-reference.md) and HTML
+help use the same embedded rule catalog. No external files or network
+connection are needed to read a saved report. Each JSON finding includes
+a `title`. Keep using `code` and `severity` to identify an outcome in scripts.
 
 ### Acceptance checks
 

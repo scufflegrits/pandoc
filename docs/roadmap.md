@@ -79,13 +79,12 @@ issue without knowing what a rule code means. Deliver in this order.
 
 1. ✅ [Individual code reference](linter-reference.md) generated from the
    shared catalog, including severity-specific outcomes.
-2. Show a plain-language title alongside each stable code.
-3. Make each code expandable in the offline HTML report. Use the same
-   explanations as the reference guide.
+2. ✅ Plain-language titles appear alongside codes in all four outputs.
+3. ✅ Expandable offline HTML help uses the same catalog as the guide.
 4. Improve heading paths, excerpts and paragraph, table, row and cell
    descriptions. Clearly label inferred numbers.
 
-See the [report design and checks](../src/RoundTrip/Lint/README.md#planned-report-improvements).
+See the [report design and checks](../src/RoundTrip/Lint/README.md#offline-report-help).
 Word-assisted page numbers and layout checks follow Release 1.0.
 
 ### Review history cleanup

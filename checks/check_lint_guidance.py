@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
-from lxml import etree as ET
+from lxml import etree as ET, html as HTML
 from check_appendix_captions import fixture
 from check_assembly import ROOT, invoke
 from check_reconstruction import DOC, W, save
@@ -16,6 +16,10 @@ def check(cli, root, mode, expected):
     folder.mkdir()
     src = fixture(folder, "wrong" if mode == "wrong" else "normal")
     os.environ["ROUNDTRIP_STYLES"] = ""
+    if mode == "comments":
+        result = invoke(cli, folder, ["lint", src, "--annotate", "prior.docx"])
+        assert result.returncode == 0, result.stderr
+        src = folder/"prior.docx"
     if mode == "profile":
         profile = folder/"styles.json"
         profile.write_text('{"SupplementTitle":"MissingStyle"}')
@@ -31,12 +35,25 @@ def check(cli, root, mode, expected):
     before = src.read_bytes()
     result = invoke(cli, folder, ["lint", src, "--report", "review.json",
                                   "--report", "review.html", "--annotate", "review.docx"])
-    assert result.returncode == int(mode != "normal"), result.stderr
+    assert result.returncode == int(mode not in ("normal", "comments")), result.stderr
     assert before == src.read_bytes()
     findings = json.loads((folder/"review.json").read_bytes())["findings"]
     html = (folder/"review.html").read_text(encoding="utf8")
     with ZipFile(folder/"review.docx") as z:
         comments = "".join(ET.fromstring(z.read("word/comments.xml")).itertext())
+    catalog = {tuple(row[:2]): row[2:] for row in
+               (line.split("\t") for line in (ROOT/"src/RoundTrip/Lint/rules.tsv").read_text(encoding="utf8").splitlines())}
+    articles = HTML.fromstring(html).xpath("//article")
+    for row, article in zip(findings, articles, strict=True):
+        title, category, owner, why, fix, impact = catalog[row["code"], row["severity"]]
+        assert row.get("title") == title, row
+        assert (row["category"], row["owner"]) == (category, owner)
+        assert title in result.stdout and title in article.text_content()
+        if row["severity"] != "Info":
+            assert title in comments
+        summary = article.xpath("./details/summary")
+        assert len(summary) == 1 and row["code"] in summary[0].text_content()
+        assert all(s in article.xpath("./details")[0].text_content() for s in (why, fix, impact))
     for code, category, owner, action in expected:
         rows = [f for f in findings if f["code"] == code]
         assert rows, findings
@@ -55,6 +72,7 @@ if __name__ == "__main__":
     cli = [args.exe.resolve()] if args.exe else ["dotnet", ROOT/"src/RoundTrip/bin/Debug/net10.0/RoundTrip.dll"]
     with TemporaryDirectory() as temp:
         root = Path(temp).resolve()
+        check(cli, root, "comments", [("DOCX202", "Author decision", "Author", "archive")])
         check(cli, root, "normal", [("DOCX024", "Safe automatic correction", "RoundTrip", "Refresh")])
         check(cli, root, "wrong", [("DOCX012", "Author decision", "Author", "missing appendix title"),
                                    ("DOCX024", "Author decision", "Author", "numbered heading")])

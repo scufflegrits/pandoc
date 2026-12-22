@@ -45,7 +45,8 @@ $LASTEXITCODE
 $review.FullName
 ```
 
-1. Open `issues.html` in a browser. Search by heading, code or excerpt.
+1. Open `issues.html` in a browser. Select a finding title for help.
+   Search by heading, code or excerpt.
    Section numbers are inferred. Use the heading text and quoted passage
    to locate the issue. Standard lint does not calculate page numbers.
 2. Use `review.docx` to see the comments in context. Make corrections in
