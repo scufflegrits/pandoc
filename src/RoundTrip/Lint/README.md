@@ -1,5 +1,8 @@
 # Lint a Word document before conversion
 
+[Windows quick start and all lint options](../../../docs/linter-quick-start.md)
+includes a sample Word copy with comments and a command for all three outputs.
+
 Run `lint` on the source DOCX to find likely conversion problems while you can still correct them in Word. Each finding includes a rule ID, severity, heading path, location, excerpt, issue and suggested correction. The scanner reads the file with the Open XML SDK. It does not run Word or Pandoc, update fields, follow external links or edit the source.
 
 Use trusted local documents. This is a conversion review tool, not a security scanner. The reports contain document text. Store them and any annotated copies with the same care as the original.

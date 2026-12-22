@@ -1,0 +1,90 @@
+# Word linter quick start for Windows
+
+Run these PowerShell commands from the repository root. The included
+`tools\windows\RoundTrip.exe` reads a local DOCX without starting Word.
+You can run lint without installing Pandoc, Python or the .NET SDK.
+
+## Create a Word copy with comments
+
+Try the included sample first. This creates a fresh folder under your
+Windows temporary directory, so you can repeat the example.
+
+```powershell
+$lint = '.\tools\windows\RoundTrip.exe'
+$source = '.\tools\windows\pump.docx'
+$review = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+& $lint lint $source --annotate "$review\review.docx"
+$LASTEXITCODE
+$review.FullName
+```
+
+Expect exit code **0** and one warning, **DOCX201**, about tracked edits.
+Open `review.docx` in the printed folder. In Word, use **Review → Next
+Comment** to move between findings. The original stays unchanged.
+
+Errors and warnings at the same location share a comment. Informational
+findings appear in the reports only. A table comment points to the first
+paragraph of the table unless a specific cell is identified. A document-wide
+finding may point to the first available paragraph.
+
+## Check your own document and save all three outputs
+
+From the repository root, replace the example path with your own trusted
+DOCX. Save your edits in Word first. The command creates a fresh review
+folder beside the source. Keep the reports as private as the document.
+
+```powershell
+$lint = '.\tools\windows\RoundTrip.exe'
+$source = 'C:\PrivateReview\A\source.docx'
+$folder = Split-Path -Parent $source
+$review = New-Item -ItemType Directory -Path (Join-Path $folder ("review-" + [guid]::NewGuid()))
+& $lint lint $source --annotate "$review\review.docx" --report "$review\issues.html" --report "$review\issues.json"
+$LASTEXITCODE
+$review.FullName
+```
+
+1. Open `issues.html` in a browser. Search by heading, code or excerpt.
+   Section numbers are inferred. Use the heading text and quoted passage
+   to locate the issue. Standard lint does not calculate page numbers.
+2. Use `review.docx` to see the comments in context. Make corrections in
+   a separate working copy without diagnostic comments. Save it, point
+   `$source` to that copy and rerun the block.
+3. Keep `issues.json` for automated checks or troubleshooting. It includes
+   document excerpts. Share it only with authorized reviewers.
+
+## All lint options
+
+```text
+RoundTrip.exe lint source.docx [--report issues.html] [--report issues.json] [--annotate review.docx]
+RoundTrip.exe lint --help
+RoundTrip.exe lint -h
+```
+
+| Argument | Purpose |
+| --- | --- |
+| `source.docx` | Required first argument for a scan. Omit the output options for console results only. |
+| `--annotate review.docx` | Save a Word copy containing diagnostic comments. |
+| `--report issues.html` | Save a searchable, offline HTML report. |
+| `--report issues.json` | Save structured results. Repeat `--report` to request both formats. |
+| `--help` or `-h` | Print lint usage instead of scanning a document. |
+
+Use a different, unused filename for each output. The destination folder
+must already exist. A bare filename writes to the current directory.
+
+**Optional style map.** For a template with custom styles, set
+`$env:ROUNDTRIP_STYLES` to the full path of its `styles.json` before running
+lint. This setting applies to subsequent commands in the same PowerShell
+session. Use a fresh session for the sample or another template.
+See [template profiles](architecture/template-profiles.md).
+
+## Read the exit code
+
+| `$LASTEXITCODE` | What to do |
+| --- | --- |
+| 0 | No known blockers. Read warnings before converting. |
+| 1 | The scan found likely blockers. Open the requested reports, correct the issues and rerun lint. |
+| 2 | The command failed. Check the console message, input path, permissions and output names. |
+
+See the [linter guide](../src/RoundTrip/Lint/README.md) for rule groups,
+limitations and examples, or the [Windows guide](../tools/windows/README.md)
+for conversion commands.

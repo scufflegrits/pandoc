@@ -25,6 +25,10 @@ Choose a new filename each time. See [assembly limits](../../src/RoundTrip/READM
 
 ## Run from a checkout
 
+For a Word copy with diagnostic comments, see the
+[linter quick start and all lint options](../../docs/linter-quick-start.md).
+Its examples start at the repository root.
+
 Open PowerShell in the repository root. Run each block in the same window.
 Stop on any error or security prompt and record the message. Leave the
 computer's security settings unchanged.

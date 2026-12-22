@@ -42,6 +42,15 @@ checked-in outline alone cannot generate Word output. Use [split export](src/Rou
 
 ## Check a Word source first
 
+Start with the [Windows linter quick start](docs/linter-quick-start.md)
+for all lint options and a PowerShell example that saves Word comments,
+HTML and JSON together. To try just the annotated copy, run this from
+the repository root with a new output filename.
+
+```powershell
+.\tools\windows\RoundTrip.exe lint .\tools\windows\pump.docx --annotate "$env:TEMP\pump-review.docx"
+```
+
 Run `dotnet run --project src/RoundTrip -- lint source.docx --report issues.html` to locate likely conversion problems by heading and paragraph. The [linter guide](src/RoundTrip/Lint/README.md) covers JSON, Word review comments, exit codes and future Word automation.
 
 ## Try the sample
