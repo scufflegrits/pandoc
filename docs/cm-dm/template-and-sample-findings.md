@@ -7,8 +7,8 @@ Draft for review • 21 December 2026 • Work PC confirmation pending
 1. **Fix appendix navigation and numbering first.** Readers need to find
    an appendix by title and trust the table and figure references after
    Word updates fields. Test the changes together before releasing a template.
-2. **Ask the Sample B author to confirm the intended appendix.** Changing
-   the wrong heading could renumber two captions incorrectly.
+2. **Correct the last level-one example in Sample B.** Use the approved
+   Appendix A style and verify the two dependent captions.
 3. **Publish guidance for authors.** Specify the supported heading depth,
    preferred cover fields and styles for captions and body text. Include
    instructions for documents already in progress.
@@ -55,7 +55,7 @@ J has five and K–M have four. Authors who need deeper levels may borrow a
 different letter's style. CM/DM should either provide six throughout or
 document the limit. Test a deepest-level heading for numbering and nesting.
 
-## T3 · Appendix caption fields · Sample A confirmed, Sample B unresolved
+## T3 · Appendix caption fields · Sample A confirmed, Sample B correction approved
 
 In a working copy, use Alt+F9 to inspect a table and figure caption in the
 second appendix chapter. A chapter lookup using `STYLEREF 1 \s` can follow
@@ -73,24 +73,24 @@ of each kind and a second appendix chapter. Refresh twice, save, reopen
 and check numbering, cross-references and both lists. Sample A required
 two corrections. Check the template itself before distributing a fix.
 
-## B1 · Heading and appendix disagree · Author decision
+## B1 · Heading and appendix disagree · Correction approved
 
-Locate DOCX012 in Sample B's source review, then inspect the preceding
-appendix title and the heading style. If the section belongs to A, apply
-the corresponding A style at the same depth. If it starts B, insert the
-missing B title with the approved title style. Confirm intent before editing.
-Both exports stopped and DOCX024 deferred two caption fixes.
+The author confirmed that the last level-one example under Appendix A
+belongs to A. In a working copy, locate DOCX012 and change only that
+paragraph from `Heading 1 Appendix B` to `Heading 1 Appendix A`. Keep
+the text and existing Appendix A title. No Appendix B title is needed.
 
-The last level-one example explicitly names Appendix A but uses the B
-style. On a disposable copy, changing just that style to Appendix A let
-both workflows rebuild and survive two Word refreshes. This is the
-recommended correction pending author confirmation. Rerun review,
-both exports and the T3 checks after the author approves the change.
+The original mismatch blocked both exports and deferred two caption
+corrections (DOCX024). The approved style change passed both workflows
+and two Word refreshes on a VM copy. Repeat the review on the work PC,
+check both captions under A2 and verify the contents and lists. Keep the
+original for regression testing. Other ambiguous headings still need
+individual author review.
 
 ## A1 · Cover and style conventions · Confirmation requested
 
 Sample A uses a styled title, a table of identifiers and a marking block.
-Confirm which title and marking are authoritative and where they must repeat.
+Confirm the intended title style. Keep the designation block independent.
 Stable, named Word content controls would simplify future edits. Confirm
 the figure caption style used by the List of Figures and the preferred
 first paragraph, compact paragraph and table styles. Document these choices
@@ -98,18 +98,17 @@ for existing files. No template redesign is required to review them.
 
 ## A2 · Repeated identifiers and markings · Confirm on the work PC
 
-In Sample A the running header uses a different identifier placeholder
-from the cover table. The designation block heading and running markings
-also use different wording. A block label and a page marking may serve
-different purposes. Check the first page and each section's headers and
-footers, including the appendix. Ask CM/DM which values must agree. Link
-repeated values to a single approved source where appropriate. Change one
-test value in a copy, update fields and verify every occurrence in print
-preview. Do not infer an approved marking from a placeholder.
+Sample A uses different identifier placeholders in the header and cover
+table. The cover document number and revision are authoritative. Every
+corresponding header must match them. Change both values on a copy,
+refresh fields and check every header in print preview, including appendices.
 
-The VM review also found differences between the running headers and
-footers themselves. Check the spelling of each occurrence, especially the
-last footer. The [cover and appendix trials](../milestones/1.0-m5b7-cover.md)
+A header and footer on the same page can legitimately differ. The cover
+can also have separate markings. Compare each location with its own
+approved wording. Check spelling across equivalent footers, especially
+the last one. Do not infer an approved marking from a placeholder.
+
+The [cover and appendix trials](../milestones/1.0-m5b7-cover.md)
 used a synthetic value only to verify the conversion.
 
 ## Conversion findings for context

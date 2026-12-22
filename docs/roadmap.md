@@ -16,11 +16,11 @@ The reviewer [accepted all four visual checks](milestones/1.0-m5b7-layout.md#sam
 including the remaining spacing differences.
 The [cover and appendix trials](milestones/1.0-m5b7-cover.md) passed
 on disposable copies with consistent markings for A and a corrected
-heading style for B. Both original samples still need decisions.
+heading style for B. The author confirmed the Appendix A correction.
 
 **Next up** — [5B.8](phase-5b.md#implementation-and-acceptance) is the work
 PC review. Review the [CM/DM draft](cm-dm/template-and-sample-findings.md)
-and update it with the work PC results. Resolve open decisions before release.
+and update it with the work PC results. Verify the approved corrections before release.
 
 ## Release 1.0 progress
 
@@ -50,13 +50,19 @@ and update it with the work PC results. Resolve open decisions before release.
 
 ## What remains
 
-- **Sample B needs an author decision.** Should the heading use the style
-  for Appendix A, or should a missing Appendix B title precede it?
-  Two caption corrections depend on this choice. See DOCX012 and DOCX024.
-- **Sample A needs an approved marking.** The [cover mappings](architecture/template-profiles.md#styled-covers)
-  now extract title, document number and revision. Reconcile conflicting
-  header and footer markings before split final import. Confirm whether
-  the separate header identifier should match the cover.
+- **Sample A marking rules.** Headers and footers can differ on the
+  same page. The cover can have separate requirements. Plan tests for a
+  default marking with independent body and cover header/footer overrides.
+  Keep the designation block separate. The [current build](architecture/template-profiles.md#styled-covers)
+  still expects one value across mapped locations. Preserve legitimate
+  differences and flag conflicting copies within each location.
+- **Sample A identifiers.** The cover document number and revision must
+  always match their header copies. Add tests for linting mismatches,
+  rebuilding headers from cover values and verifying each occurrence.
+  The current build updates only the mapped cover cells.
+- **Sample B correction approved.** Apply `Heading 1 Appendix A` to the
+  disputed paragraph in a working copy. Check DOCX012, DOCX024 and both
+  captions after field refresh.
 - **5B.8** — Complete the [work PC checks](../checks/work-pc/work-pc-test-plan.md).
   Apply the [style mappings](architecture/template-profiles.md#figure-captions-and-first-paragraphs).
   Verify both workflows, refresh fields, inspect layout and compare fresh
@@ -85,8 +91,8 @@ Sample A and Sample B. Each entry should cover the following points.
 4. Status and supporting evidence. Flag uncertain causes for confirmation.
 
 Check appendix heading levels, contents entries and caption numbering
-after field refresh. Keep Sample B’s heading mismatch under author decisions
-until its cause is confirmed. Record RoundTrip defects and accepted visual
+after field refresh. Record the approved Sample B correction and its
+verification results. Record RoundTrip defects and accepted visual
 differences separately so CM/DM can see which changes belong in the template.
 
 ## Completed milestones
