@@ -8,6 +8,10 @@ See [how Pandoc, Lua and C# work together](src/RoundTrip/README.md#how-roundtrip
 
 Use the generated example for development. The converter accepts some tracked changes, removes body comments and splits merged data cells. Keep the original DOCX and review the [conversion limits](docs/tradeoffs.md) before editing.
 
+**Before sharing an export**, read [Comments and Track Changes](src/RoundTrip/README.md#comments-and-track-changes).
+The Markdown reflects supported edits and omits body comments. The saved
+Word snapshot still contains the original review history.
+
 ## Work with separate chapters
 
 After [setting up the Windows tools](tools/windows/README.md#run-from-a-checkout),

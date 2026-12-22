@@ -4,6 +4,18 @@ Run `lint` on the source DOCX to find likely conversion problems while you can s
 
 Use trusted local documents. This is a conversion review tool, not a security scanner. The reports contain document text. Store them and any annotated copies with the same care as the original.
 
+## Review history warnings
+
+| Code | What to review before export |
+| --- | --- |
+| DOCX201 | Supported tracked edits become accepted text. Reject unwanted edits in a Word working copy first. |
+| DOCX202 | Body comments are omitted from Markdown. Apply suggestions you want to keep before exporting. |
+
+Lint leaves the source unchanged. Export the working document, since an
+annotated lint copy also contains diagnostic comments. See
+[Comments and Track Changes](../README.md#comments-and-track-changes)
+for snapshot locations and current cleanup limits.
+
 ## Before splitting into chapters
 
 From `tools\windows`, run

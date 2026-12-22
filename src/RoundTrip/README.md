@@ -97,6 +97,50 @@ cautions, notes and tips.
 
 Use `lint source.docx` before export to find issues in the Word document. Use `check` after export to review Markdown. See the [linter README](Lint/README.md) for HTML, JSON and an optional annotated copy.
 
+## Comments and Track Changes
+
+The default policy for both single-file and split projects is to start
+Markdown from the accepted text. Keep the original Word file for review
+history. Use Git commits, diffs and pull request discussions for later
+reviews if your team uses version control. No extra switch or frontmatter
+setting is needed.
+
+### What happens today
+
+1. **Before export**, run the [source linter](Lint/README.md). Review
+   DOCX201 for tracked edits and DOCX202 for comments. Reject unwanted
+   changes and apply any useful suggestions on a working copy in Word.
+   Deleting a comment does not carry out the suggestion it contains.
+2. **During export**, RoundTrip works on a copy. It keeps inserted text
+   and move destinations, removes deleted text and move origins, and keeps
+   the current formatting for supported run and paragraph changes. It
+   removes body comment markers. Unsupported structural revisions can
+   stop export. Resolve those in Word and export to a fresh folder.
+3. **After export**, check `export-report.md` for body comment and revision
+   element counts. One redline can involve multiple elements. The counts
+   do not include a transcript of the review.
+4. **Before sharing a rebuilt DOCX**, inspect it in Word. Check comments,
+   revisions and the Track Changes setting, including front matter,
+   headers and footers. A successful `-Final` check does not yet certify
+   that all review data has been removed.
+
+The snapshot is an unchanged copy of the export input. Single-file projects
+store it at `source.docx`. Split projects store it at `.roundtrip/source.docx`.
+Keep the snapshot and checksum intact for reconstruction. Anyone who can
+read the snapshot can also read the original comments and deleted text.
+Review what you stage in Git or share with others, including hidden folders,
+lint reports and annotated copies.
+
+### Agreed final output policy
+
+The target is to accept all tracked changes, delete all comments and
+replies, and turn off Track Changes in the rebuilt document. Final
+verification must reopen the DOCX and check for remaining revisions,
+comments, associated reviewer metadata and enabled tracking across the
+document. Report any unresolved item and block final publication until
+it is resolved. [Whole-document cleanup and verification](../../docs/roadmap.md#review-history-cleanup)
+are still planned.
+
 ## Outline preview
 
 Run from the repository root. No snapshot, Word installation or Pandoc

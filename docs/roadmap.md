@@ -72,6 +72,27 @@ See the [implementation plan](modular-markdown.md#milestones-15) for the
 detailed sequence and the [testing strategy](testing-strategy.md) for
 the Mac and Windows checks.
 
+### Review history cleanup
+
+Complete the [agreed review policy](../src/RoundTrip/README.md#comments-and-track-changes)
+for both export workflows. Body cleanup exists today. Whole-document
+cleanup and final verification remain open.
+
+1. Start with synthetic cases containing revisions, deleted text, comment
+   threads and replies, resolved comments, and enabled tracking. Include
+   tables, front matter, headers, footers and notes. Keep an unchanged
+   control and a case with an unsupported structural edit.
+2. Check accepted text and removal counts against independent expectations.
+   Keep the original and snapshot byte-identical to the input. Preserve
+   document authorship and unrelated properties when removing reviewer data.
+3. Reopen the rebuilt package and verify no comments, revision markup,
+   associated reviewer metadata or active tracking remain. Report the
+   location of anything unresolved and block final output. Test that
+   deliberately retained review data fails verification.
+4. Confirm in desktop Word after saving and reopening. Check the Reviewing
+   Pane, comments and Track Changes setting. Repeat export and compare the
+   accepted content with the first export.
+
 ### Table and figure checks and split table repair
 
 Planned for work PC review. See the [author checklist](cm-dm/template-and-sample-findings.md#author-guidance-for-tables-and-figures).
