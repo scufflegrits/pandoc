@@ -102,12 +102,24 @@ sealed partial class SourceLint
     void InspectTable(Table t,OpenXmlElement[] nodes,int i)
     {
         var prior=Neighbor(nodes,i,-1);
+        var tableLocation=location;
+        var caption=prior is Paragraph && Visible(prior).StartsWith("Table ") ? " — "+Clip(Visible(prior)) : "";
+        location=tableLocation+caption;
         var rows=t.Elements<TableRow>().ToList();
         if(rows.Count>0) excerpt=string.Join(" | ",rows[0].Elements<TableCell>().Select(Visible));
         bool standard=headings.LastOrDefault() is {} heading && Regex.IsMatch(heading,@" (Referenced Documents|Definitions|Abbreviations|Revision Record)$");
         if(!standard && (prior is not Paragraph || !Visible(prior).StartsWith("Table ")))
             Warn("DOCX107","No recognized caption above this table.","Add a caption for a data table or confirm the intentional no-caption marker after export.");
-        if(t.Descendants<Table>().Any()) return;
+        if(t.Descendants<Table>().Any())
+        {
+            InspectReview(t.Descendants());
+            return;
+        }
+        // Preserve table-wide diagnostics outside the direct cell paragraphs
+        // visited below, including paragraphs inside content controls.
+        var direct = rows.SelectMany(r=>r.Elements<TableCell>())
+            .SelectMany(c=>c.Elements<Paragraph>()).ToHashSet();
+        InspectReview(t.Descendants().Where(e=>!e.Ancestors<Paragraph>().Any(direct.Contains)));
         int width=t.GetFirstChild<TableGrid>()?.ChildElements.Count??0;
         bool Full(TableRow row)=>width>1 && row.Elements<TableCell>().Count()==1 &&
             row.Descendants<GridSpan>().FirstOrDefault()?.Val?.Value==width;
@@ -115,7 +127,6 @@ sealed partial class SourceLint
         if(rows.Where((r,index)=>!markings || (index>0 && index<rows.Count-1))
             .Any(r=>r.Descendants<GridSpan>().Any(s=>s.Val?.Value>1) || r.Descendants<VerticalMerge>().Any()))
             Warn("DOCX108","Merged cells may be split and their contents repeated.","Check repeated values and totals after export. Matching full-width marking rows are handled separately.");
-        var tableLocation=location;
         int row=0;
         foreach(var tr in t.Elements<TableRow>())
         {
@@ -127,8 +138,9 @@ sealed partial class SourceLint
                 int n=0;
                 foreach(var p in cell.Elements<Paragraph>())
                 {
-                    location=$"{tableLocation}, row {row}, cell {col}, paragraph {++n}";
+                    location=$"{tableLocation}, row {row}, cell {col}, paragraph {++n}{caption}";
                     excerpt=Visible(p);
+                    InspectReview(p.Descendants());
                     Inspect(p,nodes,i,true);
                 }
             }

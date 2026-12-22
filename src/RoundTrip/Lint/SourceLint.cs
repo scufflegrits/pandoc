@@ -15,7 +15,8 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
     readonly List<string> headings=new();
     readonly int[] counters=new int[10];
     int block, paragraph, table;
-    string section="Document", location="Document", excerpt="", appendix="";
+    string section="Document", location="Document-wide", excerpt="", appendix="";
+    string appendixTitle="";
     Finding? empty;
     bool marked,hasChapter;
     readonly Dictionary<int,string> paths=new();
@@ -110,11 +111,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
                 Review.Accept([node.CloneNode(true)]);
             }
             catch(InvalidDataException ex) { Error("DOCX006",ex.Message,"Resolve tracked changes or isolate the object from fields, bookmarks and section breaks."); }
-            var names=node.Descendants().Select(x=>x.LocalName).ToHashSet();
-            if(names.Overlaps(["ins","del","moveFrom","moveTo","pPrChange","rPrChange"]))
-                Warn("DOCX201","Tracked edits will be accepted during export.","Review the edits in Word before converting.");
-            if(names.Overlaps(["commentReference","commentRangeStart","commentRangeEnd"]))
-                Warn("DOCX202","Body comments will be removed.","Resolve or archive the comments in Word.");
+            if(node is not Table) InspectReview(node.Descendants());
             if(node is Paragraph para) Inspect(para,blocks,i);
             if(node is Table t) InspectTable(t,blocks,i);
         }
@@ -135,7 +132,16 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
                 Error("DOCX007",$"Unsupported section layout. Interior breaks {sections.Count}, orientation {orientation}, following style {style}.","Check the SupplementTitle mapping in styles.json for breaks before appendix titles. The template supports zero or one interior landscape section.");
             }
         }
-        if(!hasChapter) findings.Add(new("Error","DOCX008","Document",0,"Body","","No chapter heading found.","Apply Heading 1 to at least one main chapter."));
+        if(!hasChapter) findings.Add(new("Error","DOCX008","Document",0,"Document-wide","","No chapter heading found.","Apply Heading 1 to at least one main chapter."));
+    }
+
+    void InspectReview(IEnumerable<OpenXmlElement> elements)
+    {
+        var names=elements.Select(x=>x.LocalName).ToHashSet();
+        if(names.Overlaps(["ins","del","moveFrom","moveTo","pPrChange","rPrChange"]))
+            Warn("DOCX201","Tracked edits will be accepted during export.","Review the edits in Word before converting.");
+        if(names.Overlaps(["commentReference","commentRangeStart","commentRangeEnd"]))
+            Warn("DOCX202","Body comments will be removed.","Resolve or archive the comments in Word.");
     }
 
     bool Marked(string text)=>marks.Any(m=>text.Contains("("+m+")"));
@@ -158,14 +164,12 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
             appendix=title.Success?title.Groups[1].Value:"?";
             headings.Clear();
             Array.Clear(counters);
-            section=Clip(excerpt);
+            appendixTitle=section=Clip(excerpt);
             if(!title.Success) Error("DOCX011","Unrecognized appendix title.","Use Appendix A – Title with the appendix title style.");
             return true;
         }
         int depth=int.Parse(hit.Groups[2].Value);
         string letter=hit.Groups[1].Value;
-        if(letter!="" && depth>6)
-            Error("DOCX016","Appendix heading exceeds six numbered levels.","Keep the original intact. Report the required heading depth to the developer.");
         if(depth==1 && letter=="") hasChapter=true;
         bool skipped=depth>headings.Count+1;
         while(headings.Count>=depth) headings.RemoveAt(headings.Count-1);
@@ -175,6 +179,9 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
         var number=letter+string.Join(".",counters.Skip(1).Take(depth));
         headings.Add(number+" "+Clip(excerpt));
         section=string.Join(" › ",headings);
+        if(appendixTitle!="" && letter!="") section=appendixTitle+" › "+section;
+        if(letter!="" && depth>6)
+            Error("DOCX016","Appendix heading exceeds six numbered levels.","Keep the original intact. Report the required heading depth to the developer.");
         if(skipped) Warn("DOCX101","Heading level "+depth+" skips a parent.","Apply the next consecutive heading level.");
         if(letter!=appendix) Error("DOCX012","Heading style does not match its appendix context.","Choose whether to apply the heading style for the current section or add the missing appendix title before this heading.");
         if(excerpt=="") Error("DOCX013","Empty heading.","Enter a heading title or remove its heading style.");

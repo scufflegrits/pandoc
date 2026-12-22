@@ -74,15 +74,16 @@ the Mac and Windows checks.
 
 ### Linter reports for authors
 
-Planned for Release 1.0. An author should be able to find and correct an
-issue without knowing what a rule code means. Deliver in this order.
+Release 1.0 reports help authors find and correct an issue without
+memorizing rule codes.
 
 1. ✅ [Individual code reference](linter-reference.md) generated from the
    shared catalog, including severity-specific outcomes.
 2. ✅ Plain-language titles appear alongside codes in all four outputs.
 3. ✅ Expandable offline HTML help uses the same catalog as the guide.
-4. Improve heading paths, excerpts and paragraph, table, row and cell
-   descriptions. Clearly label inferred numbers.
+4. ✅ [Location checks](../checks/check_lint_locations.py) cover repeated
+   headings, appendix titles and table captions, cell paragraphs and Word
+   comment anchors. Section numbers remain inferred.
 
 See the [report design and checks](../src/RoundTrip/Lint/README.md#offline-report-help).
 Word-assisted page numbers and layout checks follow Release 1.0.

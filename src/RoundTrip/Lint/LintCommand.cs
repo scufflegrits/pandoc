@@ -101,7 +101,7 @@ static class LintCommand
             var block=group.Key.Block==0?null:body.ChildElements[group.Key.Block-1];
             var p=block as Paragraph ?? block?.Descendants<Paragraph>().FirstOrDefault() ??
                 body.Descendants<Paragraph>().FirstOrDefault() ?? throw new InvalidDataException("No paragraph for review comments");
-            var cell=System.Text.RegularExpressions.Regex.Match(group.Key.Location,@"row (\d+), cell (\d+), paragraph (\d+)");
+            var cell=System.Text.RegularExpressions.Regex.Match(group.Key.Location,@"^Table \d+, row (\d+), cell (\d+), paragraph (\d+)");
             if(block is Table t && cell.Success)
                 p=t.Elements<TableRow>().ElementAt(int.Parse(cell.Groups[1].Value)-1)
                     .Elements<TableCell>().ElementAt(int.Parse(cell.Groups[2].Value)-1)

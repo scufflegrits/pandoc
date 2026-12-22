@@ -96,6 +96,14 @@ For example, the synthetic pump document produced this finding.
 3. If the author needs to edit the document, use a working copy. For a caption, keep the live number fields and edit the title. Save, close and lint again using fresh output names. Keep the annotated copy for review only.
 4. Run `export` on the corrected DOCX. Use `check` on the exported Markdown before import. Neither command runs lint implicitly. A clear lint report does not guarantee export, import or visual fidelity.
 
+For a tracked edit in a table, the report can show a location like
+`Appendix B – Parts › B1 Inventory / Table 1, row 2, cell 2, paragraph 2`.
+The table caption follows the coordinates when recognized. Look for the
+quoted text in that cell. If several sections have the same title, use
+the parent heading in the path to distinguish them. Document-wide findings
+have no single affected paragraph. Nested tables can have a whole-table
+location instead of a cell address.
+
 **Location conventions.** Heading numbers are inferred by counting recognized headings in document order. Actual Word numbering can differ after overrides or restarts. Heading titles and excerpts are the best search keys. Paragraph and table counts restart at each recognized heading. Paragraphs include blank and drawing paragraphs. Row, cell and cell-paragraph positions are one-based XML positions. Merged cells can make these differ from visual columns.
 
 ## Rules and limits
