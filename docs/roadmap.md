@@ -18,8 +18,12 @@ The [cover and appendix trials](milestones/1.0-m5b7-cover.md) passed
 on disposable copies with consistent markings for A and a corrected
 heading style for B. The author confirmed the Appendix A correction.
 
-**Next up** — [5B.8](phase-5b.md#implementation-and-acceptance) is the work
-PC review. Review the [CM/DM draft](cm-dm/template-and-sample-findings.md)
+[Instruction table repair](milestones/1.0-instruction-tables.md) passed
+the synthetic VM review. Work PC acceptance remains open.
+
+**Next up** — implement independent page markings, synchronize header
+identifiers with the cover and finish review history cleanup before the
+[5B.8 work PC review](phase-5b.md#implementation-and-acceptance). Review the [CM/DM draft](cm-dm/template-and-sample-findings.md)
 and update it with the work PC results. Verify the approved corrections before release.
 
 ## Release 1.0 progress
@@ -121,28 +125,16 @@ and [caption checks](../checks/check_lint_captions.py).
    report the current and expected styles (DOCX110 and DOCX111). Renamed
    and intentionally generic styles are covered. Verify both refreshed
    lists on the work PC.
-3. Warn about a possible detached continuation when two tables share a
-   column layout and show evidence such as repeated headings or continuing
-   step numbers. Test empty paragraphs, manual page breaks and section
-   breaks. Report both table locations and the observed separator. Offer
-   the continuation check before suggesting a second caption. A single
-   table flowing across pages and distinct captioned tables with matching
-   columns must pass.
-4. **Rejoin confirmed continuations during Word-to-Markdown export** in
-   both single-file and split projects. Work on the conversion copy before
-   Pandoc reads it. Keep one caption and one column header, remove only
-   verified duplicate headers and retain every instruction in order.
-   Preserve numbering, images, links, bookmarks and cross-references.
-   Report which tables were joined. Leave the source DOCX untouched.
-5. Matching widths or a missing caption alone cannot establish intent.
-   Automatically join clear continuations with compatible grids, matching
-   header rows, continuing step numbers and no independent second caption.
-   Ask for author confirmation when evidence is ambiguous. Flag section
-   changes that affect layout, headers, footers or numbering for resolution
-   before joining. Never silently discard section settings.
-6. Verify one Markdown table and one rebuilt Word table with repeating
-   header rows, one list entry when captioned and every step present once.
-   Check a second export after desktop Word repaginates the document.
+3. ✅ [Instruction table tests](../checks/check_split_tables.py) cover
+   normal tables, continuation headers, empty paragraphs, line and page
+   breaks, three-part procedures and ambiguous boundaries.
+4. ✅ [Both export workflows](../src/RoundTrip/README.md#split-instruction-tables)
+   join clear continuations on a copy (DOCX112). DOCX113 asks the author
+   to review ambiguous cases. Section breaks and protected content prevent
+   automatic repair.
+5. [Windows verification](milestones/1.0-instruction-tables.md) covers
+   one rebuilt table, repeated headers, one list entry and a second export.
+   Confirm the behavior with a representative work PC procedure.
 
 ### CM/DM reference document
 

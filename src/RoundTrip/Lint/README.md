@@ -126,6 +126,7 @@ Run it without `--write` to check coverage and detect stale documentation.
 | DOCX041–042 | Linked or missing image relationships |
 | DOCX101–109 | Heading gaps, possible typed numbers and references, empty standard sections, missing or unfinished captions, merged cells and boundary review |
 | DOCX110–111 | Recognized table or figure caption uses a different paragraph style from the local map |
+| DOCX112–113 | Automatic instruction table repair or possible continuation requiring review |
 | DOCX201–204 | Tracked edits, body comments, highlighting and possible missing portion marks |
 | DOCX301 | Objects expected to become locked placeholders |
 
@@ -156,6 +157,14 @@ For example, if the finding names Caption and recommends Caption - Figure,
 apply the recommended paragraph style to the existing caption. Keep its
 number fields. Refresh the entire list in Word and verify the entry.
 Lint cannot confirm rendered list membership.
+
+### Possible table continuations
+
+DOCX112 reports a [safe automatic join](../README.md#split-instruction-tables).
+DOCX113 asks the author to review the boundary. Both identify the original
+pair of body tables and the intervening break or paragraph. The finding
+points to the second table. Check the continuation before adding a second
+caption. Lint itself leaves the tables unchanged.
 
 ## Bookmark and section errors
 

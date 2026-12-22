@@ -100,6 +100,15 @@ the run's **local** folder. Avoid free text at the prompts.
    clears, DOCX024 no longer blocks export and both A2 captions and lists
    refresh correctly.
 
+### Multipage instructions
+
+For DOCX112, check the table pair in `export-report.md`. Verify one
+Markdown table, one heading row, all steps in order and one list entry
+if captioned. In Word, select the rebuilt table to confirm it spans
+the pages as one object. Verify the heading row repeats on later pages.
+For DOCX113, review the separator and both tables on a working copy
+before combining them. Record any changed section layout.
+
 ### Review the run
 
 | Test | Expected result |

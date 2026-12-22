@@ -51,6 +51,8 @@ Lint reads the source without editing it. Automatic actions happen during conver
 | [DOCX109](#docx109-warning) | Warning | Chapter may be excluded |
 | [DOCX110](#docx110-warning) | Warning | Table caption uses a different style |
 | [DOCX111](#docx111-warning) | Warning | Figure caption uses a different style |
+| [DOCX112](#docx112-warning) | Warning | Instruction tables will be joined |
+| [DOCX113](#docx113-warning) | Warning | Possible continuation needs review |
 | [DOCX201](#docx201-warning) | Warning | Tracked edits detected |
 | [DOCX202](#docx202-warning) | Warning | Word comments detected |
 | [DOCX203](#docx203-warning) | Warning | Highlighted text needs review |
@@ -466,6 +468,26 @@ The paragraph style differs from the template mapping. The List of Figures may o
 **What to do** — Apply the mapped Figure caption style to the paragraph. Keep the fields and bookmarks, then update the entire list.
 
 **Conversion** — Conversion can proceed. Check the rebuilt list after refreshing Word fields.
+
+## DOCX112 Warning
+
+**Instruction tables will be joined** · Safe automatic correction · RoundTrip
+
+Consecutive steps and matching columns and headings indicate one continuous procedure.
+
+**What to do** — Verify every step and the repeating header in the rebuilt document.
+
+**Conversion** — Export joins the rows on a copy and removes the repeated heading.
+
+## DOCX113 Warning
+
+**Possible continuation needs review** · Author decision · Author
+
+The adjacent instruction tables may belong together, but the boundary is ambiguous.
+
+**What to do** — Inspect both tables and the separator in Word. Preserve section settings and resolve the continuation before adding another caption.
+
+**Conversion** — No automatic join. Other conversion checks still apply.
 
 ## DOCX201 Warning
 

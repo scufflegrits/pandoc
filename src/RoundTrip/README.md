@@ -46,6 +46,39 @@ conversion rules. Locked tables stay protected. Inspect changed layouts
 before publishing. The [style map](../../docs/architecture/template-profiles.md#figure-captions-and-first-paragraphs)
 also controls the paragraph styles used for figure captions and body text.
 
+### Split instruction tables
+
+A single table can span several pages in Word. If an author has split
+one procedure into two or more tables for pagination, run `lint` first.
+The same checks run during single-file and split export.
+
+- **DOCX112** identifies a continuation that export joins automatically.
+  Check `export-report.md` for both original body table positions and the
+  separator. These positions count from the start of the editable body.
+  They are independent of Word caption numbers and local section counts.
+- **DOCX113** means review the boundary in Word. Check repeated headings,
+  step numbers and whether the tables describe the same procedure.
+  Resolve an ambiguous continuation on a working copy and export again.
+  A separate table may need its own caption. Existing checks can block
+  unsupported section layouts or protected content.
+
+Automatic repair requires matching column widths and header text, one
+recognizable Step column (for example, Step, Step No. or Step #), and
+consecutive positive integers in that column. A period or closing
+parenthesis after the number is allowed. The rows must have plain text
+in one paragraph per cell. Tables can be adjacent or separated by simple
+empty paragraphs, line breaks or page breaks. A separate caption or
+intervening prose stops the match. Section changes, merged cells, automatic
+numbering, drawings, links and bookmarks inside a candidate table prevent
+automatic joining.
+
+For example, two tables containing steps 1–10 and 11–20 become one
+Markdown table with one header and steps 1–20. The original caption stays
+with the first table. Export does not invent a missing caption. The source
+DOCX and snapshot stay unchanged. After rebuilding, check **Table Layout →
+Repeat Header Rows**, verify the step order across pages and update the
+List of Tables. A captioned procedure should appear once.
+
 ## How RoundTrip builds a Word document
 
 When you import Markdown, Pandoc reads the text and formatting. A Lua

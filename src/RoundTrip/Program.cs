@@ -135,6 +135,9 @@ try
             p.Descendants<PageNumberType>().Any(n=>n.Format?.Value==NumberFormatValues.LowerRoman));
         var blocks = body.ChildElements.SkipWhile(x=>x!=front).Skip(1)
             .Where(x=>x is not SectionProperties).ToArray();
+        var continuations=InstructionTables.Find(blocks).ToArray();
+        InstructionTables.Join(continuations);
+        blocks=blocks.Where(b=>b.Parent!=null).ToArray();
         var ranges=blocks.OfType<BookmarkEnd>().Select(e=>BodyBookmark.Read(body,blocks,e)).OfType<BodyBookmark>().ToList();
         foreach(var end in blocks.OfType<BookmarkEnd>()) end.Remove();
         blocks=blocks.Where(b=>b is not BookmarkEnd).ToArray();
@@ -149,6 +152,9 @@ try
         if (export)
         {
             File.WriteAllText(Path.Combine(folder,"export-report.md"),Review.Accept(blocks)+"\n"+string.Join("\n",locked.Keys.Select(k=>"- Locked "+k)));
+            foreach(var pair in continuations)
+                File.AppendAllText(Path.Combine(folder,"export-report.md"),
+                    "\n- "+(pair.Safe ? "DOCX112 Joined. " : "DOCX113 Review separately. ")+pair.Description);
             foreach(var correction in corrections)
                 File.AppendAllText(Path.Combine(folder,"export-report.md"),"\n- "+correction.Description);
             split?.ReadCover(doc, front, profile);

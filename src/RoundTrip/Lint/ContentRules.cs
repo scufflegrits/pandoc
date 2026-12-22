@@ -108,7 +108,7 @@ sealed partial class SourceLint
         if(excerpt.Contains("[caption needed]")) Warn("DOCX106","Caption title is unfinished.","Replace the placeholder with a descriptive title.");
     }
 
-    void InspectTable(Table t,OpenXmlElement[] nodes,int i)
+    void InspectTable(Table t,OpenXmlElement[] nodes,int i,InstructionTables.Boundary? boundary)
     {
         var prior=Neighbor(nodes,i,-1);
         var tableLocation=location;
@@ -117,7 +117,11 @@ sealed partial class SourceLint
         var rows=t.Elements<TableRow>().ToList();
         if(rows.Count>0) excerpt=string.Join(" | ",rows[0].Elements<TableCell>().Select(Visible));
         bool standard=headings.LastOrDefault() is {} heading && Regex.IsMatch(heading,@" (Referenced Documents|Definitions|Abbreviations|Revision Record)$");
-        if(!standard && (prior is not Paragraph || !Visible(prior).StartsWith("Table ")))
+        if(boundary is {Safe:true})
+            Warn("DOCX112",boundary.Description,"Export joins the steps. Verify one header and all rows after rebuilding.");
+        else if(boundary!=null)
+            Warn("DOCX113",boundary.Description,"Check whether the instructions continue. Resolve the boundary in Word before adding a caption.");
+        else if(!standard && (prior is not Paragraph || !Visible(prior).StartsWith("Table ")))
             Warn("DOCX107","No recognized caption above this table.","Add a caption for a data table or confirm the intentional no-caption marker after export.");
         if(t.Descendants<Table>().Any())
         {

@@ -146,6 +146,29 @@ result, repeatability, normalize, restructure, Word review and re-export
 as pass, fail or blocked, plus tool versions and relevant rule codes.
 Exclude paths, excerpts, screenshots, real identifiers and documents.
 
+## Multipage instruction table regression
+
+Use a development checkout with Python, lxml and Pandoc 3.13 on PATH.
+From the repository root in PowerShell 7, use a fresh review directory.
+
+```powershell
+$work = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+python checks/check_split_tables.py --exe .\tools\windows\RoundTrip.exe --review-dir $work
+if ($LASTEXITCODE) { throw 'Instruction table tests failed' }
+foreach ($mode in 'single','split') {
+    .\checks\Invoke-WordFieldReview.ps1 -Source "$work\long-$mode.docx" -Output "$work\$mode-word.docx" -Passes 2 -ReviewHandbook
+}
+```
+
+1. Compare each `*-word.docx.pdf` with `long.docx`. Expect steps 1 through
+   80 once each. Step 41 must follow 40 without a forced page break.
+2. Check that Step and Instruction repeat on each table page, the List of
+   Tables contains one entry and its link goes to the procedure.
+3. Export the Word-saved files into fresh folders in their respective
+   modes. Rebuild with `-Final`. Expect one table and no second join.
+   The [test](../checks/check_split_tables.py) also runs two rebuilds
+   without desktop Word on shorter cases.
+
 ## Repeatable Word COM field check
 
 Run [Invoke-WordFieldReview.ps1](../checks/Invoke-WordFieldReview.ps1) in PowerShell 7.4 or later from a signed-in Windows desktop with Word installed. For the offline kit, use the script beside RoundTrip.exe. The script is a separate check. The two-template runner still uses manual F9 for its visual review.

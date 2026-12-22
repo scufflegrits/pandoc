@@ -77,6 +77,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
             .Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries);
         marked=content.Any(b=>Marked(Visible(b)));
         captionReviews=AppendixCaption.Scan(content,Role,styles);
+        var boundaries=InstructionTables.Find(content).ToDictionary(pair=>pair.Second);
         var sections=new List<int>();
         for(int i=front+1;i<blocks.Length;i++)
         {
@@ -115,7 +116,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
             catch(InvalidDataException ex) { Error("DOCX006",ex.Message,"Resolve tracked changes or isolate the object from fields, bookmarks and section breaks."); }
             if(node is not Table) InspectReview(node.Descendants());
             if(node is Paragraph para) Inspect(para,blocks,i);
-            if(node is Table t) InspectTable(t,blocks,i);
+            if(node is Table t) InspectTable(t,blocks,i,boundaries.GetValueOrDefault(t));
         }
         FinishHeading();
         if(sections.Count!=0 && (sections.Count!=2 ||

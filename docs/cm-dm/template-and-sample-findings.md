@@ -133,11 +133,11 @@ the first table, remove any duplicate heading row and verify numbering,
 cell alignment, page layout and the next section. Keep separate tables
 when they represent different procedures.
 
-**Planned RoundTrip behavior.** Word-to-Markdown export will rejoin
-confirmed continuations into one table and record the repair in the export
+**RoundTrip behavior.** Word-to-Markdown export joins matching plain
+step tables (DOCX112) and records the repair in the export
 report. The original Word file stays unchanged. If the relationship is
 unclear or the break changes section settings, review the flagged boundary
-before combining the tables. See the [conversion plan](../roadmap.md#table-and-figure-checks-and-split-table-repair).
+before combining the tables (DOCX113). See the [repair criteria](../../src/RoundTrip/README.md#split-instruction-tables).
 
 ### Caption checklist
 
