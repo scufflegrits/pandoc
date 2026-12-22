@@ -171,6 +171,13 @@ try {
     Reject { Assert-Workflow $data restructure check } 'missing promotion'
     $data.changes+=@{kind='relocated';from='Chapters/start #3 (x.md)';to='Chapters/root #3 (x.md)'}
     Assert-Workflow $data restructure check
+    foreach($target in 'header_marking','footer_marking','cover_header_marking','cover_footer_marking') {
+        $data.changes[0].target=$target
+        Assert-Workflow $data restructure check
+    }
+    $data.changes[0].target='unmapped'
+    Reject { Assert-Workflow $data restructure check } 'unmapped setting'
+    $data.changes[0].target='revision'
     $data.operation='import'
     $data.metadata=@{Mode='restructure';Validation='draft'}
     Reject { Assert-Workflow $data restructure import } 'draft import'

@@ -11,6 +11,7 @@ static class Assembly
         IReadOnlyList<string?> singleIds, IReadOnlyList<RoundTrip.Outline.WordHeading>? headings = null)
     {
         var edited=draft.Document.Body!;
+        HashSet<Table> uncaptioned=[];
         var refs=new References(token,main,draft);
         string? marking=null;
         int sub=0, headingIndex=0;
@@ -143,7 +144,9 @@ static class Assembly
                     continue;
                 }
                 if(++i>=items.Length || items[i] is not Table plain) throw new InvalidDataException("Missing uncaptioned table");
-                output.Add(Styled(plain,"PumpReference"));
+                var referenceTable=Styled(plain,"PumpReference");
+                uncaptioned.Add(referenceTable);
+                output.Add(referenceTable);
                 continue;
             }
             else if (text==token+"BeginLandscapeSection" || text==token+"EndLandscapeSection")
@@ -218,16 +221,9 @@ static class Assembly
         locked.Insert(output);
         Sections.Rebuild(main,source,output);
         profile.Restore(output);
-        SourceTableLayout.Restore(source,output,locked);
+        SourceTableLayout.Restore(source,output,locked,uncaptioned);
         foreach (var node in source) node.Remove();
         Review.Notes(main,draft,output);
-        var comments=main.WordprocessingCommentsPart?.Comments;
-        if(comments!=null)
-        {
-            var retained=body.Descendants<CommentReference>().Select(c=>c.Id!.Value).ToHashSet();
-            foreach(var c in comments.Elements<Comment>().Where(c=>!retained.Contains(c.Id!.Value)).ToArray())
-                c.Remove();
-        }
         var end=body.Elements<SectionProperties>().Single();
         foreach (var node in output) body.InsertBefore(node,end);
         locked.Cleanup(main);

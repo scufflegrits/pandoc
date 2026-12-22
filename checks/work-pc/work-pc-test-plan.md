@@ -90,15 +90,31 @@ the run's **local** folder. Avoid free text at the prompts.
 ### Approved cover and appendix decisions
 
 1. Compare each body and cover header and footer marking with its intended
-   value. Record legitimate differences separately from typos. The current
-   shared marking check can block final import. Keep the original wording.
+   value. Review [the four locations](../../docs/architecture/template-profiles.md#independent-page-markings).
+   DOCX119 identifies conflicting copies in one group. Inspect each footer,
+   including copyright text. Preserve intentional differences and record
+   the source result before correcting a working copy.
 2. Compare every header document number and revision with the authoritative
-   cover values. Record any stale copies even when lint succeeds.
+   cover values. Map HeaderIdentifier for the combined number and revision
+   line. DOCX118 identifies stale copies. Verify every copy again after
+   field refresh, including the last appendix. Keep dates separate.
 3. Retain the original Sample B result. In a separate working copy, change
    the disputed last level-one example to `Heading 1 Appendix A`. Keep its
    text and title. Repeat both workflows in a fresh run and verify DOCX012
    clears, DOCX024 no longer blocks export and both A2 captions and lists
    refresh correctly.
+
+### Review history
+
+1. Inspect the original changes and comments. Reject unwanted edits and
+   apply any suggestions you intend to keep on a working copy.
+2. Compare `export-report.md` with the accepted text, including table cells,
+   headers, footers and notes. Keep the snapshot private.
+3. After saving each rebuilt copy, reopen it in Word. Choose **Review →
+   All Markup** and show all reviewers. Check the Reviewing Pane for zero
+   revisions, the Comments pane for no open or resolved threads, and
+   Track Changes for Off. Check the accepted wording in every story.
+   Record a failure if any review data remains.
 
 ### Multipage instructions
 
@@ -140,7 +156,7 @@ settings or change the source inventory to pass.
 **Restructure second.** At step 09 open the displayed document.md. Change
 mode from normalize to restructure. Under Chapters, promote one second-level
 section to a chapter by removing its two leading spaces. Keep IDs and links
-intact. Change a mapped cover value such as revision and preserve quoting.
+intact. Change a mapped value such as revision or an independent marking and preserve quoting.
 Record intended changes locally, save and close the editor. Both JSON
 reports must show a move to chapter level and a changed mapped setting.
 If there is no eligible subsection or mapped setting, enter blocked.

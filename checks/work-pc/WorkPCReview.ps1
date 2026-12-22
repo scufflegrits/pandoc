@@ -103,7 +103,8 @@ function Assert-Workflow($Data,$Mode,$Operation) {
             $_.kind -eq 'relocated' -and $_.from -match '^Chapters/(?!root )' -and $_.to -match '^Chapters/root '
         })
         $edits = @($Data.changes | Where-Object {
-            $_.kind -eq 'edited' -and $_.target -in 'revision','title','document_number','marking','cage_code' -and
+            $_.kind -eq 'edited' -and $_.target -in 'revision','title','document_number','marking','cage_code',
+                'header_marking','footer_marking','cover_header_marking','cover_footer_marking' -and
                 $_.before -cne $_.after -and $_.after
         })
         if (!$moves.Count -or !$edits.Count) { throw 'Expected chapter promotion and a mapped cover edit' }

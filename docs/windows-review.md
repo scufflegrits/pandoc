@@ -153,7 +153,7 @@ From the repository root in PowerShell 7, use a fresh review directory.
 
 ```powershell
 $work = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-foreach ($test in 'caption_identity','instruction_guidance','appendix_captions','lint_captions','visual_styles') {
+foreach ($test in 'uncaptioned_layout','caption_identity','instruction_guidance','appendix_captions','lint_captions','visual_styles') {
     python ".\checks\check_$test.py" --exe .\tools\windows\RoundTrip.exe
     if ($LASTEXITCODE) { throw "Failed $test" }
 }
@@ -172,6 +172,28 @@ foreach ($mode in 'single','split') {
    modes. Rebuild with `-Final`. Expect one table and no second join.
    The [test](../checks/check_split_tables.py) also runs two rebuilds
    without desktop Word on shorter cases.
+
+## Review history regression
+
+Use a fresh directory in a development checkout with lxml, Pandoc and
+desktop Word. The test creates synthetic comments, a resolved thread, a
+reply, tracked edits and an unchanged snapshot. It deliberately tries
+unsupported structure and retained review markup in both workflows.
+
+~~~powershell
+$work = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+python checks/check_review_cleanup.py --exe .\tools\windows\RoundTrip.exe --review-dir $work
+if ($LASTEXITCODE) { throw 'Review history test failed' }
+foreach ($mode in 'single','split') {
+    .\checks\Invoke-WordFieldReview.ps1 -Source "$work\$mode.docx" -Output "$work\$mode-word.docx" -Passes 2
+}
+~~~
+
+Reopen the two Word saves. Expect no comments or revisions and Track
+Changes off. Check Accepted10 in body text, Accepted20 in the table,
+Accepted30 before the body, Accepted40 in the header, Accepted50 in the
+footer and Accepted60 in a footnote. Export again in the same mode and
+verify the accepted text survives. Keep Word reports private.
 
 ## Repeatable Word COM field check
 

@@ -12,7 +12,7 @@ Use trusted local documents. This is a conversion review tool, not a security sc
 | Code | What to review before export |
 | --- | --- |
 | DOCX201 | Supported tracked edits become accepted text. Reject unwanted edits in a Word working copy first. |
-| DOCX202 | Body comments are omitted from Markdown. Apply suggestions you want to keep before exporting. |
+| DOCX202 | Comment threads are omitted from Markdown. Apply suggestions you want to keep before exporting. |
 
 Lint leaves the source unchanged. Export the working document, since an
 annotated lint copy also contains diagnostic comments. See

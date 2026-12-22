@@ -2,7 +2,7 @@
 
 [Roadmap](roadmap.md#milestone-5-breakdown) · [Template profiles](architecture/template-profiles.md) · [Work PC commands](../checks/work-pc/work-pc-test-plan.md)
 
-**In progress. Next step is 5B.8.** Keep the Windows executable the same
+**5B.8 is open.** See the [Windows lab rehearsal](milestones/1.0-m5b8-lab.md). Keep the Windows executable the same
 when a template changes only its style names. Use the existing local
 `styles.json` for 1.0. New profile formats, export filters and a settings
 screen remain future work.
@@ -20,7 +20,7 @@ levels, while the original exporter handled two. Both have two captions flagged
 for main chapter numbering. One sample repeats a heading title. The other
 uses a heading for a different appendix without a matching title.
 
-These are inspection results. Neither sample has passed the full round trip.
+These are inspection results. The inspection preceded the later lab corrections. Both original documents still need work PC acceptance.
 
 ## What success looks like
 

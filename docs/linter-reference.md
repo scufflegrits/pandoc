@@ -503,7 +503,7 @@ The Markdown reflects accepted edits, including deletions.
 
 **What to do** — Review revisions in a working copy and reject any unwanted changes before export.
 
-**Conversion** — Export accepts supported body edits. Unsupported structural changes can stop export.
+**Conversion** — Conversion accepts supported edits across document stories. Resolve unsupported structural changes in Word.
 
 ## DOCX202 Warning
 
@@ -513,7 +513,7 @@ Reviewer suggestions are omitted from Markdown.
 
 **What to do** — Read the comments and apply any needed changes to a working copy.
 
-**Conversion** — Export removes body comment markers. The saved source copy retains the original comments.
+**Conversion** — Rebuild removes comments and replies. The saved source copy retains the original comments.
 
 ## DOCX203 Warning
 

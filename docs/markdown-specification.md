@@ -122,6 +122,11 @@ The optional `cage_code` is text. Quote it to keep leading zeros. The example
 uses a dummy value. Omit the key to keep the source value. See the
 [cover rules](../src/RoundTrip/README.md#import-a-modular-handbook).
 
+For a styled cover, `marking` is the default. Use `header_marking`,
+`footer_marking`, `cover_header_marking` and `cover_footer_marking` only
+where the source has matching locations. See [independent page markings](architecture/template-profiles.md#independent-page-markings)
+before changing a default or override.
+
 Each file starts with one H1 such as `# Verification {#verification}`.
 The outline controls order. Indent by two spaces to nest a file. The
 file supplies its title. Link to it with `[Section](#verification)`.

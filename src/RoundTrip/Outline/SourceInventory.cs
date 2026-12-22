@@ -68,6 +68,8 @@ record SourceInventory(int FormatVersion, string SourceSha256, Dictionary<string
             {
                 using var package = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(
                     reader.ResolveFile(doc.File, doc), false);
+                // Match the accepted view used during export, in memory only.
+                Review.AcceptStories(package.MainDocumentPart!);
                 CoverProfile.Check(package, map, map.Settings);
             }
             catch (Exception e) when (e is InvalidDataException or DocumentFormat.OpenXml.Packaging.OpenXmlPackageException)

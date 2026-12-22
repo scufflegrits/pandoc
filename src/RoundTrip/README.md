@@ -41,8 +41,11 @@ reordering rows. For multi-paragraph cells, keep the exported
 match, import restores each paragraph and its own style. Ambiguous cells
 keep the generated formatting.
 
-New, uncaptioned, reshaped and vertically merged tables use the existing
-conversion rules. Locked tables stay protected. Inspect changed layouts
+For an uncaptioned reference table, RoundTrip reuses formatting only
+when the main heading path and cell text identify one table in each
+document and the grid shape still matches. A renamed heading, changed
+cell, duplicate match, merge or empty table can prevent reuse. Check
+these tables after editing. Locked tables stay protected. Inspect changed layouts
 before publishing. The [style map](../../docs/architecture/template-profiles.md#figure-captions-and-first-paragraphs)
 also controls the paragraph styles used for figure captions and body text.
 
@@ -165,18 +168,21 @@ setting is needed.
    DOCX201 for tracked edits and DOCX202 for comments. Reject unwanted
    changes and apply any useful suggestions on a working copy in Word.
    Deleting a comment does not carry out the suggestion it contains.
-2. **During export**, RoundTrip works on a copy. It keeps inserted text
-   and move destinations, removes deleted text and move origins, and keeps
-   the current formatting for supported run and paragraph changes. It
-   removes body comment markers. Unsupported structural revisions can
-   stop export. Resolve those in Word and export to a fresh folder.
-3. **After export**, check `export-report.md` for body comment and revision
-   element counts. One redline can involve multiple elements. The counts
-   do not include a transcript of the review.
-4. **Before sharing a rebuilt DOCX**, inspect it in Word. Check comments,
-   revisions and the Track Changes setting, including front matter,
-   headers and footers. A successful `-Final` check does not yet certify
-   that all review data has been removed.
+2. **During export and rebuild**, RoundTrip accepts supported inserted
+   and deleted text, moves and run or paragraph formatting changes on a
+   copy. It checks the body, front matter, tables, headers, footers,
+   footnotes and endnotes. It removes comment threads, replies and their
+   reviewer parts, and turns off Track Changes. It preserves the core
+   author property. Unsupported structural edits stop conversion.
+3. **After export**, check `export-report.md`. The counts include revision
+   elements across stories and comments including replies. One redline
+   may involve more than one element. No comment transcript is exported.
+4. **Before publication**, RoundTrip scans the saved package for leftover
+   review markup, review relationships and tracking. If verification fails,
+   check the named part in Word, resolve the issue on a working copy and
+   export again. Before distributing an output, reopen it in Word and
+   check Review, Comments and Track Changes. This check does not remove
+   unrelated document properties, embedded files or sensitive text.
 
 The snapshot is an unchanged copy of the export input. Single-file projects
 store it at `source.docx`. Split projects store it at `.roundtrip/source.docx`.
@@ -184,16 +190,6 @@ Keep the snapshot and checksum intact for reconstruction. Anyone who can
 read the snapshot can also read the original comments and deleted text.
 Review what you stage in Git or share with others, including hidden folders,
 lint reports and annotated copies.
-
-### Agreed final output policy
-
-The target is to accept all tracked changes, delete all comments and
-replies, and turn off Track Changes in the rebuilt document. Final
-verification must reopen the DOCX and check for remaining revisions,
-comments, associated reviewer metadata and enabled tracking across the
-document. Report any unresolved item and block final publication until
-it is resolved. [Whole-document cleanup and verification](../../docs/roadmap.md#review-history-cleanup)
-are still planned.
 
 ## Outline preview
 
@@ -538,10 +534,9 @@ notes are unsupported. The synthetic template defines its own data, reference,
 bullet, numbered and table bullet paragraph styles. Regenerate older fixtures
 to exercise them.
 
-The generator includes one tracked deletion and insertion. Export accepts
-body run edits on the working copy, removes body comment markers and writes
-counts to export-report.md. Front matter comes from the snapshot. Structural
-revisions and full comment metadata cleanup remain outside the tested cases.
+The generator includes one tracked deletion and insertion. See
+[Comments and Track Changes](#comments-and-track-changes) for the
+accepted view, review counts and final package checks.
 
 ## Locked objects
 

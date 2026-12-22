@@ -17,8 +17,14 @@ static class SourceTableLayout
             to.AddChild(property.CloneNode(true));
     }
 
-    public static void Restore(OpenXmlElement[] source, List<OpenXmlElement> output, Locked locked)
+    public static void Restore(OpenXmlElement[] source, List<OpenXmlElement> output, Locked locked, HashSet<Table> uncaptioned)
     {
+        // Reference tables have no caption ID. Require a unique match on both
+        // sides and identical heading paths and cells. Never pair by position.
+        var reference=ReferenceTables(source,t=>!locked.Contains(t));
+        foreach(var (identity,table) in ReferenceTables(output,uncaptioned.Contains))
+            if(reference.TryGetValue(identity,out var prior)) Restore(prior,table);
+
         var originals = source.OfType<Table>().Where(t => !locked.Contains(t) && Identity(t) != null)
             .GroupBy(Identity).Where(g => g.Count() == 1).ToDictionary(g => g.Key!, g => g.Single());
         for (int i = 1; i < output.Count; i++)
@@ -28,6 +34,39 @@ static class SourceTableLayout
                 Projection.Key(caption) is {} key && originals.TryGetValue(key, out var original))
                 Restore(original, table);
         }
+    }
+
+    static Dictionary<string,Table> ReferenceTables(IEnumerable<OpenXmlElement> blocks,Func<Table,bool> eligible)
+    {
+        var matches=new Dictionary<string,Table>();
+        HashSet<string> duplicates=[];
+        string?[] headings=new string?[6];
+        foreach(var block in blocks)
+        {
+            if(block is Paragraph p)
+            {
+                var style=p.ParagraphProperties?.ParagraphStyleId?.Val?.Value??"";
+                if(style=="SupplementTitle") Array.Clear(headings);
+                if(style.Length==8 && style.StartsWith("Heading") && style[7] is >= '1' and <= '6')
+                {
+                    int level=style[7]-'1';
+                    Array.Clear(headings,level,headings.Length-level);
+                    headings[level]=string.Concat(p.Descendants<Text>().Select(t=>t.Text));
+                }
+                continue;
+            }
+            if(block is not Table t || !eligible(t) || string.IsNullOrWhiteSpace(headings[0]) ||
+                t.Descendants<Table>().Any() || t.Descendants<GridSpan>().Any() ||
+                t.Descendants<VerticalMerge>().Any() ||
+                t.PreviousSibling() is Paragraph prior && CaptionEvidence.Read(prior)!=null) continue;
+            var cells=t.Descendants<TableCell>().Select(c=>string.Concat(c.Descendants<Text>().Select(x=>x.Text))).ToArray();
+            if(cells.All(string.IsNullOrWhiteSpace)) continue;
+            // XML text cannot contain these control characters.
+            string key=string.Join("\u001e",headings)+"\u001d"+string.Join("\u001f",cells);
+            if(!matches.TryAdd(key,t)) duplicates.Add(key);
+        }
+        foreach(var key in duplicates) matches.Remove(key);
+        return matches;
     }
 
     static void Restore(Table original, Table table)

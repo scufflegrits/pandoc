@@ -131,6 +131,7 @@ try
     using (var doc = WordprocessingDocument.Open(scratch,true))
     {
         var main = doc.MainDocumentPart!;
+        var review=Review.Clean(main);
         var body = main.Document.Body!;
         var front = body.Elements<W.Paragraph>().Last(p =>
             p.Descendants<PageNumberType>().Any(n=>n.Format?.Value==NumberFormatValues.LowerRoman));
@@ -153,7 +154,7 @@ try
             throw new InvalidDataException("DOCX024 Check appendix headings, mappings and caption fields before conversion.");
         if (export)
         {
-            File.WriteAllText(Path.Combine(folder,"export-report.md"),Review.Accept(blocks)+"\n"+string.Join("\n",locked.Keys.Select(k=>"- Locked "+k)));
+            File.WriteAllText(Path.Combine(folder,"export-report.md"),review+"\n"+string.Join("\n",locked.Keys.Select(k=>"- Locked "+k)));
             foreach(var pair in continuations)
                 File.AppendAllText(Path.Combine(folder,"export-report.md"),
                     "\n- "+(pair.Safe ? "DOCX112 Joined. " : "DOCX113 Review separately. ")+pair.Description);
@@ -220,6 +221,7 @@ try
             BodyBookmark.Restore(body,front,ranges);
         }
     }
+    Review.Verify(scratch);
     if (export)
     {
         ConvertFile(scratch,"-t",dialect,"--wrap=none","--extract-media=.","-o",markdown);

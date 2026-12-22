@@ -19,6 +19,14 @@ static class WordVerification
         var source = body.ChildElements
             .SkipWhile(x => x != front).Skip(1).Where(x => x is not SectionProperties).ToArray();
         var structural = new HashSet<DocumentFormat.OpenXml.OpenXmlElement>();
+        // Word cannot attach a section break to a table. Sections.Rebuild
+        // inserts a properties-only paragraph immediately before the appendix.
+        for(int i=1;i+1<source.Length;i++)
+            if(source[i-1] is Table && source[i] is Paragraph spacer && spacer.ChildElements.Count==1 &&
+               spacer.ParagraphProperties is {SectionProperties:not null} props && props.ChildElements.Count==1 &&
+               source[i+1] is Paragraph title &&
+               title.ParagraphProperties?.ParagraphStyleId?.Val?.Value==profile.Actual("SupplementTitle"))
+                structural.Add(spacer);
         foreach(var end in source.OfType<BookmarkEnd>())
         {
             if(BodyBookmark.Read(body,source,end)?.Boundary is not {} boundary) continue;

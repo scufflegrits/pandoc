@@ -7,28 +7,19 @@
 [Phase 5A passed](milestones/1.0-m5a.md). The Windows package, synthetic
 Word layouts, local logo replacement and performance checks passed in the lab.
 
-**Phase 5B is underway.** [5B.7 VM review complete](milestones/1.0-m5b7.md).
-Sample A passed single-file final import and split draft import with a trial
-profile. The [layout follow-up](milestones/1.0-m5b7-layout.md) restored all three
-figure entries, body indentation and the two reviewed table layouts.
-Both rebuilt drafts now have 11 pages, matching the original.
-The reviewer [accepted all four visual checks](milestones/1.0-m5b7-layout.md#sample-a-visual-acceptance),
-including the remaining spacing differences.
-The [cover and appendix trials](milestones/1.0-m5b7-cover.md) passed
-on disposable copies with consistent markings for A and a corrected
-heading style for B. The author confirmed the Appendix A correction.
-
-[Instruction table repair](milestones/1.0-instruction-tables.md) and the
-[Section 4 follow-up](milestones/1.0-section4.md) passed synthetic Windows
-checks. Both workflows preserved all 80 steps through Word field refresh
-and re-export. Work PC acceptance remains open.
-
+**5B.8 is open.** The [5B.7 lab review](milestones/1.0-m5b7.md),
+[layout corrections](milestones/1.0-m5b7-layout.md),
+[cover and appendix trials](milestones/1.0-m5b7-cover.md),
+[instruction table repair](milestones/1.0-instruction-tables.md) and
+[Section 4 follow-up](milestones/1.0-section4.md) are documented.
 [Independent markings and header identifiers](milestones/1.0-page-settings.md)
-passed lab checks on disposable copies of both samples.
+and [review cleanup](milestones/1.0-review-cleanup.md) passed lab checks.
 
-**Next up** — Finish whole-document review cleanup before the
-[5B.8 work PC review](phase-5b.md#implementation-and-acceptance). Review the [CM/DM draft](cm-dm/template-and-sample-findings.md)
-and update it with the work PC results. Verify the approved corrections before release.
+**Next up** — Complete the [work PC acceptance run](../checks/work-pc/work-pc-test-plan.md)
+on authorized copies of both real documents. Compare with the
+[lab rehearsal](milestones/1.0-m5b8-lab.md), record the manual checks
+and update the [CM/DM draft](cm-dm/template-and-sample-findings.md)
+before release.
 
 ## Release 1.0 progress
 
@@ -55,8 +46,8 @@ and update it with the work PC results. Verify the approved corrections before r
 | [5B.7](milestones/1.0-m5b7.md) | Verify both workflows on the Windows VM | Review complete with open findings |
 | [Section 4](milestones/1.0-section4.md) | Correct caption advice and preserve instruction rows and bullets | ✅ Synthetic review passed |
 | [Markings and identifiers](milestones/1.0-page-settings.md) | Keep independent markings and synchronize header identifiers | ✅ Lab checks passed |
-| [Review cleanup](#review-history-cleanup) | Accept supported edits and verify the entire package | ⏭️ Next |
-| [5B.8](phase-5b.md) | Repeat both workflows on the work PC | Pending |
+| [Review cleanup](milestones/1.0-review-cleanup.md) | Accept supported edits and verify the saved package | ✅ Lab checks passed |
+| [5B.8](phase-5b.md) | Repeat both workflows on the work PC | ⏭️ [Lab rehearsal](milestones/1.0-m5b8-lab.md) · Work PC pending |
 | [5B.8 deliverable](#cmdm-reference-document) | Prepare a prioritized outline of template and sample issues for CM/DM | Draft ready |
 
 ## What remains
@@ -96,24 +87,11 @@ Word-assisted page numbers and layout checks follow Release 1.0.
 
 ### Review history cleanup
 
-Complete the [agreed review policy](../src/RoundTrip/README.md#comments-and-track-changes)
-for both export workflows. Body cleanup exists today. Whole-document
-cleanup and final verification remain open.
-
-1. Start with synthetic cases containing revisions, deleted text, comment
-   threads and replies, resolved comments, and enabled tracking. Include
-   tables, front matter, headers, footers and notes. Keep an unchanged
-   control and a case with an unsupported structural edit.
-2. Check accepted text and removal counts against independent expectations.
-   Keep the original and snapshot byte-identical to the input. Preserve
-   document authorship and unrelated properties when removing reviewer data.
-3. Reopen the rebuilt package and verify no comments, revision markup,
-   associated reviewer metadata or active tracking remain. Report the
-   location of anything unresolved and block final output. Test that
-   deliberately retained review data fails verification.
-4. Confirm in desktop Word after saving and reopening. Check the Reviewing
-   Pane, comments and Track Changes setting. Repeat export and compare the
-   accepted content with the first export.
+Both workflows apply the [review policy](../src/RoundTrip/README.md#comments-and-track-changes).
+The [cleanup report](milestones/1.0-review-cleanup.md) records the test
+results and refusal cases. On the work PC, confirm accepted wording and
+check the Reviewing Pane, comments and tracking after reopening in Word.
+The source snapshot still contains the original review history.
 
 ### Table and figure checks and split table repair
 
