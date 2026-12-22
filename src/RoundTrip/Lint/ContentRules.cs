@@ -92,6 +92,15 @@ sealed partial class SourceLint
             else Warn("DOCX024",$"Chapter numbering will be replaced with appendix section {review.Section} on rebuild.",
                 "Refresh the caption and its references in Word and verify the displayed number.");
         }
+        if(kind!="" && captionStyles.TryGetValue(kind+"Caption",out var expected) && Id(p)!=expected)
+        {
+            string Display(string id)=>styles.GetValueOrDefault(id)?.StyleName?.Val?.Value ?? id;
+            var actual=Id(p)=="" ? "default paragraph style" : Display(Id(p));
+            var issue=$"{kind} caption uses '{actual}'. A style-based list may omit it.";
+            var fix=$"Apply '{Display(expected)}' to this paragraph. Preserve the number fields and refresh the list in Word.";
+            if(kind=="Table") Warn("DOCX110",issue,fix);
+            else Warn("DOCX111",issue,fix);
+        }
         if(kind=="Table" && after is not Table)
             Error("DOCX025","Table caption has no table below it.","Place the caption immediately above its table.");
         if(kind=="Figure" && !Picture(before))

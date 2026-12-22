@@ -125,6 +125,7 @@ Run it without `--write` to check coverage and detect stale documentation.
 | DOCX031–037 | Broken hyperlink relationships, unsupported link schemes, missing bookmarks, unclosed or unsupported fields |
 | DOCX041–042 | Linked or missing image relationships |
 | DOCX101–109 | Heading gaps, possible typed numbers and references, empty standard sections, missing or unfinished captions, merged cells and boundary review |
+| DOCX110–111 | Recognized table or figure caption uses a different paragraph style from the local map |
 | DOCX201–204 | Tracked edits, body comments, highlighting and possible missing portion marks |
 | DOCX301 | Objects expected to become locked placeholders |
 
@@ -141,6 +142,20 @@ The portion check activates when configured marks appear in the body. Set `ROUND
 The scanner targets the converter's main-body conventions and optional style aliases. It cannot infer every custom heading style or inspect every story in a DOCX. It does not evaluate live fields, calculate page numbers, compare all style definitions, validate every package relationship or resolve visually overlapping shapes. Stored results may be stale. A heuristic warning can be intentional. No automatic fixes are applied.
 
 JSON uses camelCase with `document`, `status`, `summary`, `errors`, `warnings`, `info` and `findings`. Each finding has `severity`, `code`, `category`, `owner`, `section`, `block`, `location`, `excerpt`, `issue` and `fix`. Block is the one-based direct child index in the main Word body, including front matter. Zero denotes a document-wide issue. Re-scan after editing because positions can change.
+
+## Captions and lists
+
+Check DOCX107 for a table missing its caption above and DOCX105 for a
+picture missing its caption below. Check whether a table continues a prior
+procedure or a picture is decorative before adding a caption.
+
+For an existing caption, set the [caption style IDs](../../../docs/architecture/template-profiles.md#figure-captions-and-first-paragraphs)
+in the local map. DOCX110 checks `TableCaption` and DOCX111 checks
+`FigureCaption`. A missing role disables the corresponding style check.
+For example, if the finding names Caption and recommends Caption - Figure,
+apply the recommended paragraph style to the existing caption. Keep its
+number fields. Refresh the entire list in Word and verify the entry.
+Lint cannot confirm rendered list membership.
 
 ## Bookmark and section errors
 

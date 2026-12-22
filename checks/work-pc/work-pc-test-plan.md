@@ -52,7 +52,8 @@ for levels 2 through 6. After running, open `local/A/lint.json` and
 `mappingCount` against the expected map size, even when lint fails.
 These details stay in local output. DOCX002 means the map needs attention.
 
-For a style-based List of Figures or an indented first paragraph,
+For style-based lists, map both `TableCaption` and `FigureCaption` to
+the paragraph styles used in this template. For these roles and indented first paragraphs,
 verify [the corresponding style IDs](../../docs/architecture/template-profiles.md#figure-captions-and-first-paragraphs).
 Compare table widths, header rules and column alignment in Word after
 refresh. A zero error count alone cannot establish the correct layout.

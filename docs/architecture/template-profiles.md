@@ -57,13 +57,16 @@ source checks require valid mappings. See the [profile tests](../../fixtures/mod
 ## Figure captions and first paragraphs
 
 If a refreshed List of Figures is empty, check the style named by the Word
-list field. Map `FigureCaption` to that paragraph style's ID. To restore
+list field. Map `FigureCaption` to that paragraph style's ID. For the
+List of Tables, map `TableCaption` to the table caption paragraph style.
+These roles control caption style warnings and reconstruction. To restore
 indentation below headings, map `FirstParagraph` to the body paragraph
 style used in the source. Merge these example entries into the local map.
 
 ```json
 {
   "FigureCaption": "ExamplePictureTitle",
+  "TableCaption": "ExampleTableTitle",
   "FirstParagraph": "ExampleIndentedBody"
 }
 ```

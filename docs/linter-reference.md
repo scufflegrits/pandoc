@@ -49,6 +49,8 @@ Lint reads the source without editing it. Automatic actions happen during conver
 | [DOCX107](#docx107-warning) | Warning | Table caption may be missing |
 | [DOCX108](#docx108-warning) | Warning | Table contains merged cells |
 | [DOCX109](#docx109-warning) | Warning | Chapter may be excluded |
+| [DOCX110](#docx110-warning) | Warning | Table caption uses a different style |
+| [DOCX111](#docx111-warning) | Warning | Figure caption uses a different style |
 | [DOCX201](#docx201-warning) | Warning | Tracked edits detected |
 | [DOCX202](#docx202-warning) | Warning | Word comments detected |
 | [DOCX203](#docx203-warning) | Warning | Highlighted text needs review |
@@ -444,6 +446,26 @@ A chapter appears before the last Roman-numbered boundary.
 **What to do** — Check section numbering and compare the first exported chapter with the source.
 
 **Conversion** — Review before proceeding. No automatic correction.
+
+## DOCX110 Warning
+
+**Table caption uses a different style** · Author decision · Author
+
+The paragraph style differs from the template mapping. The List of Tables may omit this entry.
+
+**What to do** — Apply the mapped Table caption style to the paragraph. Keep the fields and bookmarks, then update the entire list.
+
+**Conversion** — Conversion can proceed. Check the rebuilt list after refreshing Word fields.
+
+## DOCX111 Warning
+
+**Figure caption uses a different style** · Author decision · Author
+
+The paragraph style differs from the template mapping. The List of Figures may omit this entry.
+
+**What to do** — Apply the mapped Figure caption style to the paragraph. Keep the fields and bookmarks, then update the entire list.
+
+**Conversion** — Conversion can proceed. Check the rebuilt list after refreshing Word fields.
 
 ## DOCX201 Warning
 

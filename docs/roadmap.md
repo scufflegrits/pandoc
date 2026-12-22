@@ -85,7 +85,8 @@ memorizing rule codes.
    headings, appendix titles and table captions, cell paragraphs and Word
    comment anchors. Section numbers remain inferred.
 
-See the [report design and checks](../src/RoundTrip/Lint/README.md#offline-report-help).
+See the [Windows results](milestones/1.0-linter-reports.md) and
+[report design and checks](../src/RoundTrip/Lint/README.md#offline-report-help).
 Word-assisted page numbers and layout checks follow Release 1.0.
 
 ### Review history cleanup
@@ -111,16 +112,15 @@ cleanup and final verification remain open.
 
 ### Table and figure checks and split table repair
 
-Planned for work PC review. See the [author checklist](cm-dm/template-and-sample-findings.md#author-guidance-for-tables-and-figures).
-Start with synthetic tests for all five observations.
+See the [author checklist](cm-dm/template-and-sample-findings.md#author-guidance-for-tables-and-figures)
+and [caption checks](../checks/check_lint_captions.py).
 
-1. Test the existing missing-caption warnings for tables (DOCX107) and
-   figures (DOCX105). Include intentionally uncaptioned tables and decorative
-   graphics as controls. Confirm warnings identify the section and object.
-2. Check table and figure caption paragraph styles independently of live
-   fields. Use the mapped TableCaption and FigureCaption roles. Report the
-   actual and expected style names. Test renamed styles and templates that
-   legitimately use Caption. Verify both lists after a Word refresh.
+1. ✅ Missing table and figure caption warnings (DOCX107 and DOCX105)
+   tested with a standard section and a decorative cover image as controls.
+2. ✅ [Mapped caption checks](../src/RoundTrip/Lint/README.md#captions-and-lists)
+   report the current and expected styles (DOCX110 and DOCX111). Renamed
+   and intentionally generic styles are covered. Verify both refreshed
+   lists on the work PC.
 3. Warn about a possible detached continuation when two tables share a
    column layout and show evidence such as repeated headings or continuing
    step numbers. Test empty paragraphs, manual page breaks and section
