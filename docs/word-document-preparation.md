@@ -10,13 +10,14 @@ only after testing those possibilities.
 
 ## Resume here
 
-Start with **P0.1** in the [diagnostic plan](#diagnostic-plan). Build
-synthetic regression cases before changing any linter rules. The two lint
-summaries are reconciled. The author explicitly selected **all eight**
+**Next up — P0.2.** The [P0.1 baseline](milestones/preparation-p0-1.md)
+reproduced 11 missing explanations across 18 synthetic controls on macOS
+and Windows. Start with the image-only and image-plus-field tables in the
+[diagnostic plan](#diagnostic-plan). The two lint summaries are reconciled. The author explicitly selected **all eight**
 preparation operations on a large software installation procedure (SIP).
 Markdown export of the prepared copy has not been attempted. Neither content
 preservation nor repeatability has been verified. No further manual review
-is required to start the synthetic tests.
+is required to begin P0.2.
 
 ## Results reported by the author
 
@@ -223,7 +224,7 @@ The standard linter should run without desktop Word.
 
 | Stage | Work and evidence needed |
 | --- | --- |
-| P0.1 | Create synthetic cases from the observations above. Record passing controls and failing diagnostic expectations separately. |
+| [P0.1](milestones/preparation-p0-1.md) | Baseline complete. Passing controls and failing diagnostic expectations are recorded separately. |
 | P0.2 | Explain DOCX006. Identify why the object is protected, each conflict and its location. Report embedded images and nested tables without treating their presence alone as a defect. |
 | P0.3 | Explain DOCX021 by label, field order, sequence and title. For DOCX025 identify intervening content or duplicate captions. |
 | P0.4 | Explain DOCX007 with section geometry, break type, orientation and nearby heading. Count landscape sections independently of rendered pages. |

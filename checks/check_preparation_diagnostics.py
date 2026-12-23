@@ -1,0 +1,195 @@
+"""P0.1 synthetic SIP controls. --targets also checks diagnostic improvements."""
+import argparse
+from copy import deepcopy
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from lxml import etree as E
+
+from check_assembly import ROOT, invoke, require
+from check_appendix_captions import complex_field
+from check_reconstruction import DOC, W, field, run, save, text
+
+
+def para(style, value=""):
+    p = E.Element(W+"p")
+    E.SubElement(E.SubElement(p, W+"pPr"), W+"pStyle", {W+"val": style})
+    if value:
+        run(p, value)
+    return p
+
+
+def caption(chapter, number, title, variant=""):
+    p = para("Caption", "Table ")
+    if variant == "typed":
+        run(p, str(chapter))
+    else:
+        field(p, r"STYLEREF 1 \s", str(chapter))
+    run(p, "-")
+    field(p, r"SEQ Table \* ARABIC \s 1", str(number))
+    if variant == "extra":
+        field(p, "REF Rt_tbl_parts", "1")
+    if title:
+        run(p, "  "+title)
+    for f in list(p.iter(W+"fldSimple")):
+        complex_field(f)
+    return p
+
+
+def fixture(name, path):
+    with ZipFile(ROOT/"fixtures/modular/Handbook.docx") as z:
+        parts = {key: z.read(key) for key in z.namelist()}
+    tree = E.fromstring(parts[DOC])
+    body = tree[0]
+    image, target, table = body[10], body[18], body[25]
+    require(image.find(".//"+W+"drawing") is not None and "Seal" in text(table), "Handbook drift")
+    if name in ("commands", "image", "field", "bookmark", "nested"):
+        cells = table.findall(W+"tr")[1].findall(W+"tc")
+        for literal in (r"cd \\<HOST>\Kit", r".\Setup.ps1", "https://example.invalid/<SITE>"):
+            cells[0].append(para("Normal", literal))
+        if name == "nested":
+            cells[0].append(deepcopy(table))
+            cells[0].append(para("Normal"))
+        elif name != "commands":
+            picture = para("Normal")
+            picture.append(deepcopy(next(r for r in image.iter(W+"r") if r.find(W+"drawing") is not None)))
+            picture.find(".//{*}docPr").set("id", "501")
+            cells[0].append(picture)
+        other = cells[1].find(W+"p")
+        if name in ("field", "nested"):
+            field(other, "REF Rt_tbl_parts", "B1-1")
+        if name == "bookmark":
+            E.SubElement(other, W+"bookmarkStart", {W+"name": "Rt_step", W+"id": "502"})
+            run(other, "Step")
+            E.SubElement(other, W+"bookmarkEnd", {W+"id": "502"})
+    elif name in ("restart", "blank", "duplicate", "typed", "extra", "untitled"):
+        before = body[19]
+        # Insert all preceding captions so the chapter transition is real.
+        for i in range(1, 18):
+            before.addprevious(caption(3, i, "Parts"))
+            before.addprevious(deepcopy(table))
+        for depth in (1, 2, 3):
+            before.addprevious(para("Heading"+str(depth), "Installation "+str(depth)))
+        before.addprevious(caption(4, 1, "" if name == "untitled" else "Configuration", name))
+        if name in ("blank", "duplicate"):
+            before.addprevious(para("BodyText"))
+        if name == "duplicate":
+            before.addprevious(caption(4, 2, "[caption needed]"))
+        before.addprevious(deepcopy(table))
+    elif name in ("portrait", "landscape", "appendix-break"):
+        # Before SupplementTitle the break is an appendix boundary, not an interior break.
+        boundary = target if name == "appendix-break" else body[15]
+        orientation = "landscape" if name == "landscape" else "portrait"
+        sect = E.SubElement(boundary.find(W+"pPr"), W+"sectPr")
+        E.SubElement(sect, W+"type", {W+"val": "nextPage"})
+        width, height = ("12240", "15840") if orientation == "portrait" else ("15840", "12240")
+        E.SubElement(sect, W+"pgSz", {W+"w": width, W+"h": height, W+"orient": orientation})
+    elif name == "missing-target":
+        field(target, "REF Rt_missing", "1")
+    elif name in ("pPrChange", "rPrChange", "offset"):
+        if name == "offset":
+            extra = para("Heading1", "Unnumbered preface")
+            num = E.SubElement(extra.find(W+"pPr"), W+"numPr")
+            E.SubElement(num, W+"numId", {W+"val": "0"})
+            body[7].addprevious(extra)
+        kind = "rPr" if name == "rPrChange" else "pPr"
+        props = target.find(W+"pPr")
+        if kind == "rPr":
+            props = E.Element(W+"rPr")
+            target.find(W+"r").insert(0, props)
+        change = E.SubElement(props, W+kind+"Change", {W+"id": "503", W+"author": "Tester"})
+        E.SubElement(change, W+kind)
+    else:
+        raise ValueError(name)
+    parts[DOC] = E.tostring(tree)
+    save(parts, path)
+
+
+# Expected diagnostic and evidence in the finding itself. An empty code
+# denotes a clean control for the diagnostics below.
+CASES = {
+    "commands": ("", ()),
+    "image": ("DOCX301", ("image", "row 2", "cell 1")),
+    "field": ("DOCX006", ("image", "ref", "row 2", "cell 2")),
+    "bookmark": ("DOCX006", ("image", "bookmark", "row 2", "cell 2")),
+    "nested": ("DOCX006", ("nested", "ref", "row 2", "cell 2")),
+    "restart": ("", ()),
+    "blank": ("", ()),
+    "duplicate": ("DOCX025", ("caption", "another caption")),
+    "typed": ("DOCX021", ("styleref",)),
+    "extra": ("DOCX021", ("extra", "ref")),
+    "untitled": ("DOCX022", ()),
+    "missing-target": ("DOCX035", ("rt_missing",)),
+    "appendix-break": ("", ()),
+    "portrait": ("DOCX007", ("portrait", "next page")),
+    "landscape": ("DOCX007", ("landscape", "next page")),
+    "pPrChange": ("DOCX201", ("paragraph formatting",)),
+    "rPrChange": ("DOCX201", ("character formatting",)),
+    "offset": ("DOCX201", ()),
+}
+
+
+def check(cli, folder, name):
+    src = folder/"source.docx"
+    fixture(name, src)
+    original = src.read_bytes()
+    result = invoke(cli, folder, ["lint", src, "--report", "issues.json", "--report", "issues.html",
+                                  "--annotate", "review.docx"])
+    code, evidence = CASES[name]
+    blocked = code in {"DOCX006", "DOCX007", "DOCX021", "DOCX022", "DOCX025", "DOCX035"}
+    require(result.returncode == int(blocked), name+" unexpected exit: "+result.stderr+result.stdout[:400])
+    require(src.read_bytes() == original, name+" changed input")
+    report = json.loads((folder/"issues.json").read_bytes())
+    findings = report["findings"]
+    expected = [code] if code else []
+    if name == "duplicate":
+        expected.append("DOCX106")
+    actual = [f["code"] for f in findings]
+    require(sorted(actual) == sorted(expected), f"{name}: unexpected diagnostics {actual}")
+    if not code:
+        return []
+    finding = next(f for f in findings if f["code"] == code)
+    if name in ("duplicate", "typed", "extra", "untitled"):
+        require("4.1.1 Installation 3" in finding["section"] and
+                finding["excerpt"].startswith("Table 4-1"), name+" wrong caption")
+    if name == "duplicate":
+        require("[caption needed]" in next(f["excerpt"] for f in findings if f["code"] == "DOCX106"),
+                "Placeholder was not distinguished from original caption")
+    require(code in result.stdout and code in (folder/"issues.html").read_text(encoding="utf8"), name)
+    if code != "DOCX301":
+        with ZipFile(folder/"review.docx") as z:
+            notes = E.fromstring(z.read("word/comments.xml"))
+            ids = {c.get(W+"id") for c in notes if code in text(c)}
+            anchor = E.fromstring(z.read(DOC))[0][finding["block"]-1]
+            require(any(r.get(W+"id") in ids for r in anchor.iter(W+"commentReference")),
+                    name+" missing or misplaced annotation")
+    if name == "offset":
+        require("Maintenance" in finding["section"] and "Safety checks" in finding["section"], name)
+        require("Disconnect power" in finding["excerpt"], "Heading offset lost the original paragraph")
+        print("Inferred heading (Word numbering requires P1):", finding["section"])
+    detail = (finding["location"]+" "+finding["issue"]).lower()
+    return [term for term in evidence if term not in detail]
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--exe", type=Path)
+    parser.add_argument("--targets", action="store_true", help="Also require planned diagnostic details")
+    args = parser.parse_args()
+    cli = [args.exe.resolve()] if args.exe else ["dotnet", ROOT/"src/RoundTrip/bin/Debug/net10.0/RoundTrip.dll"]
+    os.environ.pop("ROUNDTRIP_STYLES", None)
+    gaps = []
+    for name in CASES:
+        with TemporaryDirectory() as tmp:
+            missing = check(cli, Path(tmp).resolve(), name)
+        if missing:
+            gaps.append(name)
+            print("MISSING", name, ", ".join(missing))
+        else:
+            print("PASS", name)
+    print(f"{len(CASES)} controls passed, {len(gaps)} diagnostic gaps")
+    if args.targets and gaps:
+        raise SystemExit(1)
