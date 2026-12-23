@@ -52,9 +52,18 @@ for levels 2 through 6. After running, open `local/A/lint.json` and
 `mappingCount` against the expected map size, even when lint fails.
 These details stay in local output. DOCX002 means the map needs attention.
 
-For style-based lists, map both `TableCaption` and `FigureCaption` to
-the paragraph styles used in this template. For these roles and indented first paragraphs,
-verify [the corresponding style IDs](../../docs/architecture/template-profiles.md#figure-captions-and-first-paragraphs).
+If your template has separate table and figure caption styles, merge both
+entries from [captions.example.json](captions.example.json) into each
+applicable `styles.json`. Keep the other entries. Check the
+[style IDs](../../docs/architecture/template-profiles.md#figure-captions-and-first-paragraphs)
+in each template and adjust the example values to match. A missing mapping
+can leave a correctly numbered caption in the generic Caption style even
+when its list entry looks right.
+
+After Word refreshes the fields, click in a table caption and a figure
+caption in the body and again in the appendix. Check the paragraph style
+on the Home tab against the source. In the example these are
+`Caption - Table` and `Caption - Figure`.
 Compare table widths, header rules and column alignment in Word after
 refresh. A zero error count alone cannot establish the correct layout.
 

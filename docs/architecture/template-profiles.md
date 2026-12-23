@@ -71,8 +71,13 @@ style used in the source. Merge these example entries into the local map.
 }
 ```
 
-Use your template's actual IDs. A display name in Word may differ from its
-ID. Rebuild with the same profile, refresh the fields twice in desktop Word
+Use your template's actual IDs. For example, the
+[tested caption map](../../checks/work-pc/captions.example.json) uses
+`Caption-Table` for the style Word displays as `Caption - Table`.
+The two caption roles are independent. If the template lacks the standard
+`TableCaption` ID and the map omits that role, reconstruction falls back
+to `Caption`. Check the paragraph style even if the list looks correct.
+Rebuild with the same profile, refresh the fields twice in desktop Word
 and verify the entries and destinations. The [visual comparison](../../checks/visual/README.md)
 can flag changes in the number of figure lines and the first-line indent.
 

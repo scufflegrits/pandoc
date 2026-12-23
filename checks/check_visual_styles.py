@@ -11,14 +11,21 @@ from check_assembly import ROOT, invoke
 from check_reconstruction import DOC, W, save, text
 
 
-def fixture(root, prefix):
+def fixture(root, prefix, table_id="TableCaption", figure_id=None):
     with ZipFile(ROOT/"fixtures/modular/Handbook.docx") as z:
         parts = {k: z.read(k) for k in z.namelist()}
     tree = ET.fromstring(parts[DOC])
     b = tree[0]
     styles = ET.fromstring(parts["word/styles.xml"])
+    # Some templates have a dedicated table caption but no canonical TableCaption ID.
+    for node in styles.iter():
+        for key in (W+"styleId", W+"val"):
+            if node.get(key) == "TableCaption":
+                node.set(key,table_id)
+    b[24].find(W+"pPr/"+W+"pStyle").set(W+"val",table_id)
     for name in ("PictureTitle", "Indented", "Header", "Centered", "Left"):
-        s = ET.SubElement(styles, W+"style", {W+"type":"paragraph", W+"styleId":prefix+name})
+        sid = figure_id if figure_id and name == "PictureTitle" else prefix+name
+        s = ET.SubElement(styles, W+"style", {W+"type":"paragraph", W+"styleId":sid})
         ET.SubElement(s,W+"name",{W+"val":prefix+" "+name})
         props = ET.SubElement(s,W+"pPr")
         if name == "Indented":
@@ -57,9 +64,15 @@ def fixture(root, prefix):
 
 
 def check(cli, root, prefix):
-    src = fixture(root,prefix)
+    table_id, figure_id = "Caption-Table", "Caption-Figure"
+    mapping = json.loads((ROOT/"checks/work-pc/captions.example.json").read_text())
+    if prefix == "Renamed":
+        table_id, figure_id = "RenamedTableTitle", "RenamedPictureTitle"
+        mapping.update(TableCaption=table_id, FigureCaption=figure_id)
+    src = fixture(root,prefix,table_id,figure_id)
     profile = root/"styles.json"
-    profile.write_text(json.dumps({"FirstParagraph":prefix+"Indented","FigureCaption":prefix+"PictureTitle"}))
+    mapping["FirstParagraph"] = prefix+"Indented"
+    profile.write_text(json.dumps(mapping))
     os.environ["ROUNDTRIP_STYLES"] = str(profile)
     for name,flags in [("single",[]),("split",["--split","2"])]:
         def run(*args):
@@ -78,7 +91,8 @@ def check(cli, root, prefix):
             b = ET.fromstring(z.read(DOC))[0]
         def style(p):
             return p.find(W+"pPr/"+W+"pStyle").get(W+"val")
-        assert style(next(p for p in b if "Pump layout" in text(p))) == prefix+"PictureTitle"
+        assert style(next(p for p in b if "Spare parts" in text(p))) == table_id
+        assert style(next(p for p in b if "Pump layout" in text(p))) == figure_id
         assert style(next(p for p in b if "This handbook covers" in text(p))) == prefix+"Indented"
         t = b.findall(W+"tbl")[-1]
         assert "Gasket" in text(t) and "Seal" not in text(t)
@@ -91,6 +105,10 @@ def check(cli, root, prefix):
         repeat = root/(name+"-repeat")
         run("export",out,repeat,*flags)
         run("import",repeat,root/(name+"-again.docx"),"-Final")
+        with ZipFile(root/(name+"-again.docx")) as z:
+            again = ET.fromstring(z.read(DOC))[0]
+        assert style(next(p for p in again if "Spare parts" in text(p))) == table_id
+        assert style(next(p for p in again if "Pump layout" in text(p))) == figure_id
         # Adding a row must not attach stale per-row formatting or drop the new content.
         lines = md.read_text(encoding="utf8").splitlines()
         idx = next(i for i,line in enumerate(lines) if "Gasket" in line)

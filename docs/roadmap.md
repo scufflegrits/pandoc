@@ -15,6 +15,9 @@ Word layouts, local logo replacement and performance checks passed in the lab.
 [Independent markings and header identifiers](milestones/1.0-page-settings.md)
 and [review cleanup](milestones/1.0-review-cleanup.md) passed lab checks.
 
+The [VM review and caption correction](milestones/1.0-m5b8-lab.md#side-by-side-word-review-on-the-vm)
+confirmed both caption styles in all six rebuilt files.
+
 **Next up** — Complete the [work PC acceptance run](../checks/work-pc/work-pc-test-plan.md)
 on authorized copies of both real documents. Compare with the
 [lab rehearsal](milestones/1.0-m5b8-lab.md), record the manual checks
