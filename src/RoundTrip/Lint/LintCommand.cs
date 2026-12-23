@@ -12,6 +12,8 @@ record Finding(string Severity, string Code, string Section, int Block, string L
     public string Guidance() => $"{Category} | {Owner}";
 }
 
+record LintCount(string Severity, string Code, int Count, string Title);
+
 record LintReport(string Document, List<Finding> Findings)
 {
     public bool ProfileLoaded { get; set; }
@@ -19,6 +21,12 @@ record LintReport(string Document, List<Finding> Findings)
     public int Errors => Findings.Count(f=>f.Severity=="Error");
     public int Warnings => Findings.Count(f=>f.Severity=="Warning");
     public int Info => Findings.Count-Errors-Warnings;
+    public IEnumerable<LintCount> CountsByCode => Findings
+        .GroupBy(f => (f.Severity, f.Code))
+        .Select(g => new LintCount(g.Key.Severity, g.Key.Code, g.Count(), g.First().Title))
+        .OrderBy(row => row.Severity switch { "Error" => 0, "Warning" => 1, _ => 2 })
+        .ThenByDescending(row => row.Count)
+        .ThenBy(row => row.Code, StringComparer.Ordinal);
     public string Status => Errors>0 ? "Conversion blockers found" :
         Warnings>0 ? "Review recommended" : "No known blockers found";
     static string CountLabel(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
@@ -65,6 +73,12 @@ static class LintCommand
                 Console.WriteLine("  "+f.Guidance());
                 if(f.Excerpt!="") Console.WriteLine("  “"+f.Excerpt+"”");
                 Console.WriteLine("  "+f.Issue+"\n  "+f.Fix);
+            }
+            if(report.Findings.Count > 0)
+            {
+                Console.WriteLine("\nSeverity | Code | Count | Finding");
+                foreach(var row in report.CountsByCode)
+                    Console.WriteLine($"{row.Severity} | {row.Code} | {row.Count} | {row.Title}");
             }
             foreach(var (path,ext) in outputs)
             {

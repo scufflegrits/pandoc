@@ -80,6 +80,14 @@ lint. This setting applies to subsequent commands in the same PowerShell
 session. Use a fresh session for the sample or another template.
 See [template profiles](architecture/template-profiles.md).
 
+## Find the most frequent issues
+
+Open **Findings by code** at the top of the HTML report. Select a code
+to see matching locations and **All** to reset. The same code may appear
+at different severities. The table counts the entire document, even when
+searching. The console prints this breakdown last. For JSON, see
+[Get counts from an existing report](../checks/document-review/README.md#get-counts-from-an-existing-report).
+
 ## Read the exit code
 
 | `$LASTEXITCODE` | What to do |

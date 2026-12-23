@@ -1,5 +1,6 @@
 """Exercise finding ownership across all four lint outputs."""
 import argparse
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -37,13 +38,24 @@ def check(cli, root, mode, expected):
                                   "--report", "review.html", "--annotate", "review.docx"])
     assert result.returncode == int(mode not in ("normal", "comments")), result.stderr
     assert before == src.read_bytes()
-    findings = json.loads((folder/"review.json").read_bytes())["findings"]
+    report = json.loads((folder/"review.json").read_bytes())
+    findings = report["findings"]
+    counts = Counter((f["severity"], f["code"], f["title"]) for f in findings)
+    ordered = sorted(counts, key=lambda k: (["Error","Warning","Info"].index(k[0]), -counts[k], k[1]))
+    assert report["countsByCode"] == [
+        dict(severity=s, code=c, title=t, count=counts[s,c,t]) for s,c,t in ordered]
+    assert sum(counts.values()) == report["errors"] + report["warnings"] + report["info"]
+    for severity, code, title in ordered:
+        assert f"{severity} | {code} | {counts[severity,code,title]} | {title}" in result.stdout
     html = (folder/"review.html").read_text(encoding="utf8")
     with ZipFile(folder/"review.docx") as z:
         comments = "".join(ET.fromstring(z.read("word/comments.xml")).itertext())
     catalog = {tuple(row[:2]): row[2:] for row in
                (line.split("\t") for line in (ROOT/"src/RoundTrip/Lint/rules.tsv").read_text(encoding="utf8").splitlines())}
-    articles = HTML.fromstring(html).xpath("//article")
+    page = HTML.fromstring(html)
+    assert [[cell.text_content() for cell in row] for row in page.xpath("//tbody/tr")] == [
+        [s,c,str(counts[s,c,t]),t] for s,c,t in ordered]
+    articles = page.xpath("//article")
     for row, article in zip(findings, articles, strict=True):
         title, category, owner, why, fix, impact = catalog[row["code"], row["severity"]]
         assert row.get("title") == title, row

@@ -145,6 +145,18 @@ The portion check activates when configured marks appear in the body. Set `ROUND
 
 The scanner targets the converter's main-body conventions and optional style aliases. It cannot infer every custom heading style or inspect every story in a DOCX. It does not evaluate live fields, calculate page numbers, compare all style definitions, validate every package relationship or resolve visually overlapping shapes. Stored results may be stale. A heuristic warning can be intentional. No automatic fixes are applied.
 
+HTML and console reports include a document-wide count for each severity
+and code that occurs. The console prints the breakdown after the details.
+In HTML, select a code to filter by both severity and code. All clears the
+filters. The summary stays fixed while the number of findings shown changes.
+Counts represent occurrences, including multiple findings at one location.
+
+JSON includes a `countsByCode` array with `severity`, `code`, `count` and
+`title` for each group. Errors, warnings and informational groups appear in
+that order, then by descending count and ascending code for ties. A clean
+scan has an empty array. [Read saved counts](../../../checks/document-review/README.md#get-counts-from-an-existing-report)
+from either report version.
+
 JSON uses camelCase with `document`, `status`, `summary`, `errors`, `warnings`, `info` and `findings`. Each finding has `severity`, `code`, `category`, `owner`, `section`, `block`, `location`, `excerpt`, `issue` and `fix`. Block is the one-based direct child index in the main Word body, including front matter. Zero denotes a document-wide issue. Re-scan after editing because positions can change.
 
 ## Captions and lists

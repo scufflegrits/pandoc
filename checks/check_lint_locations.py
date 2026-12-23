@@ -30,6 +30,8 @@ def test(cli, folder):
     findings = json.loads((folder/"issues.json").read_bytes())["findings"]
     edits = [f for f in findings if f["code"] == "DOCX201"]
     assert len(edits) == 3
+    totals = json.loads((folder/"issues.json").read_bytes())["countsByCode"]
+    assert [r["count"] for r in totals if r["code"] == "DOCX201"] == [3]
     for i, (row, parent) in enumerate(zip(edits, ["Operation", "Maintenance", "Appendix B"])):
         assert parent in row["section"] and "Edit "+str(i) in row["excerpt"], row
         if i < 2:

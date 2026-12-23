@@ -24,8 +24,15 @@ try {
   const rows = ['pump', 'motor'].map(textContent => ({textContent, className: 'Warning'}));
   const group = {querySelectorAll: () => rows, querySelector: () => ({textContent: 'Procedure'})};
   const search = {value: ''}, count = {}, level = {textContent: 'All'};
+  assert.match(report, /data-level='Warning'[^>]*>DOCX201<\/button><\/td><td>1<\/td>/);
+  const code = {textContent:'DOCX024', dataset:{level:'Warning'}};
+  const buttons = ['All','Error','Warning','Info'].map(textContent => ({
+    textContent, setAttribute(_, value){ if(value==='true') level.textContent=textContent; }
+  }));
+  search.focus=()=>{};
   const document = {
-    querySelectorAll: tag => tag === 'main > details' ? [group] : [],
+    querySelectorAll: tag => tag === 'main > details' ? [group] :
+      tag === 'nav button' ? buttons : tag === 'button[data-level]' ? [code] : [],
     querySelector: tag => tag === 'input' ? search : level,
     getElementById: () => count
   };
@@ -44,6 +51,17 @@ try {
   search.value = 'missing';
   search.oninput();
   assert.equal(count.textContent, '0 findings shown');
+  rows[0].dataset = {code:'DOCX024'};
+  rows[1].dataset = {code:'DOCX104'};
+  rows[1].textContent = 'mentions DOCX024';
+  rows.push({className:'Error', dataset:{code:'DOCX024'}});
+  level.textContent = 'Error';
+  code.onclick();
+  assert.equal(count.textContent,'1 finding shown');
+  assert.deepEqual(rows.map(r=>r.hidden),[false,true,true]);
+  buttons[0].onclick();
+  assert.equal(count.textContent,'3 findings shown');
+  assert.equal(search.value,'');
   console.log('PASS lint summary and filtered counts');
 } finally {
   rmSync(folder, {recursive: true, force: true});

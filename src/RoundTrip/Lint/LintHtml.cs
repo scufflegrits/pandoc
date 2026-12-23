@@ -14,6 +14,12 @@ static class LintHtml
 *{box-sizing:border-box}body{font:16px/1.55 system-ui;color:#183345;background:#f3f6f7;margin:0}
 main{margin:auto;max-width:950px;padding:36px 20px}h1{font-size:clamp(24px,4vw,38px);margin:.2em 0}
 header{border-top:5px solid #17665e;padding:20px 0}small{color:#45606d;letter-spacing:.06em}
+table{width:100%;border-collapse:collapse;background:white;margin-bottom:20px}
+th,td{padding:6px 10px;text-align:left;border-bottom:1px solid #dbe4e7}
+td:nth-child(3),th:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:650;padding:6px 0}
+td button{color:#17665e;padding:2px 6px;font-weight:600}
+@media(max-width:550px){th,td{padding:4px;font-size:14px}td:last-child{overflow-wrap:anywhere}}
 nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
 button,input{padding:10px 15px;border:1px solid #aabcc4;border-radius:6px;background:white;font:inherit}
 input{flex:1;min-width:150px}button{cursor:pointer}button[aria-pressed=true]{background:#183345;color:white}
@@ -30,6 +36,13 @@ p{margin:7px 0}h1,article,summary{overflow-wrap:anywhere}strong{color:#166056}
 <main><header><small>ROUNDTRIP / WORD SOURCE REVIEW</small>
 """);
         html.Append($"<h1>{H(report.Document)}</h1><p>{H(report.Summary)}</p></header>");
+        if(report.Findings.Count > 0)
+        {
+            html.Append("<table><caption>Findings by code · Entire document</caption><thead><tr><th>Severity</th><th>Code</th><th>Count</th><th>Finding</th></tr></thead><tbody>");
+            foreach(var row in report.CountsByCode)
+                html.Append($"<tr class='{row.Severity}'><td><b>{row.Severity}</b></td><td><button data-level='{row.Severity}' aria-label='Show {row.Severity} {row.Code}'>{row.Code}</button></td><td>{row.Count}</td><td>{H(row.Title)}</td></tr>");
+            html.Append("</tbody></table><p>Select a code to show matching findings. Select All to clear filters.</p>");
+        }
         html.Append("<nav aria-label='Filter findings'>");
         foreach(var label in new[]{"All","Error","Warning","Info"})
             html.Append($"<button aria-pressed='{(label=="All"?"true":"false")}'>{label}</button>");
@@ -40,7 +53,7 @@ p{margin:7px 0}h1,article,summary{overflow-wrap:anywhere}strong{color:#166056}
             html.Append($"<details open><summary>{H(group.Key)}</summary>");
             foreach(var f in group)
             {
-                html.Append($"<article class='{f.Severity}'><details><summary>{H(f.Title)} <b>{f.Severity} · {f.Code}</b></summary>");
+                html.Append($"<article class='{f.Severity}' data-code='{f.Code}'><details><summary>{H(f.Title)} <b>{f.Severity} · {f.Code}</b></summary>");
                 html.Append($"<div><p>{H(f.Rule.Explanation)}</p><p><strong>What to do</strong> — {H(f.Rule.Action)}</p>");
                 html.Append($"<p><strong>Conversion</strong> — {H(f.Rule.Impact)}</p></div></details><strong>{H(f.Location)}</strong>");
                 if(f.Excerpt!="") html.Append($"<blockquote>{H(f.Excerpt)}</blockquote>");
@@ -51,15 +64,18 @@ p{margin:7px 0}h1,article,summary{overflow-wrap:anywhere}strong{color:#166056}
         return html.Append("""
 <p id="count" role="status"></p>
 <script>
-const buttons=document.querySelectorAll('button'), search=document.querySelector('input');
+const buttons=document.querySelectorAll('nav button'), search=document.querySelector('input');
 function filter(){
  const level=document.querySelector('[aria-pressed=true]').textContent;
+ const term=search.value.trim().toLowerCase();
+ const exact=/^docx[0-9]{3}$/.test(term);
  let count=0;
  for(const group of document.querySelectorAll('main > details')){
   let shown=0;
   for(const row of group.querySelectorAll('article')){
-   const text=group.querySelector('summary').textContent+' '+row.textContent;
-   row.hidden=(level!=='All' && level!==row.className)||!text.toLowerCase().includes(search.value.toLowerCase());
+   row.hidden=(level!=='All' && level!==row.className) ||
+    (exact ? row.dataset.code.toLowerCase()!==term :
+     !!term && !(group.querySelector('summary').textContent+' '+row.textContent).toLowerCase().includes(term));
    if(!row.hidden)shown++;
   }
   group.hidden=!shown;
@@ -69,8 +85,15 @@ function filter(){
  document.getElementById('count').textContent=count+(count===1?' finding shown':' findings shown');
 }
 for(const button of buttons)button.onclick=()=>{
+ if(button.textContent==='All')search.value='';
  for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
  filter();
+};
+for(const code of document.querySelectorAll('button[data-level]'))code.onclick=()=>{
+ search.value=code.textContent;
+ for(const b of buttons)b.setAttribute('aria-pressed',String(b.textContent===code.dataset.level));
+ filter();
+ search.focus();
 };
 search.oninput=filter;filter();
 </script></main></html>

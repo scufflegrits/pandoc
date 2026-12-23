@@ -95,7 +95,11 @@ if (Test-Path "$work\issues.html") { Invoke-Item "$work\issues.html" }
 if (Test-Path "$work\annotated.docx") { Invoke-Item "$work\annotated.docx" }
 ~~~
 
-Search the HTML report by heading or code. Use **Review → Next Comment**
+Start with **Findings by code** at the top of the HTML report. Errors come
+first, followed by warnings and informational findings. Within each group,
+the most frequent codes appear first. Select a code to show only that code
+and severity. **All** clears the filters. Table counts always cover the
+entire document. You can also search by heading or code. Use **Review → Next Comment**
 in the annotated Word copy. Informational findings appear only in reports.
 The JSON file is for local diagnosis. Use [the code reference](../../docs/linter-reference.md)
 to distinguish authoring issues, mapping issues and converter limitations.
@@ -121,6 +125,29 @@ If the review identifies missing mappings, follow the
 Otherwise, you can continue without a map once the checks pass.
 
 Close the annotated file. Always export from `$copy`, never the annotated file.
+
+### Get counts from an existing report
+
+You can review an older run without repeating lint. Set `$lintPath` to
+the saved lint JSON for the document you want to investigate. In the
+current session use the first line below. For an earlier run replace that
+line with the full path to its `issues.json`. Use the prepared copy's lint
+report when investigating what remains after preparation.
+
+~~~powershell
+$lintPath = Join-Path $work 'issues.json'
+$report = Get-Content -LiteralPath $lintPath -Raw -ErrorAction Stop | ConvertFrom-Json -Depth 100
+if ($null -eq $report.findings) { throw 'Choose a lint JSON report.' }
+if ($null -ne $report.countsByCode) {
+    $report.countsByCode | Format-Table severity, code, count -AutoSize
+} else {
+    $report.findings | Group-Object severity, code |
+        Sort-Object Count -Descending | Format-Table Count, Name -AutoSize
+}
+~~~
+
+For **2c** and **2d**, share only permitted severity, code and count values.
+Keep detailed reports private.
 
 ## 3. Convert Word to a single Markdown file
 
