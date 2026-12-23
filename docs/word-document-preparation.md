@@ -10,14 +10,14 @@ only after testing those possibilities.
 
 ## Resume here
 
-**Next up — P0.2.** The [P0.1 baseline](milestones/preparation-p0-1.md)
-reproduced 11 missing explanations across 18 synthetic controls on macOS
-and Windows. Start with the image-only and image-plus-field tables in the
-[diagnostic plan](#diagnostic-plan). The two lint summaries are reconciled. The author explicitly selected **all eight**
+**Next up — P0.3.** [P0.2](milestones/preparation-p0-2.md) explains
+protected table conflicts. Test caption diagnosis against the valid
+chapter restart, typed chapter, extra field and duplicate caption cases.
+The two lint summaries are reconciled. The author explicitly selected **all eight**
 preparation operations on a large software installation procedure (SIP).
 Markdown export of the prepared copy has not been attempted. Neither content
 preservation nor repeatability has been verified. No further manual review
-is required to begin P0.2.
+is required to begin P0.3.
 
 ## Results reported by the author
 
@@ -225,7 +225,7 @@ The standard linter should run without desktop Word.
 | Stage | Work and evidence needed |
 | --- | --- |
 | [P0.1](milestones/preparation-p0-1.md) | Baseline complete. Passing controls and failing diagnostic expectations are recorded separately. |
-| P0.2 | Explain DOCX006. Identify why the object is protected, each conflict and its location. Report embedded images and nested tables without treating their presence alone as a defect. |
+| [P0.2](milestones/preparation-p0-2.md) | Complete. DOCX006 explains protected table conflicts and DOCX301 identifies protected contents. |
 | P0.3 | Explain DOCX021 by label, field order, sequence and title. For DOCX025 identify intervening content or duplicate captions. |
 | P0.4 | Explain DOCX007 with section geometry, break type, orientation and nearby heading. Count landscape sections independently of rendered pages. |
 | P0.5 | Explain DOCX201 with revision type and location, including formatting changes. |

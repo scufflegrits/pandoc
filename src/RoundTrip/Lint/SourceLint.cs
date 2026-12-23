@@ -33,7 +33,6 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
         findings.Add(new(severity,code,section,block,location,Clip(excerpt),issue,fix));
     void Error(string code,string issue,string fix)=>Add("Error",code,issue,fix);
     void Warn(string code,string issue,string fix)=>Add("Warning",code,issue,fix);
-    void Info(string code,string issue,string fix)=>Add("Info",code,issue,fix);
 
     public bool ProfileLoaded { get; private set; }
     public int MappingCount { get; private set; }
@@ -125,12 +124,15 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
                 Error("DOCX005","Unsupported body block "+node.LocalName+".","Keep the original intact. Report the unsupported block and location to the developer.");
             try
             {
-                var locked=new Locked(main,[node],"0000000000000000","");
-                if(locked.Keys.Any())
-                    Info("DOCX301","This "+locked.Keys.First().Split('-')[0]+" becomes a locked placeholder.","Keep the marker and its caption together in Markdown.");
-                Review.Accept([node.CloneNode(true)]);
+                var (kind,problem)=Locked.Inspect(node,partIds);
+                if(kind!=null || problem!=null)
+                {
+                    var prior=node is Table ? CaptionEvidence.Neighbor(blocks,i,-1) : null;
+                    ReportProtection(node,kind,problem,prior as Paragraph);
+                }
+                if(problem==null) Review.Accept([node.CloneNode(true)]);
             }
-            catch(InvalidDataException ex) { Error("DOCX006",ex.Message,"Resolve tracked changes or isolate the object from fields, bookmarks and section breaks."); }
+            catch(InvalidDataException ex) { Error("DOCX006",ex.Message,"Resolve unsupported revisions on a working copy in Word."); }
             if(node is not Table) InspectReview(node.Descendants());
             if(node is Paragraph para) Inspect(para,blocks,i);
             if(node is Table t) InspectTable(t,blocks,i,boundaries.GetValueOrDefault(t));

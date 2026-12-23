@@ -5,6 +5,8 @@ using System.Text.Json;
 record Finding(string Severity, string Code, string Section, int Block, string Location,
     string Excerpt, string Issue, string Fix)
 {
+    // Index in the original body block, including paragraphs in nested tables.
+    internal int? AnchorParagraph { get; init; }
     internal LintRule Rule => LintRule.Get(Code, Severity);
     public string Title => Rule.Title;
     public string Category => Rule.Category;
@@ -110,13 +112,15 @@ static class LintCommand
         var comments=main.WordprocessingCommentsPart ?? main.AddNewPart<WordprocessingCommentsPart>();
         comments.Comments??=new Comments();
         int next=comments.Comments.Elements<Comment>().Select(c=>int.Parse(c.Id!.Value!)).DefaultIfEmpty().Max();
-        foreach(var group in findings.Where(f=>f.Severity!="Info").GroupBy(f=>(f.Block,f.Location)))
+        foreach(var group in findings.Where(f=>f.Severity!="Info").GroupBy(f=>(f.Block,f.Location,f.AnchorParagraph)))
         {
             var block=group.Key.Block==0?null:body.ChildElements[group.Key.Block-1];
             var p=block as Paragraph ?? block?.Descendants<Paragraph>().FirstOrDefault() ??
                 body.Descendants<Paragraph>().FirstOrDefault() ?? throw new InvalidDataException("No paragraph for review comments");
             var cell=System.Text.RegularExpressions.Regex.Match(group.Key.Location,@"^Table \d+, row (\d+), cell (\d+), paragraph (\d+)");
-            if(block is Table t && cell.Success)
+            if(block is Table owner && group.Key.AnchorParagraph is int index)
+                p=owner.Descendants<Paragraph>().ElementAt(index);
+            else if(block is Table t && cell.Success)
                 p=t.Elements<TableRow>().ElementAt(int.Parse(cell.Groups[1].Value)-1)
                     .Elements<TableCell>().ElementAt(int.Parse(cell.Groups[2].Value)-1)
                     .Elements<Paragraph>().ElementAt(int.Parse(cell.Groups[3].Value)-1);

@@ -25,8 +25,9 @@ Open `review.docx` in the printed folder. In Word, use **Review → Next
 Comment** to move between findings. The original stays unchanged.
 
 Errors and warnings at the same location share a comment. Informational
-findings appear in the reports only. A table comment points to the first
-paragraph of the table unless a specific cell is identified. A document-wide
+findings appear in the reports only. A DOCX006 table comment points to the first identifiable conflict.
+Read the comment for the protected content and any other affected cells.
+If no specific paragraph is available, check the first paragraph of the table. A document-wide
 finding may point to the first available paragraph.
 
 ## Check your own document and save all three outputs

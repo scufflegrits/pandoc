@@ -92,7 +92,7 @@ For example, the synthetic pump document produced this finding.
 ```
 
 1. Open the HTML report locally. Filter by severity or search for a heading, rule ID or excerpt. Expand a section to see its findings.
-2. In Word, use the Navigation pane to find the heading title, then search for the quoted text. In the annotated copy, use **Review → Next Comment**. Comments group findings at the same location. Whole-table findings attach to the first paragraph in the table. Document-level findings use the first available paragraph.
+2. In Word, use the Navigation pane to find the heading title, then search for the quoted text. In the annotated copy, use **Review → Next Comment**. Comments group findings at the same location. Protection conflicts attach to the first identifiable conflicting paragraph. Whole-table findings without a specific anchor use the first paragraph in the table. Document-level findings use the first available paragraph.
 3. If the author needs to edit the document, use a working copy. For a caption, keep the live number fields and edit the title. Save, close and lint again using fresh output names. Keep the annotated copy for review only.
 4. Run `export` on the corrected DOCX. Use `check` on the exported Markdown before import. Neither command runs lint implicitly. A clear lint report does not guarantee export, import or visual fidelity.
 
@@ -105,6 +105,25 @@ have no single affected paragraph. Nested tables can have a whole-table
 location instead of a cell address.
 
 **Location conventions.** Heading numbers are inferred by counting recognized headings in document order. Actual Word numbering can differ after overrides or restarts. Heading titles and excerpts are the best search keys. Paragraph and table counts restart at each recognized heading. Paragraphs include blank and drawing paragraphs. Row, cell and cell-paragraph positions are one-based XML positions. Merged cells can make these differ from visual columns.
+
+### Protected tables
+
+DOCX301 identifies protected contents such as an embedded image or nested
+table. The original object stays in the source snapshot. Keep its marker in
+Markdown. An image alone does not require correction.
+
+DOCX006 can identify both the protected content and the conflicting elements
+elsewhere in that table. For example, an image in paragraph 2 may be followed
+by STYLEREF and SEQ Figure fields in paragraph 3. The report gives each
+location. A single finding can describe more than one field. Follow the
+comment to the first conflict and check the remaining locations in the report.
+A stored caption can contain a stale number. Confirm it against the heading
+and cell positions before editing.
+
+If appropriate, move an instructional screenshot and its caption below the
+table on a working copy and insert a live cross-reference in the relevant
+instruction. Check the result in Word and lint again. The linter never
+moves images, removes fields or changes the source.
 
 ## Rules and limits
 

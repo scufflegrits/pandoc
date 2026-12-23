@@ -46,21 +46,40 @@ def fixture(name, path):
     body = tree[0]
     image, target, table = body[10], body[18], body[25]
     require(image.find(".//"+W+"drawing") is not None and "Seal" in text(table), "Handbook drift")
-    if name in ("commands", "image", "field", "bookmark", "nested"):
+    if name in ("commands", "image", "field", "bookmark", "nested", "live-figure", "two-images", "nested-ref", "hyperlink", "combined"):
         cells = table.findall(W+"tr")[1].findall(W+"tc")
         for literal in (r"cd \\<HOST>\Kit", r".\Setup.ps1", "https://example.invalid/<SITE>"):
             cells[0].append(para("Normal", literal))
-        if name == "nested":
-            cells[0].append(deepcopy(table))
+        if name in ("nested", "nested-ref"):
+            nested = deepcopy(table)
+            if name == "nested-ref":
+                field(nested.findall(W+"tr")[1].findall(W+"tc")[1].find(W+"p"), "REF Rt_tbl_parts", "B1-1")
+            cells[0].append(nested)
             cells[0].append(para("Normal"))
         elif name != "commands":
             picture = para("Normal")
             picture.append(deepcopy(next(r for r in image.iter(W+"r") if r.find(W+"drawing") is not None)))
             picture.find(".//{*}docPr").set("id", "501")
-            cells[0].append(picture)
+            cells[1 if name == "live-figure" else 0].append(picture)
+            if name == "live-figure":
+                figure = para("Caption", "Figure ")
+                field(figure, r"STYLEREF 1 \s", "2")
+                run(figure, "-")
+                field(figure, r"SEQ Figure \* ARABIC \s 1", "1")
+                run(figure, "  Configuration")
+                for f in list(figure.iter(W+"fldSimple")):
+                    complex_field(f)
+                cells[1].append(figure)
+            if name == "two-images":
+                second = deepcopy(picture)
+                second.find(".//{*}docPr").set("id", "502")
+                cells[1].append(second)
         other = cells[1].find(W+"p")
-        if name in ("field", "nested"):
+        if name in ("field", "nested", "combined"):
             field(other, "REF Rt_tbl_parts", "B1-1")
+        if name in ("hyperlink", "combined"):
+            link = E.SubElement(other, W+"hyperlink", {W+"anchor": "Rt_tbl_parts"})
+            run(link, "Parts")
         if name == "bookmark":
             E.SubElement(other, W+"bookmarkStart", {W+"name": "Rt_step", W+"id": "502"})
             run(other, "Step")
@@ -114,8 +133,14 @@ CASES = {
     "commands": ("", ()),
     "image": ("DOCX301", ("image", "row 2", "cell 1")),
     "field": ("DOCX006", ("image", "ref", "row 2", "cell 2")),
+    "hyperlink": ("DOCX006", ("image", "hyperlink", "row 2, cell 2")),
+    "combined": ("DOCX006", ("image", "hyperlink", "ref field", "row 2, cell 2")),
     "bookmark": ("DOCX006", ("image", "bookmark", "row 2", "cell 2")),
     "nested": ("DOCX006", ("nested", "ref", "row 2", "cell 2")),
+    "live-figure": ("DOCX006", ("image", "row 2, cell 2, paragraph 2", "styleref",
+                                "seq figure", "row 2, cell 2, paragraph 3")),
+    "two-images": ("DOCX301", ("image", "row 2, cell 1", "row 2, cell 2")),
+    "nested-ref": ("DOCX006", ("nested", "row 2, cell 1", "row 2, cell 2", "ref")),
     "restart": ("", ()),
     "blank": ("", ()),
     "duplicate": ("DOCX025", ("caption", "another caption")),
@@ -166,6 +191,18 @@ def check(cli, folder, name):
             anchor = E.fromstring(z.read(DOC))[0][finding["block"]-1]
             require(any(r.get(W+"id") in ids for r in anchor.iter(W+"commentReference")),
                     name+" missing or misplaced annotation")
+            if name == "live-figure":
+                p = anchor.findall(W+"tr")[1].findall(W+"tc")[1].findall(W+"p")[2]
+                require(any(r.get(W+"id") in ids for r in p.iter(W+"commentReference")),
+                        "DOCX006 must annotate the caption rather than the first cell")
+    if code in ("DOCX006", "DOCX301"):
+        require("Spare parts" in finding["location"], name+" missing stored table caption")
+        outputs = [result.stdout, (folder/"issues.html").read_text(encoding="utf8")]
+        if code == "DOCX006":
+            outputs.append(text(notes))
+        for output in outputs:
+            require(all(term in output.lower() for term in evidence), name+" missing report evidence")
+            require("table-0000000000000000" not in output, "Internal placeholder in report")
     if name == "offset":
         require("Maintenance" in finding["section"] and "Safety checks" in finding["section"], name)
         require("Disconnect power" in finding["excerpt"], "Heading offset lost the original paragraph")
@@ -186,6 +223,7 @@ if __name__ == "__main__":
         with TemporaryDirectory() as tmp:
             missing = check(cli, Path(tmp).resolve(), name)
         if missing:
+            require(CASES[name][0] not in ("DOCX006", "DOCX301"), name+" missing protection evidence")
             gaps.append(name)
             print("MISSING", name, ", ".join(missing))
         else:

@@ -19,28 +19,45 @@ sealed class Locked
                 || (a.LocalName=="relid" && a.NamespaceUri=="urn:schemas-microsoft-com:office:office"))
             .Select(a=>a.Value!);
 
+    internal static bool Conflict(string name) => name is
+        "sectPr" or "bookmarkStart" or "bookmarkEnd" or "footnoteReference" or "endnoteReference" or
+        "fldSimple" or "fldChar" or "commentReference" or "commentRangeStart" or "commentRangeEnd" or
+        "ins" or "del" or "moveFrom" or "moveTo" or "hyperlink";
+
+    // Lint and export must make the same protection decision.
+    internal static (string? Kind, string? Error) Inspect(OpenXmlElement block, HashSet<string> ids)
+    {
+        var names=block.Descendants().Select(x=>x.LocalName).ToHashSet();
+        if(names.Contains("control") || block.Descendants().Any(e=>e.LocalName=="OLEObject" &&
+           e.GetAttributes().Any(a=>a.LocalName=="Type" && a.Value=="Link")))
+            return (null, "Unsupported control or linked object");
+        var kind=block is Table && (names.Contains("tbl") || names.Contains("drawing") || names.Contains("pict") || names.Contains("object")) ? "table" :
+            names.Overlaps(new[]{"object","OLEObject","embed","embedRegular"}) ? "embedded" :
+            names.Contains("chart") ? "chart" :
+            names.Overlaps(new[]{"pict","shape","txbxContent","wsp","wgp","relIds","anchor","AlternateContent"}) ||
+            (names.Contains("drawing") && block.Descendants().Count(x=>x.LocalName=="blip")!=1) ? "figure" : null;
+        if(kind==null) return (null, null);
+        if(names.Any(Conflict))
+            return (kind, "Cannot safely isolate ranges, fields or review markup");
+        foreach(var id in Relationships(block))
+            if(!ids.Contains(id)) return (kind, $"Missing or external relationship {id}");
+        return (kind, null);
+    }
+
     public Locked(MainDocumentPart main,OpenXmlElement[] blocks,string hash,string token)
     {
         prefix=token+"Locked";
         var ids=main.Parts.Select(x=>x.RelationshipId).ToHashSet();
         foreach(var block in blocks)
         {
-            var names=block.Descendants().Select(x=>x.LocalName).ToHashSet();
-            if(names.Contains("control") || block.Descendants().Any(e=>e.LocalName=="OLEObject" &&
-               e.GetAttributes().Any(a=>a.LocalName=="Type" && a.Value=="Link")))
-                throw new InvalidDataException("Unsupported control or linked object");
-            var kind=block is Table && (names.Contains("tbl") || names.Contains("drawing") || names.Contains("pict") || names.Contains("object")) ? "table" :
-                names.Overlaps(new[]{"object","OLEObject","embed","embedRegular"}) ? "embedded" :
-                names.Contains("chart") ? "chart" :
-                names.Overlaps(new[]{"pict","shape","txbxContent","wsp","wgp","relIds","anchor","AlternateContent"}) ||
-                (names.Contains("drawing") && block.Descendants().Count(x=>x.LocalName=="blip")!=1) ? "figure" : null;
-            if(kind==null) continue;
+            var (kind,error)=Inspect(block,ids);
+            if(kind==null)
+            {
+                if(error!=null) throw new InvalidDataException(error);
+                continue;
+            }
             var key=$"{kind}-{hash[..16]}-{originals.Count+1}";
-            if(names.Overlaps(new[]{"sectPr","bookmarkStart","bookmarkEnd","footnoteReference","endnoteReference","fldSimple","fldChar",
-                "commentReference","commentRangeStart","commentRangeEnd","ins","del","moveFrom","moveTo","hyperlink"}))
-                throw new InvalidDataException("Cannot safely isolate ranges, fields or review markup in "+key);
-            foreach(var id in Relationships(block))
-                if(!ids.Contains(id)) throw new InvalidDataException($"Missing or external relationship {id} in {key}");
+            if(error!=null) throw new InvalidDataException($"{error} in {key}");
             originals.Add(key,block);
         }
     }

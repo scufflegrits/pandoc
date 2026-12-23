@@ -119,9 +119,9 @@ A body object or bookmark range cannot be rebuilt safely.
 
 **Protected object conflicts with edits** · Author decision · Author
 
-A revision, field or bookmark may cross an object that must stay intact.
+A protected object can contain fields, bookmarks, hyperlinks or review markup that RoundTrip cannot safely isolate.
 
-**What to do** — Resolve outstanding edits on a copy and check the boundaries of the reported object.
+**What to do** — Inspect the reported conflict on a copy. An embedded image alone does not require correction.
 
 **Conversion** — Resolve before conversion. No automatic correction.
 
