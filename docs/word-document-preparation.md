@@ -1,0 +1,350 @@
+# Preparing a Word document before Markdown conversion
+
+**Standalone investigation · 23 December 2026 · Outside the release roadmap**
+
+Can we make a large, heavily edited Word document easier to convert without
+asking the author to correct thousands of individual findings? Start by
+identifying repeated causes. A better report, a style map or a correction
+to a lint rule may be enough. Decide whether to build a preparation step
+only after testing those possibilities.
+
+## Resume here
+
+Start with **P0.1** in the [diagnostic plan](#diagnostic-plan). Build
+synthetic regression cases before changing any linter rules. The two lint
+summaries are reconciled. The author explicitly selected **all eight**
+preparation operations on a large software installation procedure (SIP).
+Markdown export of the prepared copy has not been attempted. Neither content
+preservation nor repeatability has been verified. No further manual review
+is required to start the synthetic tests.
+
+## Results reported by the author
+
+The original scan ran without a style map. The reports were generated and
+the annotated copy opened. Preparation took about three minutes on the
+work PC. These are observations from one document, not a speed target.
+
+| Finding | Original | Prepared |
+| --- | ---: | ---: |
+| Errors | 1,733 | 22 |
+| Warnings | 10,312 | 77 |
+| Informational | 1 | 5 |
+| **Total** | **12,046** | **104** |
+
+The scan reported 99.1% fewer findings. A lower count alone cannot establish
+which changes fixed a problem, which content survived or whether the file
+will convert. The author reported good results adding missing table captions,
+joining tables manually split for readability and updating page numbers in
+the contents, List of Figures and List of Tables. No Word automation
+limitation was reported. RoundTrip detected issues the author wanted to
+repair without editing the converter on the work PC.
+
+### Findings by code
+
+These are occurrence counts. Multiple comments in one table do not identify
+how many distinct tables or underlying causes are involved.
+
+| Severity | Code | Finding | Original | Prepared |
+| --- | --- | --- | ---: | ---: |
+| Error | DOCX006 | Protected object or revision conflict | 1,221 | 14 |
+| Error | DOCX034 | Incomplete field | 336 | 0 |
+| Error | DOCX021 | Caption number fields | 157 | 2 |
+| Error | DOCX013 | Empty heading | 15 | 0 |
+| Error | DOCX025 | Table missing below caption | 2 | 4 |
+| Error | DOCX007 | Unsupported section layout | 1 | 1 |
+| Error | DOCX035 | Missing cross-reference target | 1 | 1 |
+| Warning | DOCX201 | Tracked edits | 10,187 | 1 |
+| Warning | DOCX107 | Possible missing table caption | 70 | 1 |
+| Warning | DOCX202 | Comments | 35 | 0 |
+| Warning | DOCX115 | Possible typed substep | 12 | 12 |
+| Warning | DOCX203 | Highlighted text | 6 | 5 |
+| Warning | DOCX102 | Possible typed heading number | 1 | 1 |
+| Warning | DOCX108 | Merged cells | 1 | 1 |
+| Warning | DOCX106 | Unfinished caption | 0 | 56 |
+| Info | DOCX301 | Preserved object placeholder | 1 | 5 |
+
+### What the annotated copy revealed
+
+- A multipage table with an embedded image had several comments. Plain
+  commands, paths and URLs appeared in affected areas. One checked URL
+  had no active hyperlink. Test the object and each conflict separately.
+  Neither slashes nor direct font formatting establish a cause.
+- **Authoring recommendation for CM/DM:** When practical, put an
+  instructional screenshot below the table as a numbered figure and use
+  a live Word cross-reference from the applicable instruction. Let the
+  author choose the step and placement. An image alone is informational.
+- One flagged caption was Table 4-1 in 4.1.1 after Table 3-17 in 3.3.
+  The reported field example showed the Table label, STYLEREF, SEQ Table
+  and a title. Test a valid restart and lookalike failures separately.
+  Existing code does not compare the preceding caption number.
+- The preparation prototype inserted a second caption when an empty Body
+  Text paragraph intervened. This could explain some of the increase in
+  DOCX025. The linter already skips certain empty paragraphs. Test both
+  the original spacing and the resulting duplicate.
+- No landscape pages were observed. Block 1782 is an internal body index.
+  A portrait section break alone can trigger DOCX007. Inspect the break
+  before recommending a change.
+- Inferred 5.7.6 and 5.18.1.3 corresponded to 4.7.6 and 4.18.1.3 in
+  Word. Do not apply a blanket offset. Tracking was off and no revision
+  was visible at the suspected paragraph. Verify the exact revision marker
+  and location before attributing the warning to a Word defect.
+- Investigate the missing REF target independently. Preserve the original
+  bookmark and cross-reference evidence until reviewed.
+
+## Repeat the comparison
+
+The current linter includes a clickable breakdown in HTML and a
+`countsByCode` array in JSON. The commands below also support older reports.
+
+Keep documents, reports, excerpts, maps and paths on the authorized work PC.
+The prototype lint wrapper produces HTML only. If a RoundTrip lint JSON file
+already exists for the **prepared** copy, use it directly. The normalization
+action report and the original 12,046-finding report answer different questions.
+
+If only HTML exists, use the same executable and profile settings as the
+prepared scan. In the [single-document review](../checks/document-review/README.md)
+PowerShell session, with `$rt` and `$work` set, run this optional block.
+Choose the prepared DOCX, never the annotated review copy. This runs lint
+only and writes a fresh report.
+
+~~~powershell
+$prepared = (Read-Host 'Full path to prepared DOCX').Trim('"')
+$lintPath = Join-Path $work "prepared-lint-$([guid]::NewGuid()).json"
+& $rt lint $prepared --report $lintPath
+if ($LASTEXITCODE -notin 0,1 -or !(Test-Path -LiteralPath $lintPath)) {
+    throw 'No usable lint report. Check the console output.'
+}
+$lintPath
+~~~
+
+For an existing report, set `$lintPath` to its full path. This block only
+reads the report. It displays counts and codes without document excerpts.
+
+~~~powershell
+$report = Get-Content -LiteralPath $lintPath -Raw -ErrorAction Stop |
+    ConvertFrom-Json -Depth 100
+if ($null -eq $report.findings) { throw 'Choose a RoundTrip lint JSON report.' }
+$errors = @($report.findings | Where-Object severity -eq 'Error')
+"Errors = $($errors.Count), total findings = $($report.findings.Count)"
+$errors | Group-Object code | Sort-Object Count -Descending |
+    Select-Object Count, Name | Format-Table -AutoSize
+~~~
+
+Share only permitted codes and counts. If the totals differ from 22 and
+104, preserve both results and check the input, tool version and active
+profile. Compare errors by code and review warnings separately.
+
+## Prototype inventory
+
+The three scripts are in `private/temp/` on the development machine.
+They were reviewed as source code here. The work PC results came from the
+author. Keep the scripts private and preserve them as independent references.
+
+| Prototype | What to carry forward |
+| --- | --- |
+| `Lint-WordDocument.ps1` | Prompt for a DOCX, run the linter, open a uniquely named HTML report and preserve the exit code. Check the executable path before reuse because it depends on the script location. |
+| `Normalize-WordDocument.ps1` | Work on a disposable copy, protect front matter, run selected operations, record changes and skips with reasons, page locations and timings. |
+| `Find-MergedWordTables.ps1` | Use Word for pagination and XML for merge geometry. Keep detection separately testable. The script offers a limited optional split for vertical merges. Horizontal spans prevent that automatic path. |
+
+The normalization menu offers eight operations. The current blank selection
+runs 1–6 despite the prompt saying “all.” Record actual selections rather
+than inferring which operations ran from the menu.
+
+1. Accept revisions.
+2. Disable tracking.
+3. Remove comments and associated package data.
+4. Restyle or add table captions.
+5. Restyle or add figure captions.
+6. Join continuation tables. This requires 1 and 2 and runs before caption insertion.
+7. Continue body page numbering while retaining the initial restart. This requires 2.
+8. Refresh the contents and generated lists.
+
+Two prototype details need tests. The body boundary depends on named Word
+styles. Also, PowerShell treats brackets in a wildcard pattern as a set of
+characters. Font cleanup must match the literal placeholder before removing
+formatting from a caption.
+
+## Remaining findings and regression cases
+
+| Code | What to investigate | Expected behavior |
+| --- | --- | --- |
+| DOCX006 · Error | The reported table identifier does not tell the author where to look. A protected table may contain a field, hyperlink, bookmark, review marker or other structure that prevents safe isolation. The actual trigger is unknown. | Identify the conflicting element and its location. Reproduce it before deciding whether the document or converter needs a change. Preserve the safety check. |
+| DOCX021 · Error | A caption looked correct in Word. The [field reader](../src/RoundTrip/CaptionEvidence.cs) expects two instructions, STYLEREF followed by SEQ Table or Figure. | Compare field codes and visible text with a working example. Test legitimate alternatives separately from typed numbers and wrong sequences. |
+| DOCX025 · Error | An empty Body Text paragraph separated an existing caption from its table. The prototype inserted another caption with a placeholder. | Recognize the existing caption, preserve its title and fields, and avoid inserting a duplicate. Verify the original pairs with its table after preparation and re-linting. |
+| DOCX106 · Warning | A generated title still contains `[caption needed]`. | Proposed policy allows preparation, Markdown editing and draft reconstruction. Flag every unfinished title before final publication. This final gate is proposed. |
+| DOCX108 · Warning | Export may split merged cells and repeat values. | Review labels, quantities, step order and marking rows. This warning alone does not establish that a table must be split before export. |
+
+### Caption rules to test
+
+Use one association rule in preparation, lint and conversion. Check above a
+table and below a figure. Test direct adjacency, one empty Body Text paragraph,
+several empty paragraphs, a competing caption, meaningful text, a section
+break and a nested cell boundary. Ignore a blank only when the association
+is unique and the paragraph carries no protected content or layout intent.
+If the downstream reader requires adjacency, remove only a proven safe
+spacer on the copy. Flag ambiguous cases for review.
+
+The author wants newly generated figure captions to use the same live
+numbering approach as tables. The prototype currently inserts plain figure
+text. Use separate mapped styles and sequences, chapter or appendix numbering
+as appropriate, and a visible placeholder only when the title is missing.
+After a second preparation pass, verify no duplicate captions. Save and
+reopen in Word, then check both generated lists and cross-references.
+
+### Two different table problems
+
+**Joining separate tables** restores one instruction table across pages.
+Word pagination helps identify candidates. Consecutive pages and equal
+column counts alone cannot prove continuity. Compare column roles, headers,
+steps and separators. Test unrelated adjacent tables, intentional section
+breaks and repeated headings. The prototype retains the second header.
+Verify that any change preserves the instructions and printed header behavior.
+
+**Splitting merged cells** changes the meaning of individual rows and columns.
+Keep this separate from joining tables. The current merged-region count was
+reported correct. The desired report should show the caption identifier
+used in the List of Tables (for example, Table 3-17), heading hierarchy
+(for example, 3.3), displayed page, merged-region count and actual columns
+spanned. Use the section title and table location when no caption exists.
+
+The prototype counts tables in enumeration order and reads Word's layout
+section number. Neither identifies the intended caption or subsection.
+Its Columns field is the total table width in columns. Use each region's
+computed span instead. Keep row coordinates, vertical extent, merge type
+and grid details in expanded diagnostics. Omit total rows and GridSpans
+from the default view. Include a test where a two-column span occurs
+inside a wider table.
+
+## Diagnostic plan
+
+Keep inspection read-only. A diagnostic must distinguish observations from
+proposed changes. Retain current diagnostic codes and safety checks.
+The standard linter should run without desktop Word.
+
+| Stage | Work and evidence needed |
+| --- | --- |
+| P0.1 | Create synthetic cases from the observations above. Record passing controls and failing diagnostic expectations separately. |
+| P0.2 | Explain DOCX006. Identify why the object is protected, each conflict and its location. Report embedded images and nested tables without treating their presence alone as a defect. |
+| P0.3 | Explain DOCX021 by label, field order, sequence and title. For DOCX025 identify intervening content or duplicate captions. |
+| P0.4 | Explain DOCX007 with section geometry, break type, orientation and nearby heading. Count landscape sections independently of rendered pages. |
+| P0.5 | Explain DOCX201 with revision type and location, including formatting changes. |
+| P0.6 | Add document statistics and a table inventory. Distinguish affected objects from findings. Include image counts, merge geometry, nested tables and lookup by caption. Mark inferred heading numbers clearly. |
+| P0.7 | Verify the packaged CLI on Windows. Compare HTML, JSON, console and annotated locations. Verify unchanged inputs, controls and exit codes. |
+| P1 | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |
+| P2 | Reinspect both SIP versions on the work PC. Separate author corrections, profile gaps, false positives and converter limitations. Attempt export once blockers are resolved, then verify Markdown content and Word reconstruction. |
+| P3 | Integrate proven preparation operations only. Prioritize live figure and table captions, duplicate avoidance and safe continuation joins. Defer automatic cell splitting until loss is demonstrated. |
+
+If attribution remains unclear, compare fresh copies with no operations,
+then 1–2, 1–3, 1–3 plus 6, 1–6 and finally 1–8. Defer automating this
+matrix until the diagnostics can explain the changes. Record operations,
+tool versions, counts, skips, elapsed time per operation and total time.
+
+## Compare three approaches
+
+| Approach | What to try | Decision |
+| --- | --- | --- |
+| Existing RoundTrip with a profile | Map a verified template style to a supported role, then lint the unchanged document again. | First choice when the difference is a style name. If this resolves the issue, stop here. |
+| Targeted Word preparation | Change one well-understood structure in a disposable DOCX copy, then compare it with the original. | Consider when a map cannot express the correction and the intended result is unambiguous. |
+| Pandoc DOCX-to-DOCX experiment | Rebuild a disposable copy with a reference document, then inspect what survives. | Use as a comparison. A falling lint count can also mean that evidence or content disappeared. |
+
+### What a Pandoc experiment would tell us
+
+Pandoc reads a document into its internal representation and writes a new
+DOCX. A reference DOCX supplies styles and document properties. It cannot
+guarantee that all original Word structures survive. See the
+[Pandoc guide](https://pandoc.org/MANUAL.html#option--reference-doc).
+
+Illustrative experiment only. Use a fresh, private test folder with a
+disposable input, an approved reference DOCX and a new output name.
+
+~~~powershell
+& $env:PANDOC .\source.docx --reference-doc=.\template.docx -o .\pandoc-trial.docx
+~~~
+
+Check the cover, header and footer stories, independent markings, section
+breaks, landscape pages, numbering, bookmarks, cross-references, fields,
+images and complex tables **before** considering the result as input to
+RoundTrip. The original remains the comparison baseline throughout.
+
+## Proposed preparation workflow
+
+Preparation would be optional and could precede either existing workflow.
+Normalize keeps the intended content and order. Restructure allows
+deliberate changes. Both still need an accurate source.
+
+1. **Inspect** the original without editing it. Inventory styles and
+   structures and summarize lint findings by likely cause.
+2. **Preview** proposed mappings and corrections. Show affected locations,
+   evidence, expected effects and unresolved decisions. Let the author
+   approve the mapping or decline the change.
+3. **Prepare** a new copy using only approved, tested rules. Preserve the
+   original and its review history. Record each change and any skipped item.
+4. **Verify** the saved copy against the original, then lint again. Stop on
+   unexplained loss or unresolved blockers. Preserve both reports.
+5. **Convert** using the existing exporter. Rebuild from Markdown and
+   inspect the result in desktop Word after field refresh, save and reopen.
+
+### Where each rule belongs
+
+| Responsibility | Mechanism |
+| --- | --- |
+| Identify a template's names for supported roles | Local JSON [style map](architecture/template-profiles.md). Suggest candidates for review and flag ambiguous matches. |
+| Repair Word structures and verify preservation | C# and Open XML. Reuse existing logic for fields, bookmarks, tables and review history where applicable. |
+| Interpret semantic formatting that Pandoc can see | A [proposed Lua export filter](architecture/lua-export-filters.md) could turn custom warning and note styles into ⚠️ and 📝 callouts if examples justify it. |
+| Read and write Markdown | Pandoc through the existing RoundTrip workflow. |
+| Refresh fields and inspect rendered pages | Desktop Word, with optional automation for repeatable checks. |
+
+### Candidate rules and limits
+
+These are investigation candidates. A rule already applied during conversion
+should move earlier only if doing so solves a verified problem.
+
+| Pattern | Candidate action | When to stop |
+| --- | --- | --- |
+| Generic caption style | Apply the mapped table or figure style when the object and caption match uniquely. | Missing caption, conflicting evidence or uncertain association. |
+| Heading or list conventions | Map a known role and preserve hierarchy, list nesting and order. | Meaning depends on visual appearance alone. |
+| Stale caption numbers or header identifiers | Reuse supported field rules or synchronize mapped identifiers from the authoritative cover. | Ambiguous reference target or conflicting source values. |
+| Split instruction table | Reuse the existing safe join criteria. Verify every row and step. | Separate tables are plausible or a section boundary would change. |
+| Spaces, blank paragraphs and table formatting | Compare layout and meaning before proposing cleanup. | Changes could affect commands, indentation, page layout or cell meaning. |
+| Comments and tracked edits | Follow the [review policy](../src/RoundTrip/README.md#comments-and-track-changes) on a copy and verify accepted wording. | Unsupported revisions or unresolved author intent. |
+| Missing headings, captions or reference targets | Identify the location and ask the author. | Never invent missing content or silently discard an object. |
+
+## Make a large lint report actionable
+
+Build on the existing [category and owner guidance](../src/RoundTrip/Lint/README.md#who-handles-a-finding).
+Show totals by severity and code, the likely cause, affected sections and
+one or two representative examples. Retain access to every finding.
+Distinguish automatic correction candidates, configuration changes and
+author decisions. Show whether conversion is blocked separately, since a
+configuration issue can also be a blocker.
+
+A correction report should record the rule, location, reason, before and
+after values, verification result and remaining concerns. Keep detailed
+reports private. Compare findings that disappeared, persisted or appeared
+for the first time. Explain why each group changed.
+
+## How to test a first rule
+
+1. Reproduce one confirmed pattern with synthetic data. Write a failing
+   test and define the expected result independently of the converter.
+2. Include a valid control, a renamed style, an ambiguous case and a case
+   where a lower lint count hides lost content. Reject the loss case.
+3. Compare the original, profile-only run and prepared copy. Verify the
+   original hash, text, ordered steps, table cells, media and reference
+   targets. Run preparation twice and require no additional changes.
+4. Run fast checks on macOS, then verify the packaged executable and
+   desktop Word on Windows. Use the [visual checklist](../checks/work-pc/work-pc-test-plan.md#phase-5b8-visual-checklist).
+   Repeat on the authorized work PC with the real source.
+5. Accept a rule only when the expected findings are resolved, all changes
+   are accounted for and ambiguous cases remain available for review.
+
+## Possible command interface
+
+**Proposal only.** `inspect` and `prepare` do not exist today. The intended
+sequence would be `inspect source.docx`, review the proposed changes, then
+`prepare source.docx prepared.docx`. Existing `lint` and `export` commands
+would operate on the verified copy. Existing direct export would remain
+available.
+
+The preparation interface remains a proposal. No release commitment
+is implied.
