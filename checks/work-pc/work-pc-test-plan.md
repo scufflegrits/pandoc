@@ -5,7 +5,8 @@ without repeating any tests.
 
 Run [Invoke-WorkPCTests.ps1](Invoke-WorkPCTests.ps1) once from a checkout.
 It asks you to inspect four Word copies per template. The runner never starts
-Word or automates approval. Keep this guide open for the review criteria.
+Word or automates approval. Use the [Phase 5B.8 visual checklist](#phase-5b8-visual-checklist)
+at each Word prompt.
 
 ## Prepare the PC
 
@@ -185,6 +186,46 @@ For Figure 2-2 check both labels against the image. For Table 2-2 check
 the meaning of the first and last rows even if the cells are unmerged.
 Locate them by content if numbering changed. Record the difference and
 decision privately. Keep failed or missing runner checks open.
+
+## Phase 5B.8 visual checklist
+
+Copy this section into the run’s private `local` folder before recording
+results. Keep the repository copy blank. Compare each output side by side
+with its source after updating fields. Use a fresh copy of the table for
+each pair of outputs. The numbers below identify review items, separate
+from the runner’s step numbers.
+
+**Output** ☐ Single-file cycle 1 · ☐ Single-file cycle 2 · ☐ Normalize · ☐ Restructure
+
+Mark one box per sample and item. In Notes, record the page or heading,
+what changed and why. Use **N/A** only when a feature is absent or the
+item does not apply to this output. Give the reason. If you cannot inspect
+a required item, leave its boxes blank, write **Blocked** and the reason,
+and enter `blocked` at the runner prompt. An unchecked item remains open.
+
+| # | What to check in Word | A Pass | A Fail | A N/A | A Notes | B Pass | B Fail | B N/A | B Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Cover** — Compare title, date, logo, CAGE code when present, spacing and cover tables against the intended version. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 2 | **Identifiers** — Match every header document number and revision to the rebuilt cover, including the last appendix. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 3 | **Markings** — Check cover header, cover footer, body header and body footer against their intended values. Preserve intentional differences. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 4 | **Headers and footers** — Check alignment, copyright, page number format and sequence across section and orientation changes. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 5 | **Table of Contents** — Verify heading order, levels, indentation, page numbers and link destinations after refresh. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 6 | **List of Figures** — Match every expected figure to one entry. Verify numbers, titles, pages and links, including appendices. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 7 | **List of Tables** — Match each captioned table to one entry. Check titles, numbers, pages and links, including appendices. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 8 | **Headings and body** — Compare heading levels, fonts, first-line indents, spacing, bullets and numbered steps. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 9 | **Figures** — Compare image size, position, labels and caption numbering. Click a caption and check its mapped style on Home, for example Caption - Figure. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 10 | **Tables** — Check cell text, widths, borders, heavy header rule, alignment and marking rows. Verify the mapped caption style, for example Caption - Table, even if numbering looks correct. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 11 | **Multipage instructions** — Select the table. Confirm one continuous table, repeating headings and all steps in order with no duplicates. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 12 | **Cross-references** — Follow section, table and figure references to their intended targets. Check displayed numbers and look for field errors. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 13 | **Appendices** — Verify letters, heading styles, TOC placement and both caption styles. For corrected B, confirm Heading 1 Appendix A and the refreshed A2 entries. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 14 | **Review history** — Save, close and reopen. Confirm accepted wording, zero revisions, no open or resolved comments and Track Changes off. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 15 | **Layout differences** — Explain changed page breaks or removed whitespace. Check that no text, labels or row meaning was lost. Record why each difference is acceptable or fails. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+| 16 | **Workflow** — For Normalize, confirm original content and order after agreed corrections. For Restructure, verify the promoted section, edited setting and updated references against your intended edits. | ☐ | ☐ | ☐ | | ☐ | ☐ | ☐ | |
+
+At each prompt, report the result for the current sample and output.
+Enter `fail` for a confirmed defect. Enter `pass` only after all applicable
+checks pass. The runner accepts no N/A response. Keep the original results
+when retesting a correction and record the new results in the new run.
 
 ## Show the saved results
 
