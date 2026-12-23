@@ -31,6 +31,27 @@ Open a fresh PowerShell 7.4+ window at the repository root. Run the blocks
 in order in that same window. Stop on errors or unexpected security prompts.
 For another document, change only `$src`. Each attempt gets its own folder.
 
+### What happens when you run this block
+
+This step prepares the tools and a working copy. It leaves your original
+Word document unchanged. Linting starts in section 2.
+
+1. Git updates the current checkout if it can do so without a merge.
+2. PowerShell records a fingerprint of the original file for comparison
+   in section 6. It also checks the packaged tools against `SHA256SUMS`
+   and stops if a file is missing or its fingerprint differs.
+3. PowerShell creates a folder such as `C:\tmp\pandoc\sip-review-<run-id>`
+   beside the original and copies `sip.docx` into it as `source.docx`.
+4. For this PowerShell session and programs started from it, the block
+   directs temporary files to that folder and clears any previous RoundTrip
+   style and branding settings.
+5. It extracts the bundled Pandoc ZIP into the review folder and tells
+   RoundTrip to use that copy. No system-wide installation is required.
+
+**What you should see:** Pandoc version 3.13 followed by the full review
+folder path. Keep this window open so the next commands can use that path
+and the other settings. The folder stays on disk after you close the window.
+
 ~~~powershell
 $ErrorActionPreference = 'Stop'
 git pull --ff-only
