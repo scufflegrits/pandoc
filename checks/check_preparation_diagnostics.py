@@ -23,17 +23,23 @@ def para(style, value=""):
 
 
 def caption(chapter, number, title, variant=""):
-    p = para("Caption", "Table ")
+    p = para("Caption", "" if variant == "no-label" else "Table ")
     if variant == "typed":
         run(p, str(chapter))
     else:
         field(p, r"STYLEREF 1 \s", str(chapter))
     run(p, "-")
-    field(p, r"SEQ Table \* ARABIC \s 1", str(number))
+    if variant == "missing-seq":
+        run(p, str(number))
+    else:
+        field(p, r"SEQ Table \* ARABIC \s 1", str(number))
+    if variant == "reversed":
+        first, second = p.findall(W+"fldSimple")
+        first.addprevious(second)
     if variant == "extra":
         field(p, "REF Rt_tbl_parts", "1")
     if title:
-        run(p, "  "+title)
+        run(p, ("   " if variant == "separator" else "  ")+title)
     for f in list(p.iter(W+"fldSimple")):
         complex_field(f)
     return p
@@ -84,7 +90,7 @@ def fixture(name, path):
             E.SubElement(other, W+"bookmarkStart", {W+"name": "Rt_step", W+"id": "502"})
             run(other, "Step")
             E.SubElement(other, W+"bookmarkEnd", {W+"id": "502"})
-    elif name in ("restart", "blank", "duplicate", "typed", "extra", "untitled"):
+    elif name in ("restart", "blank") or CASES[name][0] in CAPTION_CODES:
         before = body[19]
         # Insert all preceding captions so the chapter transition is real.
         for i in range(1, 18):
@@ -95,9 +101,14 @@ def fixture(name, path):
         before.addprevious(caption(4, 1, "" if name == "untitled" else "Configuration", name))
         if name in ("blank", "duplicate"):
             before.addprevious(para("BodyText"))
+        if name == "blank":
+            before.addprevious(para("Caption", "  "))
+        if name == "intervening":
+            before.addprevious(para("BodyText", "Read these instructions."))
         if name == "duplicate":
             before.addprevious(caption(4, 2, "[caption needed]"))
-        before.addprevious(deepcopy(table))
+        if name != "orphan":
+            before.addprevious(deepcopy(table))
     elif name in ("portrait", "landscape", "appendix-break"):
         # Before SupplementTitle the break is an appendix boundary, not an interior break.
         boundary = target if name == "appendix-break" else body[15]
@@ -129,6 +140,7 @@ def fixture(name, path):
 
 # Expected diagnostic and evidence in the finding itself. An empty code
 # denotes a clean control for the diagnostics below.
+CAPTION_CODES = {"DOCX021", "DOCX022", "DOCX025"}
 CASES = {
     "commands": ("", ()),
     "image": ("DOCX301", ("image", "row 2", "cell 1")),
@@ -146,7 +158,13 @@ CASES = {
     "duplicate": ("DOCX025", ("caption", "another caption")),
     "typed": ("DOCX021", ("styleref",)),
     "extra": ("DOCX021", ("extra", "ref")),
-    "untitled": ("DOCX022", ()),
+    "untitled": ("DOCX022", ("title is missing",)),
+    "separator": ("DOCX022", ("spaces",)),
+    "missing-seq": ("DOCX021", ("missing", "seq table")),
+    "reversed": ("DOCX021", ("order", "styleref", "seq table")),
+    "no-label": ("DOCX021", ("visible", "label")),
+    "intervening": ("DOCX025", ("text",)),
+    "orphan": ("DOCX025", ("heading",)),
     "missing-target": ("DOCX035", ("rt_missing",)),
     "appendix-break": ("", ()),
     "portrait": ("DOCX007", ("portrait", "next page")),
@@ -172,6 +190,8 @@ def check(cli, folder, name):
     expected = [code] if code else []
     if name == "duplicate":
         expected.append("DOCX106")
+    if name in ("intervening", "no-label"):
+        expected.append("DOCX107")
     actual = [f["code"] for f in findings]
     require(sorted(actual) == sorted(expected), f"{name}: unexpected diagnostics {actual}")
     if not code:
@@ -195,6 +215,10 @@ def check(cli, folder, name):
                 p = anchor.findall(W+"tr")[1].findall(W+"tc")[1].findall(W+"p")[2]
                 require(any(r.get(W+"id") in ids for r in p.iter(W+"commentReference")),
                         "DOCX006 must annotate the caption rather than the first cell")
+    if code in CAPTION_CODES:
+        comment = next(text(c) for c in notes if code in text(c))
+        for output in (finding["issue"], result.stdout, (folder/"issues.html").read_text(encoding="utf8"), comment):
+            require(all(term in output.lower() for term in evidence), name+" missing caption evidence")
     if code in ("DOCX006", "DOCX301"):
         require("Spare parts" in finding["location"], name+" missing stored table caption")
         outputs = [result.stdout, (folder/"issues.html").read_text(encoding="utf8")]

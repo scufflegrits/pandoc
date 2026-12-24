@@ -70,11 +70,13 @@ sealed partial class SourceLint
             }
         }
         string kind=excerpt.StartsWith("Table ")?"Table":excerpt.StartsWith("Figure ")?"Figure":"";
-        var evidence=CaptionEvidence.Read(p,before,after);
+        var evidence=CaptionEvidence.Read(p,before,after,codes,out bool missingTitle);
         if(evidence==null || (evidence.Ambiguous && evidence.Changed))
-            Error("DOCX021","Caption is typed or has missing or mismatched number fields.","Reinsert the caption with chapter numbering and the correct Table or Figure sequence.");
+            Error("DOCX021",CaptionProblem(codes,VisibleLabel(p).Groups[1].Value),
+                "Press Alt+F9 in Word to inspect the fields. Use References → Insert Caption with chapter numbering to repair the caption.");
         else if(evidence.Title==null)
-            Error("DOCX022","Caption separator or title is missing or invalid.","Put one or two spaces between the live number and title.");
+            Error("DOCX022",missingTitle ? "Caption title is missing." : "Expected one or two spaces before the caption title.",
+                "Keep the live number and follow it with one or two spaces and a title.");
         else
         {
             kind=evidence.Kind;
@@ -100,10 +102,46 @@ sealed partial class SourceLint
             else Warn("DOCX111",issue,fix);
         }
         if(kind=="Table" && after is not Table)
-            Error("DOCX025","Table caption has no table below it.","Place the caption immediately above its table.");
+        {
+            var (issue,fix)=TablePairingProblem(after);
+            Error("DOCX025",issue,fix);
+        }
         if(kind=="Figure" && !Picture(before))
             Error("DOCX026","Figure caption has no picture above it.","Place the caption immediately below its image.");
         if(excerpt.Contains("[caption needed]")) Warn("DOCX106","Caption title is unfinished.","Replace the placeholder with a descriptive title.");
+    }
+
+    static string CaptionProblem(string[] codes,string kind)
+    {
+        string expected=kind=="" ? "SEQ Table or SEQ Figure" : "SEQ "+kind;
+        int chapter=Array.FindIndex(codes,c=>c.StartsWith("STYLEREF "));
+        int counter=Array.FindIndex(codes,c=>Regex.IsMatch(c,@"^SEQ\s+"));
+        if(chapter<0 && counter<0) return $"Both live fields are missing. Expected STYLEREF followed by {expected}.";
+        if(chapter<0) return "Missing STYLEREF chapter field.";
+        if(counter<0) return $"Missing {expected} numbering field.";
+        if(codes.Length>2)
+            return "Extra caption fields detected. Check "+string.Join(", ",codes.Where((_,i)=>i!=chapter && i!=counter).Select(FieldLabel))+".";
+        if(counter<chapter) return $"Incorrect field order. STYLEREF must come before {expected}.";
+        var sequence=SequenceField(codes[counter]);
+        if(!sequence.Success) return $"Unrecognized sequence. Expected {expected}.";
+        if(kind=="") return "Missing or invalid visible label. Start with Table or Figure followed by a space.";
+        return $"Visible {kind} label conflicts with the SEQ {sequence.Groups[1].Value} field.";
+    }
+
+    (string,string) TablePairingProblem(OpenXmlElement? next)
+    {
+        const string fix="Check the intervening content and place the caption directly above its table. Blank paragraphs are allowed.";
+        if(next is not Paragraph p)
+            return ("No table follows this caption.","Locate the intended table or remove the orphan caption.");
+        if(p.ParagraphProperties?.SectionProperties!=null) return ("A section break follows this caption.",fix);
+        if(Role(p).StartsWith("Heading") || Role(p).StartsWith("Supplement"))
+            return ("A heading follows this caption instead of a table.",fix);
+        if(Picture(p)) return ("A picture follows this caption instead of a table.",fix);
+        if(AppendixCaption.Instructions(p).Any(c=>SequenceField(c).Success) ||
+           (Id(p).Contains("Caption",StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(Visible(p),@"^(Table|Figure)\s+\S")))
+            return ("Another caption follows this table caption. Check for a duplicate.",
+                "Compare both captions with the table. Keep the correct title and live fields before removing any duplicate.");
+        return ("A paragraph containing text or fields follows this caption instead of a table.",fix);
     }
 
     void InspectTable(Table t,OpenXmlElement[] nodes,int i,InstructionTables.Boundary? boundary)

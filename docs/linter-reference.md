@@ -25,7 +25,7 @@ Lint reads the source without editing it. Automatic actions happen during conver
 | [DOCX015](#docx015-error) | Error | Paragraph style is undefined |
 | [DOCX016](#docx016-error) | Error | Appendix heading is too deep |
 | [DOCX021](#docx021-error) | Error | Caption number fields are missing or incorrect |
-| [DOCX022](#docx022-error) | Error | Caption separator missing |
+| [DOCX022](#docx022-error) | Error | Caption title missing or separator incorrect |
 | [DOCX023](#docx023-error) | Error | Caption has no chapter |
 | [DOCX024](#docx024-error) | Error | Appendix caption needs a decision |
 | [DOCX024](#docx024-warning) | Warning | Appendix caption will be renumbered |
@@ -209,7 +209,7 @@ The converter supports six numbered levels beneath an appendix title.
 
 **Caption number fields are missing or incorrect** · Author decision · Author
 
-A typed number or the wrong sequence can prevent renumbering.
+Check the visible label and field order. STYLEREF should precede SEQ Table or SEQ Figure without extra fields.
 
 **What to do** — Use References → Insert Caption with chapter numbering and the correct Table or Figure label.
 
@@ -217,11 +217,11 @@ A typed number or the wrong sequence can prevent renumbering.
 
 ## DOCX022 Error
 
-**Caption separator missing** · Author decision · Author
+**Caption title missing or separator incorrect** · Author decision · Author
 
 The converter expects one or two spaces between the live number and the title.
 
-**What to do** — Insert one or two spaces after the number while preserving the fields.
+**What to do** — Keep the live number and add one or two spaces followed by a title.
 
 **Conversion** — Resolve before conversion. No automatic correction.
 
@@ -259,9 +259,9 @@ The caption uses a body chapter lookup, but the appendix section is clear.
 
 **Table is missing below its caption** · Author decision · Author
 
-The caption cannot be paired with a following table.
+Another caption, text or a section break can separate the caption from its table. Blank paragraphs are allowed.
 
-**What to do** — Place the caption immediately above the correct table.
+**What to do** — Compare possible duplicates before moving or deleting a caption. Keep the correct title and live fields.
 
 **Conversion** — Resolve before conversion. No automatic correction.
 

@@ -10,14 +10,14 @@ only after testing those possibilities.
 
 ## Resume here
 
-**Next up — P0.3.** [P0.2](milestones/preparation-p0-2.md) explains
-protected table conflicts. Test caption diagnosis against the valid
-chapter restart, typed chapter, extra field and duplicate caption cases.
+**Next up — P0.4.** [P0.3](milestones/preparation-p0-3.md) explains caption
+fields and table placement. Next, make section breaks easier to locate
+and distinguish landscape sections from rendered page counts.
 The two lint summaries are reconciled. The author explicitly selected **all eight**
 preparation operations on a large software installation procedure (SIP).
 Markdown export of the prepared copy has not been attempted. Neither content
 preservation nor repeatability has been verified. No further manual review
-is required to begin P0.3.
+is required to begin P0.4.
 
 ## Results reported by the author
 
@@ -226,7 +226,7 @@ The standard linter should run without desktop Word.
 | --- | --- |
 | [P0.1](milestones/preparation-p0-1.md) | Baseline complete. Passing controls and failing diagnostic expectations are recorded separately. |
 | [P0.2](milestones/preparation-p0-2.md) | Complete. DOCX006 explains protected table conflicts and DOCX301 identifies protected contents. |
-| P0.3 | Explain DOCX021 by label, field order, sequence and title. For DOCX025 identify intervening content or duplicate captions. |
+| [P0.3](milestones/preparation-p0-3.md) | Complete. DOCX021 explains label and field problems, DOCX022 distinguishes title and spacing issues, and DOCX025 identifies possible duplicates or intervening content. |
 | P0.4 | Explain DOCX007 with section geometry, break type, orientation and nearby heading. Count landscape sections independently of rendered pages. |
 | P0.5 | Explain DOCX201 with revision type and location, including formatting changes. |
 | P0.6 | Add document statistics and a table inventory. Distinguish affected objects from findings. Include image counts, merge geometry, nested tables and lookup by caption. Mark inferred heading numbers clearly. |

@@ -192,6 +192,27 @@ apply the recommended paragraph style to the existing caption. Keep its
 number fields. Refresh the entire list in Word and verify the entry.
 Lint cannot confirm rendered list membership.
 
+### Caption numbers and placement
+
+1. **DOCX021** — Press Alt+F9 in Windows Word to see field codes. Check
+   for a visible Table or Figure label, then a STYLEREF chapter field
+   followed by the matching SEQ Table or SEQ Figure field. Check the
+   field named in the finding before replacing anything. An extra REF
+   might be a cross-reference the author wants to keep. Move that
+   reference into the surrounding text if appropriate. Press Alt+F9 again
+   to see the numbers. A restart from Table 3-17 to Table 4-1 is valid.
+2. **DOCX022** — Add a missing title or correct the separator. Use one
+   or two ordinary spaces after the live number. Typing the title later
+   is fine if the fields remain intact.
+3. **DOCX025** — Check what follows the caption. Blank Body Text and
+   Caption paragraphs alone do not break the pairing. If another caption
+   follows, compare both titles and numbers with the table. A generated
+   placeholder may also have DOCX106. Keep the intended caption and
+   remove only a confirmed duplicate. Check layout before moving text
+   or changing a section break.
+
+Work on a copy. Refresh fields and lists in Word, then lint again.
+
 ### Possible table continuations
 
 DOCX112 reports a [safe automatic join](../README.md#split-instruction-tables).

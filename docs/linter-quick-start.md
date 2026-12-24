@@ -89,6 +89,13 @@ at different severities. The table counts the entire document, even when
 searching. The console prints this breakdown last. For JSON, see
 [Get counts from an existing report](../checks/document-review/README.md#get-counts-from-an-existing-report).
 
+## Check a flagged caption
+
+For DOCX021, press Alt+F9 in Windows Word to compare the fields with the
+finding. For DOCX022, check the title and spaces after the number. For
+DOCX025, look for another caption or intervening content before adding
+a new caption. See [caption numbers and placement](../src/RoundTrip/Lint/README.md#caption-numbers-and-placement).
+
 ## Read the exit code
 
 | `$LASTEXITCODE` | What to do |

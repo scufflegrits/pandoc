@@ -23,20 +23,29 @@ sealed record CaptionEvidence(string Label,string Sequence,string Kind,string? T
         return null;
     }
 
+    public static Match SequenceField(string code)=>Regex.Match(code,@"^SEQ\s+(Table|Figure)(?:\s|$)");
+    public static Match VisibleLabel(Paragraph p)=>
+        Regex.Match(string.Concat(p.Descendants<Text>().Select(t=>t.Text)),@"^(Table|Figure) ");
+
     static IEnumerable<string> Instructions(Paragraph p)=>AppendixCaption.Instructions(p);
 
     public static CaptionEvidence? Read(Paragraph p,OpenXmlElement? before=null,OpenXmlElement? after=null)
+        => Read(p,before,after,Instructions(p).ToArray(),out _);
+
+    public static CaptionEvidence? Read(Paragraph p,OpenXmlElement? before,OpenXmlElement? after,
+        string[] codes,out bool missingTitle)
     {
-        var codes=Instructions(p).ToArray();
+        missingTitle=false;
         if(codes.Length!=2 || !codes[0].StartsWith("STYLEREF ")) return null;
-        var seq=Regex.Match(codes[1],@"^SEQ\s+(Table|Figure)(?:\s|$)");
-        var label=Regex.Match(string.Concat(p.Descendants<Text>().Select(t=>t.Text)),@"^(Table|Figure) ");
+        var seq=SequenceField(codes[1]);
+        var label=VisibleLabel(p);
         if(!seq.Success || !label.Success) return null;
         // Only text beyond the second field can separate the number from the title.
         var end=p.Descendants().LastOrDefault(e=>e is SimpleField ||
             e is FieldChar f && f.FieldCharType?.Value==FieldCharValues.End);
         var tail=string.Concat(p.Descendants().SkipWhile(e=>e!=end).Skip(1).OfType<Text>()
             .Where(t=>!t.Ancestors<SimpleField>().Any()).Select(t=>t.Text));
+        missingTitle=string.IsNullOrWhiteSpace(tail);
         var title=Regex.Match(tail,@"^ {1,2}(\S.*)$");
         bool figure=Picture(before), table=after is Table;
         string visible=label.Groups[1].Value;
