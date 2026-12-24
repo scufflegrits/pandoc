@@ -1,11 +1,13 @@
+. "$PSScriptRoot/RepeatReview.ps1"
 . "$PSScriptRoot/SemanticTables.ps1"
 
 # Compare main-body table row sequences. Keep signatures and text in memory only.
 function Get-TableSnapshot([string]$Path,[string]$ProbeKind='pPrChange') {
     $archive = [IO.Compression.ZipFile]::OpenRead($Path)
-    try { $doc = Read-WordPart $archive 'word/document.xml' } finally { $archive.Dispose() }
+    try { $doc = Read-WordPart $archive 'word/document.xml'; $media=Get-ImageSignatures $archive } finally { $archive.Dispose() }
     $ns = [Xml.XmlNamespaceManager]::new($doc.NameTable)
     $ns.AddNamespace('w',$doc.DocumentElement.NamespaceURI)
+    $ns.AddNamespace('mc','http://schemas.openxmlformats.org/markup-compatibility/2006')
     $body = $doc.SelectSingleNode('/w:document/w:body',$ns)
     $counts = [ordered]@{TopLevel=0; Nested=0; Rows=0; DeletedRows=0; WholeMarked=0; NestedMarked=0; PartialTables=0}
     $markers = $body.SelectNodes(
@@ -52,7 +54,7 @@ function Get-TableSnapshot([string]$Path,[string]$ProbeKind='pPrChange') {
             foreach ($cell in $row.SelectNodes('./w:tc',$ns)) {
                 $position="$($parts.Count)/$column"
                 $column++
-                $detail=@{Paragraphs=0; Breaks=0; Codes=""}
+                $detail=@{Parts=[Collections.Generic.List[string]]::new(); Paragraphs=0; Breaks=0; Codes=""}
                 $semanticCell=Get-CellSignature $cell $table $ns $detail
                 [void]$normalized.Append($semanticCell).Append([char]31)
                 $offset=$text.Length
@@ -62,7 +64,7 @@ function Get-TableSnapshot([string]$Path,[string]$ProbeKind='pPrChange') {
                     [void]$text.Append($t.InnerText)
                 }
                 $rawCell=$text.ToString($offset,$text.Length-$offset)
-                $cells[$position]=@{Raw=Get-TextDigest ($rawCell -replace '\s+',' '); Semantic=Get-TextDigest $semanticCell; Code=Get-TextDigest $detail.Codes; Paragraphs=$detail.Paragraphs; Breaks=$detail.Breaks; Opaque=$semanticCell.StartsWith("opaque:")}
+                $cells[$position]=@{Parts=$detail.Parts; Raw=Get-TextDigest ($rawCell -replace '\s+',' '); Semantic=Get-TextDigest $semanticCell; Code=Get-TextDigest $detail.Codes; Paragraphs=$detail.Paragraphs; Breaks=$detail.Breaks; Opaque=$semanticCell.StartsWith("opaque:")}
                 [void]$text.Append([char]31)
             }
             $bytes = [Text.Encoding]::UTF8.GetBytes(($text.ToString() -replace '\s+',' '))
@@ -75,13 +77,13 @@ function Get-TableSnapshot([string]$Path,[string]$ProbeKind='pPrChange') {
         $previousIndex = if ($prior -and $previous -eq $prior) { $priorIndex } else { -1 }
         $type=if ($nested) {'N'} else {'T'}
         $caption=if (!$nested) { Get-CaptionParts $table $ns }
-        $item = [pscustomobject]@{Ordinal=$counts.TopLevel; Cells=$cells; Semantic=($type+$meaning.ToString()); Caption=$caption; Heading=$headings[$table]; Key=$key; Nested=$nested; Known=$hasText; Node=$tables.Count; Previous=$previousIndex}
+        $item = [pscustomobject]@{Shape=Get-ReviewShape $table $ns $media; Ordinal=$counts.TopLevel; Cells=$cells; Semantic=($type+$meaning.ToString()); Caption=$caption; Heading=$headings[$table]; Key=$key; Nested=$nested; Known=$hasText; Node=$tables.Count; Previous=$previousIndex}
         if (!$nested) { $prior = $table; $priorIndex = $tables.Count }
         $tables.Add($item)
         if (!$index.ContainsKey($key)) { $index[$key] = [Collections.Generic.List[object]]::new() }
         $index[$key].Add($item)
     }
-    return @{Counts=$counts; Tables=$tables; Index=$index; Residual=$residual}
+    return @{Shape=Get-ReviewShape $body $ns $media; Counts=$counts; Tables=$tables; Index=$index; Residual=$residual}
 }
 
 function Compare-TableSnapshots($Before,$After,$Pairs=@{},$Joins=@{},$Uncertain=@{}) {
@@ -229,6 +231,9 @@ function Invoke-RevisionIsolation([string]$Original,[string]$Prepared) {
         'Semantic comparison    Step 1   Step 2'
         foreach ($key in $initial.Keys) { '{0,-20} {1,8} {2,8}' -f $key,$initial[$key],$preparedStats[$key] }
         $locations
+        if ($preparedStats.SourceOrdinal -and $preparedStats.TargetOrdinal) {
+            Compare-ReviewCandidates $middle $final $preparedStats.SourceOrdinal $preparedStats.TargetOrdinal
+        }
         Get-JoinEvidence $a.FullName $b.FullName $preparedStats
         Get-ResidualEvidence $source $middle $final
         if ($retry -ne 'skipped') { "Single revision trial: $retry" }

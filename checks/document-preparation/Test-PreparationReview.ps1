@@ -1,8 +1,10 @@
 #requires -Version 7.4
+param([switch]$KeepFiles)
+$testRoot=if ($KeepFiles) {Join-Path $HOME "RoundTrip-TestFiles/PreparationReview"} else {[IO.Path]::GetTempPath()}
 # Use synthetic files only. On Windows run against the distributed package.
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
-$temp = Join-Path ([IO.Path]::GetTempPath()) ("preparation test " + [guid]::NewGuid())
+$temp = Join-Path $testRoot ("preparation test " + [guid]::NewGuid())
 $null = New-Item -ItemType Directory $temp
 try {
     $kit = $PSScriptRoot
@@ -107,5 +109,5 @@ try {
     catch { if ($_.Exception.Message -eq 'Accepted missing report') {throw} }
     'PASS repeat runs, source integrity, replay, incomplete runs, summary and deltas'
 } finally {
-    Remove-Item -LiteralPath $temp -Recurse -Force
+    if ($KeepFiles) { Write-Host "Saved synthetic test files in $temp" } else { Remove-Item -LiteralPath $temp -Recurse -Force }
 }

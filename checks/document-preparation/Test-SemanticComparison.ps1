@@ -73,3 +73,20 @@ $missing=Compare-SemanticTables $old (New-Case otherTitle ($ph+(New-TableXml $tw
 if ($missing.SourceOrdinal -ne 1 -or $missing.TargetOrdinal -ne 1 -or $missing.PlaceholderOther -ne 1) {throw 'Unmatched location'}
 $both=New-Case bothTitles ($captionB+$ph+(New-TableXml $one))
 if ((Compare-SemanticTables $old $both).EarlierCaption -ne 1) {throw 'Existing title behind a placeholder'}
+$extra=New-Case extra (New-TableXml ($one.Replace('<w:p/>','<w:p><w:pPr><w:jc w:val="center"/></w:pPr></w:p><w:p/>')))
+$plain=New-Case plain (New-TableXml $one)
+$diff=Compare-SemanticTables $plain $extra
+if ($diff.EmptyAdded -ne 1 -or $diff.EmptyMiddle -ne 1 -or $diff.EmptyFormatted -ne 1) {throw 'Formatted empty paragraph'}
+if ((Compare-SemanticTables $extra $plain).EmptyRemoved -ne 1) {throw 'Removed paragraph'}
+$direct=Compare-ReviewCandidates $plain (New-Case different (New-TableXml $two)) 1 1
+if ($direct -notmatch 'text=different' -or $direct -notmatch 'rows=1/1' -or $direct -match 'first|second') {throw 'Direct comparison'}
+if ((Compare-RepeatStructure $plain $extra) -eq 'stable' -or (Compare-RepeatStructure $plain $plain) -ne 'stable') {throw 'Repeat structure'}
+$complex=New-Case complex ($sample.Replace('FIELD',$refB))
+$joinedCode=New-Case joinedCode ($sample.Replace('FIELD',$refB.Replace('RE</w:instrText></w:r><w:r><w:instrText>F','REF')))
+if ((Compare-RepeatStructure $complex $joinedCode) -ne 'stable') {throw 'Run splitting changed field comparison'}
+$changedCode=New-Case changedCode ($sample.Replace('FIELD',$refB.Replace('target','newtarget')))
+if ((Compare-RepeatStructure $complex $changedCode) -notmatch 'fields') {throw 'Changed target hidden'}
+$inner=New-Case inner (New-TableXml (New-RowXml 'first' 0 $nested))
+if ((Compare-ReviewCandidates $plain $inner 1 1) -notmatch 'nested=0/1') {throw 'Nested table difference'}
+$simpleCode=New-Case simpleCode ($sample.Replace('FIELD',$refA.Replace('>1<','>8<')))
+if ((Compare-RepeatStructure $complex $simpleCode) -ne 'stable') {throw 'Equivalent simple and complex field forms'}

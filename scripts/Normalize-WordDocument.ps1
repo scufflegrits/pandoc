@@ -487,6 +487,25 @@ function Test-RequiredCaptionStyle($Document, [string]$StyleName, [int]$Operatio
 <#
     Returns a preceding caption range without crossing a nested-table cell boundary.
 #>
+function Get-SpacedTableCaption($Document,$Before,$BodyStart) {
+    if (!$Before -or $Before.Information(12)) {return}
+    $gap=$Before.Paragraphs.Item(1).Range
+    if ($gap.Start -le $BodyStart -or $gap.Text -notmatch '^ *\r$') {return}
+    $candidate=$Document.Range(($gap.Start-1),$gap.Start)
+    if ($candidate.Information(12)) {return}
+    $state=Get-CaptionState $candidate 'Table'
+    if ($state.State -eq 'Missing') {return}
+    $p=$candidate.Paragraphs.Item(1).Range
+    if ($state.State -eq 'Ambiguous' -or $p.Text -notmatch '^\s*(?:\([^)]+\)\s*)?Table\s+\d' -or
+        $gap.Style.NameLocal -notin 'Normal','Body Text' -or $gap.Bookmarks.Count -or
+        $gap.Fields.Count -or $gap.ContentControls.Count -or $gap.Comments.Count -or
+        $gap.Revisions.Count -or $gap.InlineShapes.Count -or $gap.ParagraphFormat.PageBreakBefore -or
+        $gap.Sections.Count -ne 1 -or $gap.ListFormat.ListType -ne 0) {
+        return 'Skipped'
+    }
+    return 'Kept'
+}
+
 function Get-PrecedingCaptionRange($Range, [int]$NestingLevel, [int]$BodyStart) {
     if ($Range.Start -le $BodyStart) { return $null }
     $before = $Range.Duplicate
@@ -749,6 +768,13 @@ function Add-MissingTableCaption($Document, [int]$BodyStart, $Actions) {
             }
             $before = Get-PrecedingCaptionRange -Range $range -NestingLevel $item.NestingLevel -BodyStart $BodyStart
             $caption = Get-CaptionState -Range $before -Kind 'Table'
+            if ($caption.State -eq 'Missing' -and $item.NestingLevel -eq 1) {
+                $spaced=Get-SpacedTableCaption $Document $before $BodyStart
+                if ($spaced) {
+                    Add-NormalizationAction -Actions $Actions -Kind 'Table' -Action $spaced -Reason 'Earlier caption across spacer preserved for review' -Range $range
+                    continue
+                }
+            }
             if ($caption.State -eq 'ExistingCorrect') {
                 Add-NormalizationAction -Actions $Actions -Kind 'Table' -Action 'Kept' -Reason 'Existing caption already uses Caption - Table' -Range $range
                 continue

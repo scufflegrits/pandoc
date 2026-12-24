@@ -1,8 +1,10 @@
 #requires -Version 7.4
+param([switch]$KeepFiles)
+$testRoot=if ($KeepFiles) {Join-Path $HOME "RoundTrip-TestFiles/RevisionIsolation"} else {[IO.Path]::GetTempPath()}
 # Synthetic known outcomes, independent of Word's output.
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
-$dir=New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid()))
+$dir=New-Item -ItemType Directory -Path (Join-Path $testRoot ([guid]::NewGuid()))
 function New-RowXml([string]$Text,[int]$Deleted=0,[string]$Inner='') {
     $props = if ($Deleted) { '<w:trPr><w:del w:id="'+$Deleted+'" w:author="Tester" w:date="2025-01-01T00:00:00Z"/></w:trPr>' }
     "<w:tr>$props<w:tc><w:p><w:r><w:t>$Text</w:t></w:r></w:p>$Inner<w:p/></w:tc></w:tr>"
@@ -105,4 +107,4 @@ try {
         foreach ($h in $hashes) { if ((Get-FileHash -LiteralPath $h.Path).Hash -ne $h.Hash) {throw 'Input changed'} }
     }
     'PASS revision isolation'
-} finally {Remove-Item -LiteralPath $dir -Recurse -Force}
+} finally {if ($KeepFiles) { Write-Host "Saved synthetic test files in $dir" } else { Remove-Item -LiteralPath $dir -Recurse -Force }}

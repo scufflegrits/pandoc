@@ -17,7 +17,12 @@ The work PC rerun paired 222 tables and identified two joined sources.
 One source remained unmatched. Individual revision acceptance survived
 reopening. [P0.8B.8–11](milestones/preparation-p0-8b11.md) adds the
 [fresh run](../checks/document-preparation/README.md#prepare-and-compare-a-fresh-copy).
-**Next check is a fresh work PC run.** P0.8C follows for protected objects.
+The first fresh SIP run verified one join, zero saved revisions and all
+2,770 post-acceptance rows. All 55 classified cell changes involved paragraph
+counts. Two earlier captions were detected. One table per side remained
+unmatched. [P0.8B.12–15](milestones/preparation-p0-8b15.md) adds a second
+pass and lint comparison. **Next check is a two-pass work PC run.**
+P0.8C follows for protected objects.
 [Verified section and page locations](#p1-word-locations)
 remain the first priority for Word-assisted linting.
 
@@ -366,13 +371,17 @@ findings. Keep text, revision authors, hashes and locations local.
 | [P0.8B.8](milestones/preparation-p0-8b11.md) | Classify the 55 cell changes by primary difference. |
 | [P0.8B.9](milestones/preparation-p0-8b11.md) | Locate single unmatched tables on both sides. |
 | [P0.8B.10](milestones/preparation-p0-8b11.md) | Reconcile placeholders and flag earlier captions. |
-| [P0.8B.11](milestones/preparation-p0-8b11.md) | Run fresh normalization and compare. Work PC evidence pending. |
+| [P0.8B.11](milestones/preparation-p0-8b11.md) | Work PC run received. One verified join and zero saved revisions. |
+| [P0.8B.12](milestones/preparation-p0-8b15.md) | Classify inserted and removed blank paragraphs and formatting. |
+| [P0.8B.13](milestones/preparation-p0-8b15.md) | Compare the two unmatched candidates directly without assuming identity. |
+| [P0.8B.14](milestones/preparation-p0-8b15.md) | Preserve existing captions across a safe blank paragraph. |
+| [P0.8B.15](milestones/preparation-p0-8b15.md) | Normalize twice and lint both copies. SIP results pending. |
 | P0.8C | Next. All 14 remaining DOCX006 findings mention fields and bookmarks. Seven mention images and ten mention nested tables. Classify field types and whether bookmark ranges stay inside or cross object boundaries. Require preservation and working reference tests before relaxing any protection. |
 | P0.8D | Explain both DOCX021 label findings using the actual leading characters, whitespace and field boundaries. Check for hidden runs and nonbreaking spaces before recommending a repair. |
 | P0.8E | Reproduce the Next Page break with unspecified orientation. Verify header, footer, numbering and layout preservation before changing DOCX007 behavior. |
 | P0.8F | Reproduce the two new duplicate-caption findings. Test blank spacers and competing captions. A second preparation pass must add no further duplicates. |
 
-Keep the missing REF target open. One paragraph formatting revision remains.
+Keep the missing REF target open. Bulk acceptance leaves one paragraph formatting revision that fresh normalization cleared.
 All 19 merged regions still span two columns. Defer cell splitting until
 a conversion test demonstrates a need. Compare findings by cause and
 distinguish document defects, preparation defects, converter limitations

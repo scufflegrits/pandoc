@@ -13,7 +13,13 @@ function Get-CellSignature($Cell,$Table,$Ns,$Detail) {
     $nodes = $Cell.SelectNodes('.//*[self::w:t or self::w:instrText or self::w:fldChar or self::w:fldSimple or self::w:tab or self::w:br or self::w:noBreakHyphen or self::w:p][not(ancestor::w:del or ancestor::w:moveFrom)]',$Ns)
     foreach ($node in $nodes) {
         if ($node.SelectSingleNode('ancestor::w:tbl[1]',$Ns) -ne $Table) {continue}
-        if ($node.LocalName -eq 'p') { $Detail.Paragraphs++ }
+        if ($node.LocalName -eq 'p') {
+            $Detail.Paragraphs++
+            if ($node.SelectSingleNode('./*[not(self::w:pPr or self::w:r)]|./w:r/*[not(self::w:rPr)]',$Ns)) {
+                $Detail.Parts.Add((Get-TextDigest (Get-VisibleWords $node $Ns)))
+            } elseif ($node.SelectSingleNode('./w:pPr/*|./w:r/w:rPr/*',$Ns)) { $Detail.Parts.Add('formatted') }
+            else { $Detail.Parts.Add('blank') }
+        }
         if ($node.LocalName -in 'br','tab','noBreakHyphen') { $Detail.Breaks++ }
         $field = ''
         switch ($node.LocalName) {
@@ -114,7 +120,8 @@ function Compare-SemanticTables($Before,$After) {
         if ($t.Semantic -ne $dest.Semantic) { $recovered++ }
     }
     $stats=Compare-TableSnapshots (Get-SemanticIndex $Before $pairs) (Get-SemanticIndex $After $reserved) $pairs $joins $uncertain
-    $result=[ordered]@{PairedTables=0; FieldCode=0; Paragraphs=0; SpecialChars=0; VisibleText=0; OpaqueXml=0; CellLayout=0; OtherCell=0
+    $result=[ordered]@{EmptyAdded=0; EmptyRemoved=0; EmptyFirst=0; EmptyMiddle=0; EmptyLast=0; EmptyFormatted=0; ParagraphUnknown=0
+        PairedTables=0; FieldCode=0; Paragraphs=0; SpecialChars=0; VisibleText=0; OpaqueXml=0; CellLayout=0; OtherCell=0
         SourceOrdinal=0; TargetOrdinal=0; PlaceholderNew=0; PlaceholderKept=0; PlaceholderReplaced=0; PlaceholderOther=0; EarlierCaption=0; OtherWording=0
          ExactRecovered=$recovered; NoText=0; NoMatch=0; Conflicting=0; FieldResults=0; CellChanges=0; RefreshedCells=0; ChangedCells=0; JoinedSources=$joins.Count; Unpaired=0; Ambiguous=0
         SameTitles=0; WordingChanges=0; Renumbered=0; MarkChanges=0; LabelChanges=0
@@ -171,7 +178,7 @@ function Compare-SemanticTables($Before,$After) {
                 elseif ($u.Opaque -or $v.Opaque) { $result.OpaqueXml++ }
                 elseif ($u.Code -ne $v.Code) { $result.FieldCode++ }
                 elseif ($u.Raw -ne $v.Raw) { $result.VisibleText++ }
-                elseif ($u.Paragraphs -ne $v.Paragraphs) { $result.Paragraphs++ }
+                elseif ($u.Paragraphs -ne $v.Paragraphs) { $result.Paragraphs++; Add-ParagraphEvidence $result $u $v }
                 elseif ($u.Breaks -ne $v.Breaks) { $result.SpecialChars++ }
                 else { $result.OtherCell++ }
             } elseif ($a.Cells[$pos].Raw -ne $b.Cells[$pos].Raw) { $result.RefreshedCells++ }

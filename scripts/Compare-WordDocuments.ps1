@@ -21,6 +21,9 @@ $kit = (Resolve-Path "$PSScriptRoot/../checks/document-preparation").Path
 if ($NormalizeFresh) {
     if (!$IsWindows -or $PSBoundParameters.ContainsKey('Prepared')) { throw 'Use -NormalizeFresh on Windows with only the original DOCX.' }
     $inputDoc=Get-Item -LiteralPath $Original
+    for ($parent=$inputDoc.Directory; $parent; $parent=$parent.Parent) {
+        if (Test-Path -LiteralPath (Join-Path $parent.FullName '.git')) {throw 'Use a private document outside Git.'}
+    }
     $before=(Get-FileHash -LiteralPath $inputDoc.FullName).Hash
     $folder=New-Item -ItemType Directory -Path (Join-Path $inputDoc.DirectoryName ("review-"+[guid]::NewGuid().ToString('N')))
     $Prepared=Join-Path $folder.FullName 'prepared.docx'
@@ -37,7 +40,29 @@ if ($IsolateRevisions) {
     . "$kit/Preservation.ps1"
     . "$kit/RevisionIsolation.ps1"
     if ($NormalizeFresh) {
-        & { Invoke-RevisionIsolation $Original $Prepared; $revisionSummary; $actionSummary } | Tee-Object -FilePath (Join-Path $folder.FullName 'comparison.txt')
+        $log=Join-Path $folder.FullName 'comparison.txt'
+        & { Invoke-RevisionIsolation $Original $Prepared; $revisionSummary; $actionSummary } | Tee-Object -FilePath $log
+        $second=Join-Path $folder.FullName 'second.docx'
+        $firstHash=(Get-FileHash -LiteralPath $Prepared).Hash
+        Write-Host 'Repeating normalization and linting both copies...'
+        & "$PSScriptRoot/Normalize-WordDocument.ps1" -InputFile $Prepared -OutputFile $second -Operations (1..8) *> (Join-Path $folder.FullName 'second.log')
+        $again=Get-Content -LiteralPath "$second.normalization.json" -Raw | ConvertFrom-Json
+        $review=& "$kit/Invoke-PreparationReview.ps1" -Original $Prepared -Prepared $second -Quiet
+        if ($firstHash -ne (Get-FileHash -LiteralPath $Prepared).Hash -or $before -ne (Get-FileHash -LiteralPath $Original).Hash) {throw 'Input changed during repeat review.'}
+        $status=Compare-RepeatStructure (Get-TableSnapshot $Prepared) (Get-TableSnapshot $second)
+        $lines=@(
+            "Repeat structural check: $status"
+            "Repeat joins=$($again.continuationTablesMerged), table additions=$($again.tableCaptionsAdded), figure additions=$($again.figureCaptionsAdded), revisions verified=$($again.revisionCleanup.verified)"
+            'Historical SIP baseline: 22 errors, 77 warnings, 5 informational'
+            $pass=0
+            foreach ($role in 'Original','Prepared') {
+                $pass++
+                $lint=Get-Content -LiteralPath "$review/$role/issues.json" -Raw | ConvertFrom-Json
+                "Lint pass ${pass}: errors=$($lint.errors), warnings=$($lint.warnings), informational=$($lint.info)"
+            }
+        )
+        $lines | Add-Content -LiteralPath $log
+        $lines
     } else { Invoke-RevisionIsolation $Original $Prepared }
     return
 }

@@ -1,8 +1,8 @@
 # Compare an original and a prepared Word document
 
 Use this check to see what changed after document preparation. It runs
-the packaged RoundTrip linter twice by default. Only the optional revision
-isolation check starts Word. Neither mode edits the inputs or uploads files.
+the packaged RoundTrip linter twice by default. Revision isolation and fresh normalization
+start desktop Word. The checks leave the inputs intact and keep results local.
 
 Use **PowerShell 7.4 or later** on Windows. Start `pwsh` in the repository
 root after pulling the current version. The package includes the executable.
@@ -19,12 +19,24 @@ Word, run this on a trusted document. It defaults to `C:\tmp\test01\sip.docx`.
 .\scripts\Compare-WordDocuments.ps1 -NormalizeFresh
 ```
 
-This explicitly runs operations 1 through 8, including accepting tracked
-changes and removing comments on a copy. Supply `-Original` for a different
-source. Omit `-Prepared`. Each run creates a private `review-<id>` directory
-beside the source containing `prepared.docx`, its normalization JSON,
-`normalization.log` and `comparison.txt`. Keep the folder local. Earlier
-copies stay untouched. This command compares structure without running lint.
+This runs all eight operations on a copy, including accepting tracked changes
+and removing comments. It compares that first pass with an accepted copy,
+runs all eight operations again on the prepared document, then lints both
+passes with the packaged Windows executable. Allow time for two Word runs.
+Supply `-Original` for a different source outside Git. Omit `-Prepared`.
+
+Every run keeps a new private `review-<id>` directory beside the source.
+Leave earlier runs in place for comparison. The directory contains
+
+- `prepared.docx` and `second.docx`, each with a `.normalization.json` report
+- `normalization.log`, `second.log` and the combined `comparison.txt`
+- A nested `review-<timestamp>-<id>` with lint reports, annotated documents,
+  a run record, `summary.txt` and `delta.txt`. In this nested report
+  **Original** means pass 1 and **Prepared** means pass 2.
+
+Keep all files on the authorized PC. A failed run may contain partial results.
+A complete comparison ends with lint totals for both passes. The historical
+SIP totals provide context only. Other documents have their own baselines.
 
 Operation 5 requires **Caption - Figure**. New eligible body captions use
 STYLEREF and SEQ Figure fields with a placeholder. Simple typed numbers in
@@ -33,8 +45,8 @@ replacing the title. Existing fields, ambiguous numbering, cover images
 and images in cells require separate review. No images are moved. A valid
 chapter number still requires correctly numbered headings.
 
-Read **Step 2** in the semantic comparison. The final verification line
-applies to the new prepared file. A bulk acceptance warning refers to the
+Read **Step 2** in the semantic comparison. The fresh revision line
+applies to pass 1. The repeat line covers pass 2. A bulk acceptance warning refers to the
 separate baseline copy.
 
 - Each changed cell gets one primary difference in priority order.
@@ -53,6 +65,26 @@ separate baseline copy.
   or no individual pair. **EarlierCaption** flags a preceding numbered
   caption behind a placeholder. Check for a duplicate before assuming a
   title was lost. **OtherWording** excludes destination placeholders.
+
+### Reading the repeat check
+
+1. **EmptyAdded** and **EmptyRemoved** require one identifiable blank
+   paragraph in a changed cell. First, middle and last indicate its position.
+   **EmptyFormatted** counts those with explicit paragraph or run properties.
+   **ParagraphUnknown** covers ambiguous positions or more complex edits.
+2. **Candidates only** compares a single unmatched table on each side.
+   Counts show direct rows and cells, descendant tables and image placements.
+   The other checks cover ordered embedded image bytes, field instructions,
+   visible paragraph text and selected layout elements. Unknown media and
+   differences require review. Matching candidates do not prove identity.
+3. Operation 4 preserves an earlier caption across one blank Normal or
+   Body Text paragraph above a top-level table. It leaves the spacer in
+   place. An ambiguous nearby caption can be logged as skipped.
+4. **Repeat structural check** compares body text by paragraph, table and
+   paragraph structure, selected styles, fields, media and revision counts.
+   Equivalent Word field encodings can match. Stable does not guarantee
+   identical pagination, formatting, headers or footers. Check for zero
+   additional joins and captions, verified revisions and matching lint totals.
 
 ## Isolate tracked table changes
 
@@ -286,5 +318,25 @@ for synthetic table matching and, on Windows, desktop Word acceptance.
 Run `pwsh -NoProfile -File checks/document-preparation/Test-PreparationReview.ps1`
 from the repository root. It uses disposable copies of the synthetic pump
 sample. Windows uses the packaged executable. macOS requires a local Debug
-build and uses a temporary launcher. This developer check removes its own
-temporary test folder. Work PC runs are retained.
+build and uses a temporary launcher. Work PC runs are retained automatically.
+
+### Retain synthetic fixtures
+
+The four standalone tests normally clean up their temporary folders. To
+keep generated documents and reports for later investigation, run these
+commands from the repository root in PowerShell 7 on Windows with Word.
+
+```powershell
+.\checks\document-preparation\Test-Preservation.ps1 -KeepFiles
+.\checks\document-preparation\Test-PreparationReview.ps1 -KeepFiles
+.\checks\document-preparation\Test-RevisionIsolation.ps1 -KeepFiles
+.\checks\document-preparation\Test-FreshNormalization.ps1 -KeepFiles
+```
+
+Each test prints its new directory under `$HOME\RoundTrip-TestFiles`.
+Revision isolation includes the semantic comparison cases. Keep the run
+folder and Git commit together when reproducing a failure. The option
+retains the test workspace, including failed runs. Internal temporary Word
+copies and files deliberately deleted in failure tests are still disposable.
+Remove old run folders when no longer needed. Keep generated artifacts out
+of Git. The test code and assertions recreate the synthetic examples.
