@@ -1,0 +1,51 @@
+#requires -Version 7.4
+# Called in Test-RevisionIsolation with disposable synthetic Word fixtures.
+$captionA='<w:p><w:r><w:t>Table 2‑1. (U) Pump </w:t></w:r><w:del><w:r><w:delText>old</w:delText></w:r></w:del><w:ins><w:r><w:t>setup</w:t></w:r></w:ins></w:p>'
+$captionB='<w:p><w:r><w:t>Table 4-3  (X) Pump setup.</w:t></w:r></w:p><w:p/>'
+$refA='<w:fldSimple w:instr=" REF target "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+$refB='<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> RE</w:instrText></w:r><w:r><w:instrText>F target </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>8</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
+$revision='<w:p><w:pPr><w:pPrChange w:id="712" w:author="secret"><w:pPr/></w:pPrChange></w:pPr><w:r><w:t>Private</w:t></w:r></w:p>'
+$sample=(New-TableXml (New-RowXml 'install')).Replace('</w:p>','FIELD</w:p>')
+function New-Case($name,$content) {
+    $path="$dir/$name.docx"
+    New-SampleDoc $path $content -OnlyContent
+    Get-TableSnapshot $path
+}
+$x=New-Case x ($revision+$captionA+$sample.Replace('FIELD',$refA))
+$y=New-Case y ($revision+$captionB+$sample.Replace('FIELD',$refB))
+$report=Compare-SemanticTables $x $y
+if ($report.FieldResults -ne 1 -or $report.MarkChanges -ne 1 -or $report.Renumbered -ne 1 -or
+    $report.Punctuation -ne 1 -or $report.WordingChanges) {throw 'Field refresh or caption classification'}
+$z=New-Case z ($captionB.Replace('setup','shutdown')+$sample.Replace('FIELD',$refB))
+if ((Compare-SemanticTables $x $z).WordingChanges -ne 1) {throw 'Changed wording'}
+$other=New-Case other ($captionA+$sample.Replace('FIELD',$refA.Replace('target','different')))
+if ((Compare-SemanticTables $x $other).FieldResults -or !(Compare-SemanticTables $x $other).CellChanges) {throw 'Changed field target hidden'}
+$placeholder=New-Case placeholder ($captionA.Replace('Pump ','[caption needed]')+(New-TableXml $one))
+if (!(Compare-SemanticTables $accepted $placeholder).Placeholders) {throw 'Placeholder'}
+$joined=Compare-SemanticTables $accepted $prepared
+if ($joined.JoinBoundaries -ne 1 -or $joined.NetTableDrop -ne 1) {throw 'Join reconciliation'}
+if ((Compare-SemanticTables $duplicate $accepted).Ambiguous -lt 2) {throw 'Duplicate ambiguity'}
+$evidence=Get-ResidualEvidence $x $y $z | Out-String
+if ($evidence -notmatch 'pPrChange' -or $evidence -notmatch 'Original signature: present' -or
+    $evidence -notmatch 'Prepared signature: absent' -or $evidence -match 'secret|Private') {throw 'Residual evidence'}
+$cellEdit=New-Case cellEdit ($captionA+$sample.Replace('FIELD',$refA).Replace('install','remove'))
+$changed=Compare-SemanticTables $x $cellEdit
+if ($changed.ChangedCells -ne 1 -or $changed.FieldResults) {throw 'Changed cell count'}
+if ($report.RefreshedCells -ne 1) {throw 'Field-only cell count'}
+'PASS semantic tables, captions, joins and revision evidence'
+$note=@{source=$b;output=$c;continuationTablesMerged=2;tableCaptionsAdded=0;figureCaptionsAdded=0
+    actions=@(@{ObjectType='Table';Action='Merged';Page=5;Section=2},@{ObjectType='Table';Action='Merged';Page=5;Section=2})}
+$note|ConvertTo-Json -Depth 4|Set-Content "$c.normalization.json"
+$summary=Get-JoinEvidence $b $c $joined |Out-String
+if ($summary -notmatch 'Beyond row matches: 1' -or $summary -notmatch 'Repeated locations: 1') {throw 'Reported join discrepancy'}
+Remove-Item -LiteralPath "$c.normalization.json"
+$h1='<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>One</w:t></w:r></w:p>'
+$h2=$h1.Replace('One','Two')
+$twins=New-Case twins ($h1+$captionA+(New-TableXml $one)+$h2+$captionA+(New-TableXml $one))
+$flipped=New-Case flipped ($h2+$captionB+(New-TableXml $one)+$h1+$captionA+(New-TableXml $one))
+$matched=Compare-SemanticTables $twins $flipped
+if ($matched.PairedTables -ne 2 -or $matched.Ambiguous -or $matched.MarkChanges -ne 1) {throw 'Heading did not resolve repeated captions'}
+if ($joined.Unpaired -ne 0 -or $joined.JoinedSources -ne 2) {throw 'Joined tables counted as unresolved'}
+$renumbered=New-Case revised ($revision.Replace('712','714')+$captionB+$sample.Replace('FIELD',$refB))
+$evidence=Get-ResidualEvidence $x $y $renumbered | Out-String
+if ($evidence -notmatch 'Prepared signature: context match' -or $evidence -notmatch 'body/p\[1\]/pPr\[1\]/pPrChange\[1\]') {throw 'Revision ID changed'}

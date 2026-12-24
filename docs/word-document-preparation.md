@@ -12,10 +12,11 @@ only after testing those possibilities.
 
 **P0.7A–C passed in the Windows lab.** See the [acceptance report](milestones/preparation-p0-7.md).
 The author ran the [comparison](../checks/document-preparation/README.md)
-at work. [P0.8A](milestones/preparation-p0-8a.md) passed in the lab.
-The [revision isolation command](../checks/document-preparation/README.md#isolate-tracked-table-changes)
-is ready for the SIP pair. **Next development step is P0.8B** for semantic
-caption comparison. [Verified section and page locations](#p1-word-locations)
+at work. [P0.8B.1–4](milestones/preparation-p0-8b.md) passed in the lab.
+The [same command](../checks/document-preparation/README.md#isolate-tracked-table-changes)
+now reports semantic caption, cell, join and residual revision evidence.
+**Next development step is P0.8C** for protected object classification.
+[Verified section and page locations](#p1-word-locations)
 remain the first priority for Word-assisted linting.
 
 The two lint summaries are reconciled. The author explicitly selected **all eight**
@@ -237,7 +238,7 @@ The standard linter should run without desktop Word.
 | [P0.7A](#p07a-windows-vm-acceptance) | Passed. Verified the packaged CLI and desktop Word annotations. |
 | [P0.7B](#p07b-work-pc-test-kit) | Passed. Built and tested a repeatable comparison of two existing DOCX files. |
 | [P0.7C](#p07c-work-pc-review-checklist) | Passed. Published the checklist and rehearsed the handoff with synthetic files. |
-| [P0.8](#p08-preservation-and-diagnostics) | In progress. P0.8A passed in the lab. P0.8B is next. |
+| [P0.8](#p08-preservation-and-diagnostics) | In progress. P0.8B passed in the lab. P0.8C is next. |
 | [P1](#p1-word-locations) | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |
 | P2 | Reinspect both SIP versions on the work PC. Separate author corrections, profile gaps, false positives and converter limitations. Attempt export once blockers are resolved, then verify Markdown content and Word reconstruction. |
 | P3 | Integrate proven preparation operations only. Prioritize live figure and table captions, duplicate avoidance and safe continuation joins. Defer automatic cell splitting until loss is demonstrated. |
@@ -353,9 +354,12 @@ findings. Keep text, revision authors, hashes and locations local.
 
 | Step | Question and acceptance evidence |
 | --- | --- |
-| [P0.8A](milestones/preparation-p0-8a.md) | Lab passed. Work PC counts pending. Of 15 fewer top-level tables, the normalizer reports two joins. Explain the other 13 and two fewer nested tables. Compare the original, a disposable revision-acceptance-only copy and the prepared copy. Separate deleted rows, whole tables, merged boundaries and unresolved changes. Match surviving content and retain ambiguous cases. |
-| P0.8B | Next. Only 13 titles matched under the prior comparison. Compare visible text after revision acceptance, separating labels, numbering fields, spacing, punctuation and markings from title wording. Use nearby headings and cell text to distinguish repeated titles. Report renumbering, placeholders, changed wording and ambiguous matches separately. Never silently discard a marking change. |
-| P0.8C | All 14 remaining DOCX006 findings mention fields and bookmarks. Seven mention images and ten mention nested tables. Classify field types and whether bookmark ranges stay inside or cross object boundaries. Require preservation and working reference tests before relaxing any protection. |
+| [P0.8A](milestones/preparation-p0-8a.md) | Work PC results received. Acceptance removed 14 top-level tables, two nested tables and 172 rows, matching the deletion counts. Preparation reduced the remaining top-level count by one with no net change in rows. |
+| [P0.8B.1](milestones/preparation-p0-8b.md) | Lab passed. Compare paired table captions separately from numbering, markings, labels, whitespace, punctuation and placeholders. |
+| [P0.8B.2](milestones/preparation-p0-8b.md) | Lab passed. Compare cell positions and distinguish cached field results from changes to targets and wording. Ten unresolved SIP tables need the new comparison. |
+| [P0.8B.3](milestones/preparation-p0-8b.md) | Lab passed. Compare two reported joins with one observed boundary and one net table reduction. Shared action locations cannot prove duplicate joins. |
+| [P0.8B.4](milestones/preparation-p0-8b.md) | Lab passed. Locate the residual formatting marker, compare its signature and try individual acceptance on a second temporary copy. Work PC results pending. |
+| P0.8C | Next. All 14 remaining DOCX006 findings mention fields and bookmarks. Seven mention images and ten mention nested tables. Classify field types and whether bookmark ranges stay inside or cross object boundaries. Require preservation and working reference tests before relaxing any protection. |
 | P0.8D | Explain both DOCX021 label findings using the actual leading characters, whitespace and field boundaries. Check for hidden runs and nonbreaking spaces before recommending a repair. |
 | P0.8E | Reproduce the Next Page break with unspecified orientation. Verify header, footer, numbering and layout preservation before changing DOCX007 behavior. |
 | P0.8F | Reproduce the two new duplicate-caption findings. Test blank spacers and competing captions. A second preparation pass must add no further duplicates. |

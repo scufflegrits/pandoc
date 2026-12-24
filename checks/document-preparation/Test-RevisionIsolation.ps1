@@ -10,13 +10,14 @@ function New-RowXml([string]$Text,[int]$Deleted=0,[string]$Inner='') {
 function New-TableXml($Rows) {
     '<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="3600"/></w:tblGrid>'+ $Rows +'</w:tbl>'
 }
-function New-SampleDoc($Path,$Content) {
+function New-SampleDoc($Path,$Content,[switch]$OnlyContent) {
     Copy-Item "$root/tools/windows/pump.docx" $Path
     $zip=[IO.Compression.ZipFile]::Open($Path,'Update')
     try {
         $entry=$zip.GetEntry('word/document.xml')
         $r=[IO.StreamReader]::new($entry.Open())
         try {$xml=$r.ReadToEnd()} finally {$r.Dispose()}
+        if ($OnlyContent) { $xml=$xml -replace '(?s)<w:body>.*</w:body>','<w:body></w:body>' }
         $entry.Delete()
         $w=[IO.StreamWriter]::new($zip.CreateEntry('word/document.xml').Open())
         try {$w.Write($xml.Replace('<w:body>',"<w:body>$Content<w:p/>"))} finally {$w.Dispose()}
@@ -60,11 +61,26 @@ try {
     $boundary=Compare-TableSnapshots (Get-TableSnapshot "$dir/boundary.docx") $prepared
     if ($boundary.JoinBoundaries -ne 0 -or $boundary.Unresolved -ne 2) {throw 'Text between tables'}
     if ($source.Counts.RevisionMarkers -lt 2) {throw 'Missing revision marker counts'}
+    . "$PSScriptRoot/Test-SemanticComparison.ps1"
     if ($IsWindows) {
+        $trial="$dir/single.docx"
+        New-SampleDoc $trial ($revision.Replace('<w:pPr/>','<w:pPr><w:jc w:val="center"/></w:pPr>')) -OnlyContent
+        $trialHash=(Get-FileHash $trial).Hash
+        $app=New-Object -ComObject Word.Application
+        try {
+            $app.AutomationSecurity=3
+            $app.DisplayAlerts=0
+            $app.Visible=$false
+            $outcome=Invoke-SingleRevisionProbe $app $trial
+            if ($outcome -ne 'remaining in memory 0' -or $trialHash -ne (Get-FileHash $trial).Hash) {
+                throw "Individual acceptance trial: $outcome"
+            }
+            'PASS individual revision trial, no save'
+        } finally { $app.Quit(0) }
         $hashes=Get-FileHash -LiteralPath $a,$c
         $result = & "$root/scripts/Compare-WordDocuments.ps1" -Original $a -Prepared $c -IsolateRevisions | Out-String
         $result
-        if ($result -notmatch 'TopLevel\s+4\s+3\s+2\s+-1\s+-1' -or
+        if ($result -notmatch 'Semantic comparison' -or $result -notmatch 'TopLevel\s+4\s+3\s+2\s+-1\s+-1' -or
             $result -notmatch 'Nested\s+1\s+0\s+0' -or $result -notmatch 'JoinBoundaries\s+0\s+1' -or
             $result -match 'private|\.docx|[a-f0-9]{64}') { throw 'Word isolation or privacy failure' }
         foreach ($h in $hashes) { if ((Get-FileHash -LiteralPath $h.Path).Hash -ne $h.Hash) {throw 'Input changed'} }

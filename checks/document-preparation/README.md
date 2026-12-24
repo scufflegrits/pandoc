@@ -19,7 +19,8 @@ on Windows with desktop Word installed. Use trusted files.
 .\scripts\Compare-WordDocuments.ps1 -IsolateRevisions
 ```
 
-This mode prints counts only. It does not run lint or the normalizer.
+This mode prints counts and structural revision evidence without document
+text. It does not run lint or the normalizer.
 It opens a temporary copy of the original in a separate Word session,
 disables macros and link updates on open, accepts revisions, saves the
 copy and checks both input hashes. The temporary folder is removed on
@@ -43,6 +44,47 @@ exit. Use `-Original` and `-Prepared` to supply other paths.
   **TargetUnmatched** counts destination tables without a confident
   match. These counts alone cannot establish data loss, visual fidelity,
   field preservation or image placement.
+
+### Semantic comparison
+
+The same command prints a second comparison. **Step 1** compares the
+original with Word's accepted copy. **Step 2** compares the accepted
+copy with the prepared file. Send the output from **Semantic comparison**
+through the end for the follow-up review.
+
+- **PairedTables** counts top-level pairs. The script matches ordered cell
+  content, then uses the nearest recognized heading to disambiguate
+  repeated content or pair a unique title in that heading. **JoinedSources**
+  counts tables in recognized joins. **Unpaired** includes unresolved
+  matches, including the **Ambiguous** subset. Caption and cell changes
+  are measured on pairs. **Placeholders** counts destination table
+  captions containing the placeholder, even on unpaired tables.
+- **FieldResults** counts paired tables with different visible row text
+  but matching normalized cells. **RefreshedCells** counts those cell
+  positions. Recognized REF, PAGEREF, STYLEREF, SEQ, PAGE and NUMPAGES
+  fields retain instructions and targets while cached results are ignored.
+  Whitespace normalization can also account for a match. **CellChanges**
+  and **ChangedCells** count tables and positions with differences that
+  remain. A shifted row can affect many positions.
+- **SameTitles** and **WordingChanges** compare title text after removing
+  recognized labels, numbers, leading parenthesized marks, extra spaces
+  and terminal punctuation. Renumbering, label differences, marking
+  changes, spacing and punctuation are separate signals and can overlap.
+  Parenthesized text may be part of a title. Missing or unrecognized
+  numbered captions can appear as additions or removals.
+- **Beyond row matches** subtracts semantic join boundaries from reported
+  joins. **Beyond net drop** subtracts the net top-level table decrease.
+  Repeated locations count extra actions on the same reported page and
+  layout section. The historical report cannot identify a specific failed
+  join from those counts alone.
+- For one residual body marker, the script reports its XML location in
+  the accepted copy. It compares the marker XML and paragraph text with
+  both inputs, allowing a separate match when only the revision ID differs.
+  An absent signature can reflect changed XML or text. It cannot establish
+  that Word created a new revision. If Word sees one revision on reopening
+  a second disposable copy, the script tries accepting it individually,
+  reports the remaining count in memory and closes without saving. The
+  trial leaves the accepted baseline intact.
 
 ## Get just the delta counts
 

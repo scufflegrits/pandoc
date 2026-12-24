@@ -1,7 +1,7 @@
 #requires -Version 7.4
 <#
 .SYNOPSIS
-    Compare two existing DOCX files and display only aggregate preservation counts.
+    Compare two existing DOCX files and display preservation counts and structural evidence.
 .DESCRIPTION
     Run with no arguments for the SIP pair, or supply -Original and -Prepared.
     Use -IsolateRevisions on Windows to accept revisions in a temporary Word copy.

@@ -163,23 +163,30 @@ function Get-DiagnosticBreakdown($Report) {
     return $counts
 }
 
-function Get-NormalizationTotals($Original,$Prepared) {
+function Get-NormalizationRecord($Original,$Prepared) {
     $path = "$Prepared.normalization.json"
     if (Test-Path -LiteralPath $path -PathType Leaf) {
         try {
             $sidecar = Get-Content -LiteralPath $path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-            if ([IO.Path]::GetFullPath($sidecar.source) -eq $Original -and
-                [IO.Path]::GetFullPath($sidecar.output) -eq $Prepared) {
+            if ([IO.Path]::GetFullPath($sidecar.source) -eq [IO.Path]::GetFullPath($Original) -and
+                [IO.Path]::GetFullPath($sidecar.output) -eq [IO.Path]::GetFullPath($Prepared)) {
                 $values = [ordered]@{'Reported joins'=$sidecar.continuationTablesMerged
                     'Added table captions'=$sidecar.tableCaptionsAdded
                     'Added figure captions'=$sidecar.figureCaptionsAdded}
                 foreach ($n in $values.Values) {
                     if (($n -isnot [long] -and $n -isnot [int]) -or $n -lt 0) { throw 'Invalid counter' }
                 }
-                foreach ($key in $values.Keys) { '{0,-25} {1,8}' -f $key,$values[$key] }
-                return
+                return @{Values=$values; Actions=$sidecar.actions}
             }
-        } catch { } # The optional sidecar may come from a different version.
+        } catch { } # Older normalizers may have no compatible report.
+    }
+}
+
+function Get-NormalizationTotals($Original,$Prepared) {
+    $record=Get-NormalizationRecord $Original $Prepared
+    if ($record) {
+        foreach ($key in $record.Values.Keys) { '{0,-25} {1,8}' -f $key,$record.Values[$key] }
+        return
     }
     'Normalizer counts unavailable (no matching report).'
 }

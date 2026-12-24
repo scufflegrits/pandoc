@@ -1,17 +1,32 @@
+. "$PSScriptRoot/SemanticTables.ps1"
+
 # Compare main-body table row sequences. Keep signatures and text in memory only.
-function Get-TableSnapshot([string]$Path) {
+function Get-TableSnapshot([string]$Path,[string]$ProbeKind='pPrChange') {
     $archive = [IO.Compression.ZipFile]::OpenRead($Path)
     try { $doc = Read-WordPart $archive 'word/document.xml' } finally { $archive.Dispose() }
     $ns = [Xml.XmlNamespaceManager]::new($doc.NameTable)
     $ns.AddNamespace('w',$doc.DocumentElement.NamespaceURI)
     $body = $doc.SelectSingleNode('/w:document/w:body',$ns)
     $counts = [ordered]@{TopLevel=0; Nested=0; Rows=0; DeletedRows=0; WholeMarked=0; NestedMarked=0; PartialTables=0}
-    $counts.RevisionMarkers = $body.SelectNodes(
-        './/w:ins|.//w:del|.//w:moveFrom|.//w:moveTo|.//w:pPrChange|.//w:rPrChange|.//w:cellDel|.//w:cellIns|.//w:cellMerge',$ns).Count
+    $markers = $body.SelectNodes(
+        './/w:ins|.//w:del|.//w:moveFrom|.//w:moveTo|.//w:pPrChange|.//w:rPrChange|.//w:cellDel|.//w:cellIns|.//w:cellMerge',$ns)
+    $counts.RevisionMarkers = $markers.Count
+    if ($markers.Count -eq 1) { $ProbeKind=$markers[0].LocalName }
+    $residual=@(Get-RevisionSignatures $body $ns $ProbeKind)
     $tables = [Collections.Generic.List[object]]::new()
     $index = @{}
     $prior = $null
     $priorIndex = -1
+    $headings=@{}
+    $heading=''
+    foreach ($block in $body.ChildNodes) {
+        if ($block.LocalName -eq 'p') {
+            $style=$block.SelectSingleNode('./w:pPr/w:pStyle/@w:val',$ns)
+            if ($style.Value -match '^(Heading[1-9]|SupplementTitle|Supplement[A-Z]Level[1-9])$') {
+                $heading=Get-TextDigest (Get-VisibleWords $block $ns)
+            }
+        } elseif ($block.LocalName -eq 'tbl') { $headings[$block]=$heading }
+    }
     foreach ($table in $body.SelectNodes('.//w:tbl',$ns)) {
         $nested = $null -ne $table.SelectSingleNode('ancestor::w:tbl',$ns)
         if ($nested) { $counts.Nested++ } else { $counts.TopLevel++ }
@@ -26,42 +41,58 @@ function Get-TableSnapshot([string]$Path) {
         }
         if ($deleted) { $counts.PartialTables++ }
         $parts = [Collections.Generic.List[string]]::new()
+        $meaning = [Text.StringBuilder]::new()
+        $cells = @{}
         $hasText = $false
         foreach ($row in $rows) {
             if ($row.SelectSingleNode('./w:trPr/w:del',$ns)) { continue }
+            $normalized = [Text.StringBuilder]::new()
             $text = [Text.StringBuilder]::new()
+            $column=0
             foreach ($cell in $row.SelectNodes('./w:tc',$ns)) {
+                $position="$($parts.Count)/$column"
+                $column++
+                $semanticCell=Get-CellSignature $cell $table $ns
+                [void]$normalized.Append($semanticCell).Append([char]31)
+                $offset=$text.Length
                 foreach ($t in $cell.SelectNodes('.//w:t[not(ancestor::w:del or ancestor::w:moveFrom)]',$ns)) {
                     if ($t.SelectSingleNode('ancestor::w:tbl[1]',$ns) -ne $table) { continue }
                     if ($t.InnerText.Trim()) { $hasText = $true }
                     [void]$text.Append($t.InnerText)
                 }
+                $rawCell=$text.ToString($offset,$text.Length-$offset)
+                $cells[$position]=@{Raw=Get-TextDigest ($rawCell -replace '\s+',' '); Semantic=Get-TextDigest $semanticCell}
                 [void]$text.Append([char]31)
             }
             $bytes = [Text.Encoding]::UTF8.GetBytes(($text.ToString() -replace '\s+',' '))
+            [void]$meaning.Append((Get-TextDigest $normalized.ToString()))
             $parts.Add([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)))
         }
         $key = $(if ($nested) {'N'} else {'T'}) + ($parts -join '')
         $previous = $table.SelectSingleNode('preceding-sibling::*[not(self::w:p[not(.//w:t or .//w:drawing or .//w:sectPr or .//w:fldChar)])][1]',$ns)
         # Retain only signatures and adjacency indices, not the entire XML tree.
         $previousIndex = if ($prior -and $previous -eq $prior) { $priorIndex } else { -1 }
-        $item = [pscustomobject]@{Key=$key; Nested=$nested; Known=$hasText; Node=$tables.Count; Previous=$previousIndex}
+        $type=if ($nested) {'N'} else {'T'}
+        $caption=if (!$nested) { Get-CaptionParts $table $ns }
+        $item = [pscustomobject]@{Cells=$cells; Semantic=($type+$meaning.ToString()); Caption=$caption; Heading=$headings[$table]; Key=$key; Nested=$nested; Known=$hasText; Node=$tables.Count; Previous=$previousIndex}
         if (!$nested) { $prior = $table; $priorIndex = $tables.Count }
         $tables.Add($item)
         if (!$index.ContainsKey($key)) { $index[$key] = [Collections.Generic.List[object]]::new() }
         $index[$key].Add($item)
     }
-    return @{Counts=$counts; Tables=$tables; Index=$index}
+    return @{Counts=$counts; Tables=$tables; Index=$index; Residual=$residual}
 }
 
-function Compare-TableSnapshots($Before,$After) {
+function Compare-TableSnapshots($Before,$After,$Pairs=@{},$Joins=@{},$Uncertain=@{}) {
     $stats = [ordered]@{Exact=0; NestedExact=0; JoinBoundaries=0; Ambiguous=0; Unresolved=0; NestedUnresolved=0; TargetUnmatched=0}
     $used = [Collections.Generic.HashSet[string]]::new()
     $pending = [Collections.Generic.List[object]]::new()
     foreach ($t in $Before.Tables) {
         if (!$t.Known -or $Before.Index[$t.Key].Count -gt 1 -or $After.Index[$t.Key].Count -gt 1) {
+            $Uncertain[$t.Node]=$true
             $stats.Ambiguous++
         } elseif ($After.Index.ContainsKey($t.Key)) {
+            $Pairs[$t.Node]=$After.Index[$t.Key][0].Node
             [void]$used.Add($t.Key)
             if ($t.Nested) { $stats.NestedExact++ } else { $stats.Exact++ }
         } elseif ($t.Nested) { $stats.NestedUnresolved++ }
@@ -89,9 +120,13 @@ function Compare-TableSnapshots($Before,$After) {
         if ($used.Contains($key) -or $candidates[$key].Count -ne 1 -or $After.Index[$key].Count -ne 1) { continue }
         $range = $candidates[$key][0]
         if (@($range | Where-Object { $participation[$_] -gt 1 }).Count) { continue }
+        foreach ($i in $range) { $Joins[$pending[$i].Node]=$After.Index[$key][0].Node }
         $joined += $range.Count
         $stats.JoinBoundaries += $range.Count - 1
         [void]$used.Add($key)
+    }
+    foreach ($i in $participation.Keys) {
+        if (!$Joins.ContainsKey($pending[$i].Node)) { $Uncertain[$pending[$i].Node]=$true }
     }
     $stats.Ambiguous += $participation.Count - $joined
     $stats.Unresolved = $pending.Count - $participation.Count
@@ -125,6 +160,17 @@ function Invoke-RevisionIsolation([string]$Original,[string]$Prepared) {
             $doc.AcceptAllRevisions()
             $residual = $doc.Revisions.Count
             $doc.Save()
+            $doc.Close(0)
+            $doc=$null
+            $middle=Get-TableSnapshot $copy
+            $probeKind=''
+            if ($middle.Counts.RevisionMarkers -eq 1) { $probeKind=$middle.Residual[0].Kind }
+            $retry='skipped'
+            if ($residual -eq 1 -or $probeKind) {
+                $probe=Join-Path $temp.FullName 'single-revision.docx'
+                Copy-Item -LiteralPath $copy -Destination $probe
+                $retry=Invoke-SingleRevisionProbe $word $probe
+            }
         } finally {
             try { if ($doc) { $doc.Close(0) } }
             finally {
@@ -134,9 +180,10 @@ function Invoke-RevisionIsolation([string]$Original,[string]$Prepared) {
                 }
             }
         }
-        $source = Get-TableSnapshot $a.FullName
-        $middle = Get-TableSnapshot $copy
-        $final = Get-TableSnapshot $b.FullName
+        $source = Get-TableSnapshot $a.FullName $probeKind
+        $final = Get-TableSnapshot $b.FullName $probeKind
+        $initial = Compare-SemanticTables $source $middle
+        $preparedStats = Compare-SemanticTables $middle $final
         $left = Compare-TableSnapshots $source $middle
         $right = Compare-TableSnapshots $middle $final
         foreach ($hash in $hashes) {
@@ -150,7 +197,12 @@ function Invoke-RevisionIsolation([string]$Original,[string]$Prepared) {
         ''
         'Row text matching     Step 1   Step 2'
         foreach ($key in $left.Keys) { '{0,-20} {1,8} {2,8}' -f $key,$left[$key],$right[$key] }
-        Get-NormalizationTotals $a.FullName $b.FullName
+        ''
+        'Semantic comparison    Step 1   Step 2'
+        foreach ($key in $initial.Keys) { '{0,-20} {1,8} {2,8}' -f $key,$initial[$key],$preparedStats[$key] }
+        Get-JoinEvidence $a.FullName $b.FullName $preparedStats
+        Get-ResidualEvidence $source $middle $final
+        if ($retry -ne 'skipped') { "Single revision trial: $retry" }
         'Step 1 = accept revisions in Word. Step 2 = compare with prepared.'
         if ($residual -or $middle.Counts.RevisionMarkers) {
             "Review incomplete: residual markers after acceptance. Word reports $residual revisions."
