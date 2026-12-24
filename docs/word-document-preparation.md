@@ -24,9 +24,15 @@ unmatched. [P0.8B.12–15](milestones/preparation-p0-8b15.md) adds a second
 pass and lint comparison. The two-pass work PC run returned 20 errors,
 74 warnings and 5 informational findings on both passes. [P0.8B.16–20](milestones/preparation-p0-8b20.md) investigates
 caption insertion, unmatched wording, fields and remaining paragraph changes.
-**Next check is a fresh work PC comparison with per-code lint totals.**
-Confirm that leading blank paragraphs are gone and review the remaining
-differences before P0.8C.
+The work PC run accounted for all 225 source tables after revision
+acceptance. It found no paired cell differences, added blank paragraphs
+or unmatched tables. Both passes still had 20 errors, including 14 DOCX006
+findings. All 531 PAGEREF arguments changed. Whether their destinations
+changed remains open.
+
+**Next check is the [reference review](../checks/document-preparation/README.md#reading-the-reference-checks)**
+in the same fresh command. See the [P0.8B.21 and P0.8C report](milestones/preparation-p0-8c.md).
+Keep protections in place pending work PC evidence and round-trip tests.
 [Verified section and page locations](#p1-word-locations)
 remain the first priority for Word-assisted linting.
 
@@ -248,7 +254,7 @@ The standard linter should run without desktop Word.
 | [P0.7A](#p07a-windows-vm-acceptance) | Passed. Verified the packaged CLI and desktop Word annotations. |
 | [P0.7B](#p07b-work-pc-test-kit) | Passed. Built and tested a repeatable comparison of two existing DOCX files. |
 | [P0.7C](#p07c-work-pc-review-checklist) | Passed. Published the checklist and rehearsed the handoff with synthetic files. |
-| [P0.8](#p08-preservation-and-diagnostics) | In progress. Two-pass results received. Field and unmatched table differences remain open. |
+| [P0.8](#p08-preservation-and-diagnostics) | In progress. Tables accounted for. PAGEREF and DOCX006 evidence pending. |
 | [P1](#p1-word-locations) | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |
 | P2 | Reinspect both SIP versions on the work PC. Separate author corrections, profile gaps, false positives and converter limitations. Attempt export once blockers are resolved, then verify Markdown content and Word reconstruction. |
 | P3 | Integrate proven preparation operations only. Prioritize live figure and table captions, duplicate avoidance and safe continuation joins. Defer automatic cell splitting until loss is demonstrated. |
@@ -384,8 +390,9 @@ findings. Keep text, revision authors, hashes and locations local.
 | [P0.8B.17](milestones/preparation-p0-8b20.md) | Compare unmatched wording by cell independently of blank paragraphs. |
 | [P0.8B.18](milestones/preparation-p0-8b20.md) | Classify repeat field differences without exposing targets or instructions. |
 | [P0.8B.19](milestones/preparation-p0-8b20.md) | Break down ambiguous and multiple paragraph edits. |
-| [P0.8B.20](milestones/preparation-p0-8b20.md) | Compare both lint passes by severity and code. Work PC evidence pending. |
-| P0.8C | Next. All 14 remaining DOCX006 findings mention fields and bookmarks. Seven mention images and ten mention nested tables. Classify field types and whether bookmark ranges stay inside or cross object boundaries. Require preservation and working reference tests before relaxing any protection. |
+| [P0.8B.20](milestones/preparation-p0-8b20.md) | Work PC passed table matching and lint counts. PAGEREF arguments changed. |
+| [P0.8B.21](milestones/preparation-p0-8c.md) | Compare saved PAGEREF destinations independently of generated names. Work PC confirmation pending. |
+| [P0.8C](milestones/preparation-p0-8c.md) | Classify DOCX006 fields, bookmark boundaries and inbound or outbound references. Require preservation and working reference tests before relaxing any protection. |
 | P0.8D | Explain both DOCX021 label findings using the actual leading characters, whitespace and field boundaries. Check for hidden runs and nonbreaking spaces before recommending a repair. |
 | P0.8E | Reproduce the Next Page break with unspecified orientation. Verify header, footer, numbering and layout preservation before changing DOCX007 behavior. |
 | P0.8F | Reproduce the two new duplicate-caption findings. Test blank spacers and competing captions. A second preparation pass must add no further duplicates. |

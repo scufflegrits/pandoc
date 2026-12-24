@@ -35,7 +35,7 @@ Leave earlier runs in place for comparison. The directory contains
   **Original** means pass 1 and **Prepared** means pass 2.
 
 Keep all files on the authorized PC. A failed run may contain partial results.
-After both lint totals, the console prints **Review file** and the full
+After the reference checks, the console prints **Review file** and the full
 path to the completed `comparison.txt`. This path stays out of the report. The historical
 SIP totals provide context only. Other documents have their own baselines.
 
@@ -111,6 +111,53 @@ separate baseline copy.
    Change is pass 2 minus pass 1. A zero total difference can hide a change
    from one code to another. Equal code counts can still refer to different
    locations. Use the private annotated copies for that level of detail.
+
+### Reading the reference checks
+
+The last two sections of `comparison.txt` compare the first prepared file
+with the second. They use the saved main document XML. They do not update
+links or remove any conversion blockers.
+
+**PAGEREF destinations** checks the bookmark behind each page reference.
+Pass1 and Pass2 count recognized page references. The script pairs them by
+body block and order within the block and checks the source offset and
+block content. It compares destination block number, text and structural
+markers, and both bookmark offsets. A match is structural evidence only.
+It cannot verify printed page numbers or whether the author intended that
+destination.
+
+| Result | Meaning |
+| --- | --- |
+| RenamedSame | The name changed and the measured destination stayed the same. |
+| Generated | Subset of RenamedSame where both names start with `_Toc`. This convention suggests a generated link. |
+| Unchanged | Same target name and measured destination. |
+| Different | Destination position or block content changed. Review before assuming a broken reference. |
+| Missing | A recognized target could not be found in the main document. |
+| Unresolved | A malformed, duplicate, column or multi-block range, or an unsupported field prevents comparison. |
+| Unpaired | The source slot is absent on one side or its context changed. |
+
+**DOCX006 evidence** counts findings separately from distinct body blocks.
+Unmapped findings have no usable block number. Tables, Nested, Images and
+Hyperlinks count affected blocks with those features and can overlap.
+Every mapped block falls into one bookmark group, in priority order.
+
+1. **InvalidBlocks** contains an endpoint with an ambiguous or incomplete range.
+2. **BoundaryBlocks** has a range crossing or enclosing the block.
+3. **ContainedBlocks** has only complete bookmarks within the block.
+4. **NoBookmarkBlocks** has no detected bookmark involvement.
+
+Internal, Crossing and Enclosing count range encounters, so one bookmark
+can contribute to multiple blocks. Field rows count instructions starting
+inside affected blocks. FieldCrossing counts multi-block fields touching
+them. Local, Inbound and Outbound count REF, PAGEREF, NOTEREF and internal
+hyperlink anchors relative to those blocks. LinkedBlocks counts distinct
+blocks involved in detected inbound or outbound references. UnresolvedLinks
+counts unknown or invalid targets referenced from those blocks. Headers,
+footers, external links and other stories require separate review. A
+contained bookmark can still have readers elsewhere in the document.
+
+Keep the input files and reports private. The two sections print counts
+and fixed labels without bookmark names, field arguments or document text.
 
 ## Isolate tracked table changes
 

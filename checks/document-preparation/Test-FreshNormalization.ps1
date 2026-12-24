@@ -36,6 +36,13 @@ try {
         $bare=$doc.Tables.Add($at,2,2)
         $bare.Cell(1,1).Range.Text='Header'
         $bare.Cell(2,1).Range.Text='Preserved'
+        $destination=$doc.Paragraphs.Item(1).Range
+        $destination.End--
+        $null=$doc.Bookmarks.Add('PrivateTestHeading',$destination)
+        $reference=$doc.Paragraphs.Item(3).Range
+        $reference.End--
+        $reference.Collapse(0)
+        $null=$doc.Fields.Add($reference,-1,'PAGEREF PrivateTestHeading \h',$false)
         $doc.SaveAs2($src,16)
         $doc.Close(0)
     } finally {$word.Quit(0)}
@@ -55,9 +62,14 @@ try {
             $reader=[IO.StreamReader]::new($zip.GetEntry('word/document.xml').Open())
             try {$xml=$reader.ReadToEnd()} finally {$reader.Dispose()}
         } finally {$zip.Dispose()}
-        if ($xml -notmatch 'Keep this introduction' -or $xml -notmatch 'Retain me' -or $xml -notmatch 'test cell') {throw 'Table content or title lost'}
+        # Word may split a title across runs on save. Preserve paragraph boundaries.
+        $paragraphs=foreach ($p in ([xml]$xml).GetElementsByTagName('w:p')) {
+            ($p.GetElementsByTagName('w:t') | ForEach-Object InnerText) -join ''
+        }
+        $visible=$paragraphs -join "`n"
+        if ($paragraphs -cnotcontains 'Keep this introduction' -or $paragraphs -cnotcontains 'Table 1-1  Retain me' -or $paragraphs -cnotcontains 'test cell') {throw 'Table content or title lost'}
         if ([regex]::Matches($xml,'SEQ\s+Figure').Count -ne 2 -or [regex]::Matches($xml,'STYLEREF').Count -ne (2+$tables) -or
-            $xml -notmatch 'Original title' -or [regex]::Matches($xml,'\[caption needed\]').Count -ne (1+$tables)) {throw 'Expected two live figure captions with retained title'}
+            $visible -notmatch 'Original title' -or [regex]::Matches($visible,'\[caption needed\]').Count -ne (1+$tables)) {throw 'Expected two live figure captions with retained title'}
     }
     Assert-Figures "$dir/check.docx"
     $result=& "$root/scripts/Compare-WordDocuments.ps1" -Original $src -NormalizeFresh | Out-String
@@ -66,7 +78,8 @@ try {
     $reviewFile=Join-Path $fresh.FullName 'comparison.txt'
     if (!$result.TrimEnd().EndsWith("Review file: $reviewFile")) {throw 'Missing final absolute review path'}
     $saved=Get-Content -LiteralPath $reviewFile -Raw
-    if ($saved -notmatch 'Lint pass 2' -or $saved -notmatch 'DOCX[0-9]{3}\s+\d+\s+\d+' -or $saved -notmatch 'Field stream unchanged' -or $saved.Contains($fresh.FullName)) {throw 'Incomplete report or private path in report'}
+    if ($saved -notmatch 'PAGEREF destinations' -or $saved -notmatch 'DOCX006 evidence' -or $saved -notmatch 'Lint pass 2' -or $saved -notmatch 'DOCX[0-9]{3}\s+\d+\s+\d+' -or $saved -notmatch 'Field stream unchanged' -or $saved.Contains($fresh.FullName)) {throw 'Incomplete report or private path in report'}
+    if ($saved -notmatch 'Pass1=1 Pass2=1 .*Unchanged=1' -or $saved -match 'PrivateTestHeading') {throw 'Word page reference missing, changed or disclosed'}
     $note=Get-Content "$($fresh.FullName)/prepared.docx.normalization.json" -Raw | ConvertFrom-Json
     if ($note.tableCaptionsAdded -ne 1) { throw 'Duplicated caption across a Body Text spacer' }
     if ($result -notmatch 'Repeat structural check: stable' -or $result -notmatch 'Lint pass 1' -or $result -notmatch 'Lint pass 2') {throw 'Missing repeat and lint verification'}

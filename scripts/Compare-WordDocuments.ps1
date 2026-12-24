@@ -53,6 +53,7 @@ if ($IsolateRevisions) {
         $passTwo=Get-TableSnapshot $second
         $status=Compare-RepeatStructure $passOne $passTwo
         $counts=@{}
+        $references=@{}
         $lines=@(
             "Repeat structural check: $status"
             Compare-FieldEvidence $passOne $passTwo
@@ -62,6 +63,8 @@ if ($IsolateRevisions) {
             foreach ($role in 'Original','Prepared') {
                 $pass++
                 $lint=Get-Content -LiteralPath "$review/$role/issues.json" -Raw | ConvertFrom-Json
+                $path=if ($role -eq 'Original') {$Prepared} else {$second}
+                $references[$role]=Get-ReferenceReview $path $lint.findings
                 $counts[$role]=@{}
                 foreach ($row in $lint.countsByCode) {
                     $counts[$role]["$($row.severity) $($row.code)"]=[int]$row.count
@@ -69,6 +72,7 @@ if ($IsolateRevisions) {
                 "Lint pass ${pass}: errors=$($lint.errors), warnings=$($lint.warnings), informational=$($lint.info)"
             }
             Format-LintCodes $counts.Original $counts.Prepared
+            Format-ReferenceReview $references.Original $references.Prepared
         )
         $lines | Add-Content -LiteralPath $log
         $lines

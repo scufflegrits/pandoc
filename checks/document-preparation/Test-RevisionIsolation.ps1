@@ -64,6 +64,7 @@ try {
     if ($boundary.JoinBoundaries -ne 0 -or $boundary.Unresolved -ne 2) {throw 'Text between tables'}
     if ($source.Counts.RevisionMarkers -lt 2) {throw 'Missing revision marker counts'}
     . "$PSScriptRoot/Test-SemanticComparison.ps1"
+    . "$PSScriptRoot/Test-ReferenceReview.ps1"
     if ($IsWindows) {
         $trial="$dir/single.docx"
         New-SampleDoc $trial ($revision.Replace('<w:pPr/>','<w:pPr><w:jc w:val="center"/></w:pPr>')) -OnlyContent

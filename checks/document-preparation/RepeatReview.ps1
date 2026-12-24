@@ -104,22 +104,22 @@ function Compare-RepeatStructure($Before,$After) {
 }
 
 # Keep targets and instructions private. Only known field names leave this function.
-function Get-FieldInventory($Body,$Ns) {
+function Get-FieldInventory($Body,$Ns,$Positions=$null) {
     $stack=[Collections.Generic.Stack[object]]::new()
     $items=[Collections.Generic.List[object]]::new()
     foreach ($n in $Body.SelectNodes('.//w:instrText|.//w:fldSimple/@w:instr|.//w:fldChar/@w:fldCharType',$Ns)) {
         if ($n.LocalName -eq 'instr') {
-            $items.Add(@{Code=$n.Value; Closed=$true})
+            $items.Add(@{Code=$n.Value; Closed=$true; First=$n.OwnerElement; Last=$n.OwnerElement})
         } elseif ($n.LocalName -eq 'instrText') {
             if ($stack.Count) { $stack.Peek().Code+=$n.InnerText }
-            else { $items.Add(@{Code='';Closed=$false}) }
+            else { $items.Add(@{Code='';Closed=$false; First=$n.OwnerElement ?? $n}) }
         } elseif ($n.Value -eq 'begin') {
-            $item=@{Code='';Closed=$false}
+            $item=@{Code='';Closed=$false; First=$n.OwnerElement ?? $n}
             $items.Add($item)
             $stack.Push($item)
         } elseif ($n.Value -eq 'end') {
-            if ($stack.Count) { $stack.Pop().Closed=$true }
-            else { $items.Add(@{Code='';Closed=$false}) }
+            if ($stack.Count) { $closed=$stack.Pop(); $closed.Closed=$true; $closed.Last=$n.OwnerElement }
+            else { $items.Add(@{Code='';Closed=$false; First=$n.OwnerElement ?? $n}) }
         }
     }
     foreach ($item in $items) {
@@ -139,6 +139,15 @@ function Get-FieldInventory($Body,$Ns) {
                 $arg=$tokens[1].Value
                 $tail=($tokens | Select-Object -Skip 2 | ForEach-Object Value) -join [char]31
             }
+        }
+        if ($Positions) {
+            $target=$arg.Trim('"')
+            [pscustomobject]@{
+                Kind=$kind; First=$Positions[$item.First]; Last=if ($item.Last) {$Positions[$item.Last]}
+                Target=if ($target) {Get-TextDigest $target.ToUpperInvariant()}
+                Generated=($target -match '^_Toc')
+            }
+            continue
         }
         [pscustomobject]@{
             Kind=$kind; Raw=Get-TextDigest $item.Code; Normal=Get-TextDigest $normalized
