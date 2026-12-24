@@ -10,6 +10,50 @@ You do not need a style map, Python, Pandoc or the .NET SDK for this check.
 The script uses the default style and marking settings for both documents.
 It restores any existing RoundTrip environment settings afterward.
 
+## Prepare and compare a fresh copy
+
+From the repository root in PowerShell 7.4 or later on Windows with desktop
+Word, run this on a trusted document. It defaults to `C:\tmp\test01\sip.docx`.
+
+```powershell
+.\scripts\Compare-WordDocuments.ps1 -NormalizeFresh
+```
+
+This explicitly runs operations 1 through 8, including accepting tracked
+changes and removing comments on a copy. Supply `-Original` for a different
+source. Omit `-Prepared`. Each run creates a private `review-<id>` directory
+beside the source containing `prepared.docx`, its normalization JSON,
+`normalization.log` and `comparison.txt`. Keep the folder local. Earlier
+copies stay untouched. This command compares structure without running lint.
+
+Operation 5 requires **Caption - Figure**. New eligible body captions use
+STYLEREF and SEQ Figure fields with a placeholder. Simple typed numbers in
+Caption or Caption - Figure paragraphs can become live numbers without
+replacing the title. Existing fields, ambiguous numbering, cover images
+and images in cells require separate review. No images are moved. A valid
+chapter number still requires correctly numbered headings.
+
+Read **Step 2** in the semantic comparison. The final verification line
+applies to the new prepared file. A bulk acceptance warning refers to the
+separate baseline copy.
+
+- Each changed cell gets one primary difference in priority order.
+  **CellLayout** means a missing counterpart, **OpaqueXml** an unsupported
+  field structure, **FieldCode** different instructions, **VisibleText**
+  different normalized text, **Paragraphs** different paragraph counts,
+  **SpecialChars** different counts of breaks, tabs or nonbreaking hyphens,
+  and **OtherCell** the remainder. Multiple differences can coexist.
+- For a single unmatched table per side, **SourceOrdinal** and **TargetOrdinal**
+  count top-level tables from one. Zero means no unique location. Word reports
+  the start page and layout section when table counts agree. These are local
+  hints, independent of heading numbers and caption numbers.
+- **PlaceholderNew**, **PlaceholderKept**, **PlaceholderReplaced** and
+  **PlaceholderOther** divide destination placeholders by whether the
+  paired source had no recognized caption, a placeholder, another caption
+  or no individual pair. **EarlierCaption** flags a preceding numbered
+  caption behind a placeholder. Check for a duplicate before assuming a
+  title was lost. **OtherWording** excludes destination placeholders.
+
 ## Isolate tracked table changes
 
 For the two SIP paths below, use this command in PowerShell 7.4 or later

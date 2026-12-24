@@ -86,6 +86,9 @@ try {
             $app.AutomationSecurity=3
             $app.DisplayAlerts=0
             $app.Visible=$false
+            New-SampleDoc "$dir/loc.docx" ($h1+(New-TableXml $one)) -OnlyContent
+            $location=Get-UnmatchedLocation $app "$dir/loc.docx" 1 1
+            if ($location -notmatch 'table 1, physical page 1, Word section 1') {throw "Unexpected table location $location"}
             Copy-Item $trial "$dir/probe.docx"
             $outcome=Invoke-SingleRevisionProbe $app "$dir/probe.docx"
             if ($outcome -ne 'remaining in memory 0, after reopen 0, saved markers 0' -or $trialHash -ne (Get-FileHash $trial).Hash) {

@@ -5,6 +5,7 @@
 .DESCRIPTION
     Run with no arguments for the SIP pair, or supply -Original and -Prepared.
     Use -IsolateRevisions on Windows to accept revisions in a temporary Word copy.
+    Use -NormalizeFresh to prepare a new private copy with all eight operations and compare it.
     Use -Run to reuse a trusted, completed preparation review of unchanged files.
 #>
 [CmdletBinding(DefaultParameterSetName='Fresh')]
@@ -12,14 +13,32 @@ param(
     [Parameter(ParameterSetName='Fresh')][string]$Original = 'C:\tmp\test01\sip.docx',
     [Parameter(ParameterSetName='Fresh')][string]$Prepared = 'C:\tmp\test01\sip-normalize01.docx',
     [Parameter(ParameterSetName='Fresh')][switch]$IsolateRevisions,
+    [Parameter(ParameterSetName='Fresh')][switch]$NormalizeFresh,
     [Parameter(Mandatory,ParameterSetName='Saved')][string]$Run
 )
 $ErrorActionPreference = 'Stop'
 $kit = (Resolve-Path "$PSScriptRoot/../checks/document-preparation").Path
+if ($NormalizeFresh) {
+    if (!$IsWindows -or $PSBoundParameters.ContainsKey('Prepared')) { throw 'Use -NormalizeFresh on Windows with only the original DOCX.' }
+    $inputDoc=Get-Item -LiteralPath $Original
+    $before=(Get-FileHash -LiteralPath $inputDoc.FullName).Hash
+    $folder=New-Item -ItemType Directory -Path (Join-Path $inputDoc.DirectoryName ("review-"+[guid]::NewGuid().ToString('N')))
+    $Prepared=Join-Path $folder.FullName 'prepared.docx'
+    "Private run $($folder.Name)"
+    & "$PSScriptRoot/Normalize-WordDocument.ps1" -InputFile $inputDoc.FullName -OutputFile $Prepared -Operations (1..8) *> (Join-Path $folder.FullName 'normalization.log')
+    if ((Get-FileHash -LiteralPath $inputDoc.FullName).Hash -ne $before) { throw 'Original changed during normalization.' }
+    $report=Get-Content -LiteralPath "$Prepared.normalization.json" -Raw | ConvertFrom-Json
+    $cleanup=$report.revisionCleanup
+    $revisionSummary="Fresh revisions verified=$($cleanup.verified), Word=$($cleanup.afterReopen), markers=$($cleanup.savedMarkers)"
+    $actionSummary="Verified joins=$($report.continuationTablesMerged), figures added=$($report.figureCaptionsAdded), repaired=$(@($report.actions | Where-Object Action -eq 'Repaired').Count)"
+    $IsolateRevisions=$true
+}
 if ($IsolateRevisions) {
     . "$kit/Preservation.ps1"
     . "$kit/RevisionIsolation.ps1"
-    Invoke-RevisionIsolation $Original $Prepared
+    if ($NormalizeFresh) {
+        & { Invoke-RevisionIsolation $Original $Prepared; $revisionSummary; $actionSummary } | Tee-Object -FilePath (Join-Path $folder.FullName 'comparison.txt')
+    } else { Invoke-RevisionIsolation $Original $Prepared }
     return
 }
 if ($PSCmdlet.ParameterSetName -eq 'Fresh') {

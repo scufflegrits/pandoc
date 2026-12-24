@@ -3,7 +3,7 @@ function Get-TextDigest([string]$Text) {
     [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($Text)))
 }
 
-function Get-CellSignature($Cell,$Table,$Ns) {
+function Get-CellSignature($Cell,$Table,$Ns,$Detail) {
     $builder = [Text.StringBuilder]::new()
     $depth = 0
     $code = ''
@@ -13,6 +13,8 @@ function Get-CellSignature($Cell,$Table,$Ns) {
     $nodes = $Cell.SelectNodes('.//*[self::w:t or self::w:instrText or self::w:fldChar or self::w:fldSimple or self::w:tab or self::w:br or self::w:noBreakHyphen or self::w:p][not(ancestor::w:del or ancestor::w:moveFrom)]',$Ns)
     foreach ($node in $nodes) {
         if ($node.SelectSingleNode('ancestor::w:tbl[1]',$Ns) -ne $Table) {continue}
+        if ($node.LocalName -eq 'p') { $Detail.Paragraphs++ }
+        if ($node.LocalName -in 'br','tab','noBreakHyphen') { $Detail.Breaks++ }
         $field = ''
         switch ($node.LocalName) {
             'fldSimple' {
@@ -42,6 +44,7 @@ function Get-CellSignature($Cell,$Table,$Ns) {
             }
         }
         if ($field) {
+            $Detail.Codes += [char]29 + $field
             # Preserve targets and switches. Ignore only recognized cached results.
             [void]$builder.Append([char]29).Append($field).Append([char]29)
             $skip = $depth -gt 0 -and $field -match '^(REF|PAGEREF|STYLEREF|SEQ|PAGE|NUMPAGES)\b'
@@ -60,7 +63,7 @@ function Get-VisibleWords($P,$Ns) {
     $text.ToString().Trim()
 }
 
-function Get-CaptionParts($Table,$Ns) {
+function Get-CaptionParts($Table,$Ns,[switch]$Single) {
     $p=$Table.PreviousSibling
     while ($p -and $p.LocalName -eq 'p') {
         $raw=Get-VisibleWords $p $Ns
@@ -76,7 +79,11 @@ function Get-CaptionParts($Table,$Ns) {
     $sep=$Matches.sep
     if ($title -match '^(\([^)]+\))\s*(.*)$') { $mark+=$Matches[1]; $title=$Matches[2] }
     $words=($title -replace '\s+',' ').Trim()
-    return @{Number=$number; Mark=$mark; Label=$label; Words=$words; Title=$title; Separator=$sep
+    $earlier=$false
+    if (!$Single -and $words -match '\[caption needed\]') {
+        $earlier=[bool](Get-CaptionParts $p $Ns -Single)
+    }
+    return @{Earlier=$earlier; Number=$number; Mark=$mark; Label=$label; Words=$words; Title=$title; Separator=$sep
         Plain=($words -replace '[.:;,]+$',''); Placeholder=($words -match '\[caption needed\]')}
 }
 
@@ -107,7 +114,9 @@ function Compare-SemanticTables($Before,$After) {
         if ($t.Semantic -ne $dest.Semantic) { $recovered++ }
     }
     $stats=Compare-TableSnapshots (Get-SemanticIndex $Before $pairs) (Get-SemanticIndex $After $reserved) $pairs $joins $uncertain
-    $result=[ordered]@{PairedTables=0; ExactRecovered=$recovered; NoText=0; NoMatch=0; Conflicting=0; FieldResults=0; CellChanges=0; RefreshedCells=0; ChangedCells=0; JoinedSources=$joins.Count; Unpaired=0; Ambiguous=0
+    $result=[ordered]@{PairedTables=0; FieldCode=0; Paragraphs=0; SpecialChars=0; VisibleText=0; OpaqueXml=0; CellLayout=0; OtherCell=0
+        SourceOrdinal=0; TargetOrdinal=0; PlaceholderNew=0; PlaceholderKept=0; PlaceholderReplaced=0; PlaceholderOther=0; EarlierCaption=0; OtherWording=0
+         ExactRecovered=$recovered; NoText=0; NoMatch=0; Conflicting=0; FieldResults=0; CellChanges=0; RefreshedCells=0; ChangedCells=0; JoinedSources=$joins.Count; Unpaired=0; Ambiguous=0
         SameTitles=0; WordingChanges=0; Renumbered=0; MarkChanges=0; LabelChanges=0
         Spacing=0; Punctuation=0; CaptionsAdded=0; CaptionsRemoved=0; Placeholders=0
         JoinBoundaries=$stats.JoinBoundaries; NetTableDrop=($Before.Counts.TopLevel-$After.Counts.TopLevel)}
@@ -135,11 +144,15 @@ function Compare-SemanticTables($Before,$After) {
             }
         }
     }
-    foreach ($t in $After.Tables) { if (!$t.Nested -and $t.Caption.Placeholder) { $result.Placeholders++ } }
+    foreach ($t in $After.Tables) { if (!$t.Nested -and $t.Caption.Placeholder) { $result.Placeholders++; if ($t.Caption.Earlier) { $result.EarlierCaption++ } } }
+    $targets=@($After.Tables | Where-Object { !$_.Nested -and !$used.ContainsKey($_.Node) })
+    if ($targets.Count -eq 1) { $result.TargetOrdinal=$targets[0].Ordinal }
+    $result.PlaceholderOther=$result.Placeholders
     foreach ($a in $Before.Tables) {
         if ($a.Nested -or $joins.ContainsKey($a.Node)) {continue}
         if (!$pairs.ContainsKey($a.Node)) {
             $result.Unpaired++
+            $result.SourceOrdinal=$a.Ordinal
             if (!$a.Known) { $result.NoText++ }
             elseif ($uncertain.ContainsKey($a.Node) -or $Before.Index[$a.Key].Count -gt 1 -or $After.Index[$a.Key].Count -gt 1) { $result.Ambiguous++ }
             elseif ($After.Tables.Where({$_.Semantic -eq $a.Semantic},'First').Count) { $result.Conflicting++ }
@@ -153,12 +166,27 @@ function Compare-SemanticTables($Before,$After) {
         foreach ($pos in $a.Cells.Keys) {
             if (!$b.Cells.ContainsKey($pos) -or $a.Cells[$pos].Semantic -ne $b.Cells[$pos].Semantic) {
                 $result.ChangedCells++
+                $u=$a.Cells[$pos]; $v=$b.Cells[$pos]
+                if (!$v) { $result.CellLayout++ }
+                elseif ($u.Opaque -or $v.Opaque) { $result.OpaqueXml++ }
+                elseif ($u.Code -ne $v.Code) { $result.FieldCode++ }
+                elseif ($u.Raw -ne $v.Raw) { $result.VisibleText++ }
+                elseif ($u.Paragraphs -ne $v.Paragraphs) { $result.Paragraphs++ }
+                elseif ($u.Breaks -ne $v.Breaks) { $result.SpecialChars++ }
+                else { $result.OtherCell++ }
             } elseif ($a.Cells[$pos].Raw -ne $b.Cells[$pos].Raw) { $result.RefreshedCells++ }
         }
         foreach ($pos in $b.Cells.Keys) {
-            if (!$a.Cells.ContainsKey($pos)) { $result.ChangedCells++ }
+            if (!$a.Cells.ContainsKey($pos)) { $result.ChangedCells++; $result.CellLayout++ }
         }
         $x=$a.Caption; $y=$b.Caption
+        if ($y.Placeholder) {
+            $result.PlaceholderOther--
+            if (!$x) { $result.PlaceholderNew++ }
+            elseif ($x.Placeholder) { $result.PlaceholderKept++ }
+            else { $result.PlaceholderReplaced++ }
+        }
+        if ($x -and $y -and !$y.Placeholder -and $x.Plain -cne $y.Plain) { $result.OtherWording++ }
         if (!$x) { if ($y) { $result.CaptionsAdded++ }; continue }
         if (!$y) { $result.CaptionsRemoved++; continue }
         if ($x.Number -cne $y.Number) { $result.Renumbered++ }
@@ -168,6 +196,7 @@ function Compare-SemanticTables($Before,$After) {
         if (($x.Words -cne $y.Words -and $x.Plain -ceq $y.Plain) -or $x.Separator.Trim() -ne $y.Separator.Trim()) { $result.Punctuation++ }
         if (($x.Words -ceq $y.Words -and $x.Title -cne $y.Title) -or ($x.Separator -replace '\S','') -cne ($y.Separator -replace '\S','')) { $result.Spacing++ }
     }
+    if ($result.Unpaired -ne 1) { $result.SourceOrdinal=0 }
     return $result
 }
 

@@ -13,10 +13,11 @@ only after testing those possibilities.
 **P0.7A–C passed in the Windows lab.** See the [acceptance report](milestones/preparation-p0-7.md).
 The author ran the [comparison](../checks/document-preparation/README.md)
 at work. [P0.8B.1–4](milestones/preparation-p0-8b.md) passed in the lab.
-The [same command](../checks/document-preparation/README.md#isolate-tracked-table-changes)
-now includes [P0.8B.5–7](milestones/preparation-p0-8b7.md). Repeat it on
-the existing files to check unpaired tables and the saved revision trial.
-**Next development step is P0.8C** for protected object classification.
+The work PC rerun paired 222 tables and identified two joined sources.
+One source remained unmatched. Individual revision acceptance survived
+reopening. [P0.8B.8–11](milestones/preparation-p0-8b11.md) adds the
+[fresh run](../checks/document-preparation/README.md#prepare-and-compare-a-fresh-copy).
+**Next check is a fresh work PC run.** P0.8C follows for protected objects.
 [Verified section and page locations](#p1-word-locations)
 remain the first priority for Word-assisted linting.
 
@@ -191,10 +192,9 @@ is unique and the paragraph carries no protected content or layout intent.
 If the downstream reader requires adjacency, remove only a proven safe
 spacer on the copy. Flag ambiguous cases for review.
 
-The author wants newly generated figure captions to use the same live
-numbering approach as tables. The prototype currently inserts plain figure
-text. Use separate mapped styles and sequences, chapter or appendix numbering
-as appropriate, and a visible placeholder only when the title is missing.
+Operation 5 now generates chapter-numbered figures and can repair simple
+typed figure numbers in caption styles. Keep appendix numbering, complex
+captions and images inside tables under separate review.
 After a second preparation pass, verify no duplicate captions. Save and
 reopen in Word, then check both generated lists and cross-references.
 
@@ -239,7 +239,7 @@ The standard linter should run without desktop Word.
 | [P0.7A](#p07a-windows-vm-acceptance) | Passed. Verified the packaged CLI and desktop Word annotations. |
 | [P0.7B](#p07b-work-pc-test-kit) | Passed. Built and tested a repeatable comparison of two existing DOCX files. |
 | [P0.7C](#p07c-work-pc-review-checklist) | Passed. Published the checklist and rehearsed the handoff with synthetic files. |
-| [P0.8](#p08-preservation-and-diagnostics) | In progress. P0.8B passed in the lab. P0.8C is next. |
+| [P0.8](#p08-preservation-and-diagnostics) | In progress. Fresh work PC verification pending before P0.8C. |
 | [P1](#p1-word-locations) | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |
 | P2 | Reinspect both SIP versions on the work PC. Separate author corrections, profile gaps, false positives and converter limitations. Attempt export once blockers are resolved, then verify Markdown content and Word reconstruction. |
 | P3 | Integrate proven preparation operations only. Prioritize live figure and table captions, duplicate avoidance and safe continuation joins. Defer automatic cell splitting until loss is demonstrated. |
@@ -363,6 +363,10 @@ findings. Keep text, revision authors, hashes and locations local.
 | [P0.8B.5](milestones/preparation-p0-8b7.md) | Lab passed. Preserve unique visible row matches and classify unpaired tables. |
 | [P0.8B.6](milestones/preparation-p0-8b7.md) | Lab passed. Verify individual acceptance after saving and reopening a separate copy. |
 | [P0.8B.7](milestones/preparation-p0-8b7.md) | Lab passed. Verify joins before counting them and check saved revisions during normalization. |
+| [P0.8B.8](milestones/preparation-p0-8b11.md) | Classify the 55 cell changes by primary difference. |
+| [P0.8B.9](milestones/preparation-p0-8b11.md) | Locate single unmatched tables on both sides. |
+| [P0.8B.10](milestones/preparation-p0-8b11.md) | Reconcile placeholders and flag earlier captions. |
+| [P0.8B.11](milestones/preparation-p0-8b11.md) | Run fresh normalization and compare. Work PC evidence pending. |
 | P0.8C | Next. All 14 remaining DOCX006 findings mention fields and bookmarks. Seven mention images and ten mention nested tables. Classify field types and whether bookmark ranges stay inside or cross object boundaries. Require preservation and working reference tests before relaxing any protection. |
 | P0.8D | Explain both DOCX021 label findings using the actual leading characters, whitespace and field boundaries. Check for hidden runs and nonbreaking spaces before recommending a repair. |
 | P0.8E | Reproduce the Next Page break with unspecified orientation. Verify header, footer, numbering and layout preservation before changing DOCX007 behavior. |

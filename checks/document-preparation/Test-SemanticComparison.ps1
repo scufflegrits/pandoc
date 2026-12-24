@@ -63,3 +63,13 @@ $unknown=Compare-SemanticTables $duplicate $accepted
 if ($unknown.Unpaired -ne ($unknown.Ambiguous+$unknown.NoText+$unknown.NoMatch+$unknown.Conflicting)) {
     throw 'Unpaired source classification'
 }
+if ($loss.FieldCode -ne 56 -or $loss.PlaceholderNew -ne 56) {throw 'Field target and placeholder evidence'}
+$ph='<w:p><w:r><w:t>Table 1-2. [caption needed]</w:t></w:r></w:p>'
+$old=New-Case oldTitle ($captionB+(New-TableXml $one))
+$new=New-Case newTitle ($ph+(New-TableXml ($one.Replace('<w:p/>','<w:p/><w:p/>'))))
+$delta=Compare-SemanticTables $old $new
+if ($delta.Paragraphs -ne 1 -or $delta.PlaceholderReplaced -ne 1 -or $delta.WordingChanges -ne 1) {throw 'Paragraph or caption replacement'}
+$missing=Compare-SemanticTables $old (New-Case otherTitle ($ph+(New-TableXml $two)))
+if ($missing.SourceOrdinal -ne 1 -or $missing.TargetOrdinal -ne 1 -or $missing.PlaceholderOther -ne 1) {throw 'Unmatched location'}
+$both=New-Case bothTitles ($captionB+$ph+(New-TableXml $one))
+if ((Compare-SemanticTables $old $both).EarlierCaption -ne 1) {throw 'Existing title behind a placeholder'}

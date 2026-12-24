@@ -414,10 +414,33 @@ function Set-ContinuousBodyPageNumber {
     return $changed
 }
 
+function Add-FigureNumber($Document, [int]$Start) {
+    # Work right to left so field expansion cannot move the insertion point.
+    $null = $Document.Fields.Add($Document.Range($Start,$Start),12,' Figure \* ARABIC \s 1 ',$false)
+    $Document.Range($Start,$Start).Text = [string][char]0x2011
+    $null = $Document.Fields.Add($Document.Range($Start,$Start),10,' 1 \s ',$false)
+}
+
+function Repair-FigureNumber($Document, $Range) {
+    $p = $Range.Paragraphs.Item(1).Range
+    if ($p.Fields.Count -or $p.Bookmarks.Count -or $p.ContentControls.Count -or
+        $p.InlineShapes.Count -or $p.Revisions.Count -or $p.Comments.Count -or $p.Information(12)) { return $false }
+    if ($p.Text -match '^Figure[ ]+([0-9]+(?:[-‑–][0-9]+)?)(?= |[.:] |\r)') {
+        $number = [regex]::Match($p.Text,'[0-9]+(?:[-‑–][0-9]+)?')
+        $start = $p.Start + $number.Index
+        $null = $Document.Range($start,($start+$number.Length)).Delete()
+    } elseif ($p.Text.TrimEnd() -eq 'Figure: [caption needed]') {
+        $start = $p.Start + 7
+        $Document.Range(($start-1),$start).Text = ' '
+    } else { return $false }
+    Add-FigureNumber $Document $start
+    return $true
+}
+
 <#
-    Inserts a plain Figure-style caption at a safe body character position.
+    Inserts a live Figure caption at a safe body character position.
 #>
-function Add-PlainCaption($Document, [int]$Start, [string]$Kind, [string]$StyleName) {
+function Add-FigureCaption($Document, [int]$Start, [string]$Kind, [string]$StyleName) {
     $documentEnd = $Document.Content.End
     if ($Start -ge $documentEnd) {
         $endRange = $Document.Range([Math]::Max(0, $documentEnd - 1), [Math]::Max(0, $documentEnd - 1))
@@ -428,7 +451,7 @@ function Add-PlainCaption($Document, [int]$Start, [string]$Kind, [string]$StyleN
         }
         $Start = $Document.Content.End - 1
     }
-    $text = "$Kind`: [caption needed]$([char]13)"
+    $text = "Figure  [caption needed]$([char]13)"
     $target = $Document.Range($Start, $Start)
     $caption = $null
     try {
@@ -436,6 +459,7 @@ function Add-PlainCaption($Document, [int]$Start, [string]$Kind, [string]$StyleN
         $caption = $Document.Range($Start, $Start + $text.Length)
         try {
             $caption.Style = $StyleName
+            Add-FigureNumber $Document ($Start + 7)
         } catch {
             throw "The '$StyleName' style is required to add a $Kind caption."
         }
@@ -751,7 +775,7 @@ function Add-MissingTableCaption($Document, [int]$BodyStart, $Actions) {
 }
 
 <#
-    Restyles or adds plain figure captions outside table cells and front matter.
+    Restyles or adds live figure captions outside table cells and front matter.
 #>
 function Add-MissingFigureCaption($Document, [int]$BodyStart, $Actions) {
     $anchors = @{}
@@ -853,6 +877,11 @@ function Add-MissingFigureCaption($Document, [int]$BodyStart, $Actions) {
                 $Document.Range($anchor.End, [Math]::Min($anchor.End + 1, $documentEnd))
             } else { $null }
             $caption = Get-CaptionState -Range $after -Kind 'Figure'
+            if ($caption.State -in 'ExistingCorrect','ExistingNeedsStyle' -and (Repair-FigureNumber $Document $after)) {
+                Set-PlainCaptionStyle -CaptionRange $after -StyleName 'Caption - Figure'
+                Add-NormalizationAction -Actions $Actions -Kind 'Figure' -Action 'Repaired' -Reason 'Converted typed figure number to live fields' -Range $anchor
+                continue
+            }
             if ($caption.State -eq 'ExistingCorrect') {
                 Add-NormalizationAction -Actions $Actions -Kind 'Figure' -Action 'Kept' -Reason 'Existing caption already uses Caption - Figure' -Range $anchor
                 continue
@@ -867,7 +896,7 @@ function Add-MissingFigureCaption($Document, [int]$BodyStart, $Actions) {
                 continue
             }
             $operation = [Diagnostics.Stopwatch]::StartNew()
-            Add-PlainCaption -Document $Document -Start $anchor.End -Kind 'Figure' -StyleName 'Caption - Figure'
+            Add-FigureCaption -Document $Document -Start $anchor.End -Kind 'Figure' -StyleName 'Caption - Figure'
             $operation.Stop()
             Add-NormalizationAction -Actions $Actions -Kind 'Figure' -Action 'Added' -Reason '[caption needed]' -Range $anchor -DurationMs $operation.Elapsed.TotalMilliseconds
         } finally {
@@ -1001,8 +1030,8 @@ function Invoke-WordNormalization([string]$Path) {
             Write-NormalizationPhase -Number 5 -Status 'Skipping figure captions by user selection'
         }
         Write-NormalizationSubstep -Code '5.4' -Name 'Performing final Word pagination'
-        if (Test-NormalizationOperation -Operation 4) {
-            $document.Fields.Update()
+        if ((Test-NormalizationOperation -Operation 4) -or (Test-NormalizationOperation -Operation 5)) {
+            $null = $document.Fields.Update()
         }
         $completedActions = Complete-NormalizationAction -Document $document -Actions $actions
         if (Test-NormalizationOperation -Operation 1) {
@@ -1399,7 +1428,7 @@ try {
         Write-Information "Refreshed $($indexRefresh.ContentsUpdated) table(s) of contents and $($indexRefresh.ListsUpdated) table(s) of figures." -InformationAction Continue
     }
     if (Test-NormalizationOperation -Operation 5) {
-        Write-Information "Added $($normalization.FigureCaptionsAdded) plain figure caption(s)." -InformationAction Continue
+        Write-Information "Added $($normalization.FigureCaptionsAdded) live figure caption(s)." -InformationAction Continue
     }
     Write-Information "Created: $output" -InformationAction Continue
     Write-Information "Normalization report: $report" -InformationAction Continue

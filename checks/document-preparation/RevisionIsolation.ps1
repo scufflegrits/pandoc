@@ -52,7 +52,8 @@ function Get-TableSnapshot([string]$Path,[string]$ProbeKind='pPrChange') {
             foreach ($cell in $row.SelectNodes('./w:tc',$ns)) {
                 $position="$($parts.Count)/$column"
                 $column++
-                $semanticCell=Get-CellSignature $cell $table $ns
+                $detail=@{Paragraphs=0; Breaks=0; Codes=""}
+                $semanticCell=Get-CellSignature $cell $table $ns $detail
                 [void]$normalized.Append($semanticCell).Append([char]31)
                 $offset=$text.Length
                 foreach ($t in $cell.SelectNodes('.//w:t[not(ancestor::w:del or ancestor::w:moveFrom)]',$ns)) {
@@ -61,7 +62,7 @@ function Get-TableSnapshot([string]$Path,[string]$ProbeKind='pPrChange') {
                     [void]$text.Append($t.InnerText)
                 }
                 $rawCell=$text.ToString($offset,$text.Length-$offset)
-                $cells[$position]=@{Raw=Get-TextDigest ($rawCell -replace '\s+',' '); Semantic=Get-TextDigest $semanticCell}
+                $cells[$position]=@{Raw=Get-TextDigest ($rawCell -replace '\s+',' '); Semantic=Get-TextDigest $semanticCell; Code=Get-TextDigest $detail.Codes; Paragraphs=$detail.Paragraphs; Breaks=$detail.Breaks; Opaque=$semanticCell.StartsWith("opaque:")}
                 [void]$text.Append([char]31)
             }
             $bytes = [Text.Encoding]::UTF8.GetBytes(($text.ToString() -replace '\s+',' '))
@@ -74,7 +75,7 @@ function Get-TableSnapshot([string]$Path,[string]$ProbeKind='pPrChange') {
         $previousIndex = if ($prior -and $previous -eq $prior) { $priorIndex } else { -1 }
         $type=if ($nested) {'N'} else {'T'}
         $caption=if (!$nested) { Get-CaptionParts $table $ns }
-        $item = [pscustomobject]@{Cells=$cells; Semantic=($type+$meaning.ToString()); Caption=$caption; Heading=$headings[$table]; Key=$key; Nested=$nested; Known=$hasText; Node=$tables.Count; Previous=$previousIndex}
+        $item = [pscustomobject]@{Ordinal=$counts.TopLevel; Cells=$cells; Semantic=($type+$meaning.ToString()); Caption=$caption; Heading=$headings[$table]; Key=$key; Nested=$nested; Known=$hasText; Node=$tables.Count; Previous=$previousIndex}
         if (!$nested) { $prior = $table; $priorIndex = $tables.Count }
         $tables.Add($item)
         if (!$index.ContainsKey($key)) { $index[$key] = [Collections.Generic.List[object]]::new() }
@@ -134,6 +135,24 @@ function Compare-TableSnapshots($Before,$After,$Pairs=@{},$Joins=@{},$Uncertain=
     return $stats
 }
 
+# Only use an ordinal when Word and the XML agree on top-level table count.
+function Get-UnmatchedLocation($Word,$Path,$Ordinal,$Expected) {
+    $doc=$null
+    $fallback="table $Ordinal, page unavailable"
+    try {
+        $doc=$Word.Documents.Open($Path,$false,$true,$false)
+        if (!$doc -or $doc.Tables.Count -ne $Expected) { return $fallback }
+        $doc.Repaginate()
+        $range=$doc.Tables.Item($Ordinal).Range.Duplicate
+        $range.Collapse(1)
+        $page=$range.Information(3)
+        $section=$range.Information(2)
+        if ($page -lt 1 -or $section -lt 1) { return $fallback }
+        "table $Ordinal, physical page $page, Word section $section"
+    } catch { $fallback }
+    finally { if ($doc) { $doc.Close(0) } }
+}
+
 function Invoke-RevisionIsolation([string]$Original,[string]$Prepared) {
     if (!$IsWindows) { throw 'Revision isolation requires Windows desktop Word.' }
     $a = Get-Item -LiteralPath $Original
@@ -171,6 +190,17 @@ function Invoke-RevisionIsolation([string]$Original,[string]$Prepared) {
                 Copy-Item -LiteralPath $copy -Destination $probe
                 $retry=Invoke-SingleRevisionProbe $word $probe
             }
+            $final = Get-TableSnapshot $b.FullName $probeKind
+            $preparedStats = Compare-SemanticTables $middle $final
+            $locations=@()
+            if ($preparedStats.SourceOrdinal) {
+                $locations+='Unmatched accepted '+(Get-UnmatchedLocation $word $copy $preparedStats.SourceOrdinal $middle.Counts.TopLevel)
+            }
+            if ($preparedStats.TargetOrdinal) {
+                $targetCopy=Join-Path $temp.FullName 'prepared.docx'
+                Copy-Item -LiteralPath $b.FullName -Destination $targetCopy
+                $locations+='Unmatched prepared '+(Get-UnmatchedLocation $word $targetCopy $preparedStats.TargetOrdinal $final.Counts.TopLevel)
+            }
         } finally {
             try { if ($doc) { $doc.Close(0) } }
             finally {
@@ -181,9 +211,7 @@ function Invoke-RevisionIsolation([string]$Original,[string]$Prepared) {
             }
         }
         $source = Get-TableSnapshot $a.FullName $probeKind
-        $final = Get-TableSnapshot $b.FullName $probeKind
         $initial = Compare-SemanticTables $source $middle
-        $preparedStats = Compare-SemanticTables $middle $final
         $left = Compare-TableSnapshots $source $middle
         $right = Compare-TableSnapshots $middle $final
         foreach ($hash in $hashes) {
@@ -200,12 +228,13 @@ function Invoke-RevisionIsolation([string]$Original,[string]$Prepared) {
         ''
         'Semantic comparison    Step 1   Step 2'
         foreach ($key in $initial.Keys) { '{0,-20} {1,8} {2,8}' -f $key,$initial[$key],$preparedStats[$key] }
+        $locations
         Get-JoinEvidence $a.FullName $b.FullName $preparedStats
         Get-ResidualEvidence $source $middle $final
         if ($retry -ne 'skipped') { "Single revision trial: $retry" }
         'Step 1 = accept revisions in Word. Step 2 = compare with prepared.'
         if ($residual -or $middle.Counts.RevisionMarkers) {
-            "Review incomplete: residual markers after acceptance. Word reports $residual revisions."
+            "Review incomplete: residual markers in bulk acceptance baseline. Word reports $residual revisions."
         }
         'Both input hashes unchanged.'
     } finally {
