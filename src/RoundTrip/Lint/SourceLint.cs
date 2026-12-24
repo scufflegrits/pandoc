@@ -177,11 +177,26 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
         if(!hasChapter) findings.Add(new("Error","DOCX008","Document",0,"Document-wide","","No chapter heading found.","Apply Heading 1 to at least one main chapter."));
     }
 
+    static readonly (string Tag,string Label)[] RevisionTypes=[
+        ("ins","insertion"), ("del","deletion"),
+        ("moveFrom","text moved from here"), ("moveTo","text moved to here"),
+        ("pPrChange","paragraph formatting"), ("rPrChange","character formatting")
+    ];
+
     void InspectReview(IEnumerable<OpenXmlElement> elements)
     {
-        var names=elements.Select(x=>x.LocalName).ToHashSet();
-        if(names.Overlaps(["ins","del","moveFrom","moveTo","pPrChange","rPrChange"]))
-            Warn("DOCX201","Tracked edits will be accepted during export.","Review the edits in Word before converting.");
+        // Keep one warning per inspected location, even for many edited runs.
+        var names=elements.Where(e=>e.NamespaceUri==main.Document.NamespaceUri)
+            .Select(e=>e.LocalName).ToHashSet();
+        if(RevisionTypes.Any(t=>names.Contains(t.Tag)))
+        {
+            var types=RevisionTypes.Where(t=>names.Contains(t.Tag)).Select(t=>t.Label);
+            string filter=names.Contains("pPrChange") || names.Contains("rPrChange")
+                ? " Include Formatting, even if the wording looks unchanged." : "";
+            Warn("DOCX201",$"Tracked edits — {string.Join(", ",types)}. Export accepts supported changes.",
+                "In Word, select Review → All Markup and check Show Markup for all reviewers."+filter+
+                " Reject unwanted changes in a working copy before export.");
+        }
         if(names.Overlaps(["commentReference","commentRangeStart","commentRangeEnd"]))
             Warn("DOCX202","Body comments will be removed.","Resolve or archive the comments in Word.");
     }

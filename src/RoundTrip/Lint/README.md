@@ -14,6 +14,24 @@ Use trusted local documents. This is a conversion review tool, not a security sc
 | DOCX201 | Supported tracked edits become accepted text. Reject unwanted edits in a Word working copy first. |
 | DOCX202 | Comment threads are omitted from Markdown. Apply suggestions you want to keep before exporting. |
 
+DOCX201 lists each kind of tracked edit found at the reported location.
+Repeated insertions in one paragraph produce one warning. A move can
+appear twice, once at the original location and once at the destination.
+The warning count therefore measures affected locations, not Word’s
+revision count. The comment covers the paragraph, including when only a
+few characters changed. Nested tables may have a table-level warning.
+
+1. Locate the heading and excerpt in the working copy. For a table,
+   use the row, cell and paragraph when available.
+2. In Windows Word, choose **Review → All Markup**. Under **Show Markup**,
+   include all reviewers, insertions and deletions, and formatting.
+3. For **paragraph formatting**, inspect settings such as alignment or
+   spacing. For **character formatting**, inspect the text formatting.
+   The wording may look unchanged. Open the Reviewing Pane if needed.
+4. Turning off Track Changes leaves earlier edits in place. Reject any
+   unwanted changes in a working copy before exporting. Supported edits
+   are accepted on export. A separate conversion error still needs review.
+
 Lint leaves the source unchanged. Export the working document, since an
 annotated lint copy also contains diagnostic comments. See
 [Comments and Track Changes](../README.md#comments-and-track-changes)
@@ -23,7 +41,8 @@ for snapshot locations and current cleanup limits.
 
 From `tools\windows`, run
 `.\RoundTrip.exe lint .\pump.docx --report .\issues.html` with a fresh path.
-Expect one DOCX201 warning under Procedure. In Word, review each tracked
+Expect one DOCX201 warning under Procedure, paragraph 1. It lists an
+insertion and a deletion together. In Word, review each tracked
 edit before accepting the exported text. Use the heading title and excerpt
 when inferred numbering differs from Word. Resolve errors and rerun lint
 on a saved copy. Then [export the project](../README.md#export-a-modular-handbook)

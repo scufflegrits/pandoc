@@ -10,14 +10,14 @@ only after testing those possibilities.
 
 ## Resume here
 
-**Next up — P0.5.** [P0.4](milestones/preparation-p0-4.md) explains section
-breaks and reports explicit landscape section counts. Next, distinguish
-paragraph and character formatting revisions in DOCX201 and locate the edits.
+**Next up — P0.6.** [P0.5](milestones/preparation-p0-5.md) identifies
+tracked edits by type and location. Next, add document statistics and
+a table inventory that distinguishes affected objects from findings.
 The two lint summaries are reconciled. The author explicitly selected **all eight**
 preparation operations on a large software installation procedure (SIP).
 Markdown export of the prepared copy has not been attempted. Neither content
 preservation nor repeatability has been verified. No further manual review
-is required to begin P0.5.
+is required to begin P0.6.
 
 ## Results reported by the author
 
@@ -228,7 +228,7 @@ The standard linter should run without desktop Word.
 | [P0.2](milestones/preparation-p0-2.md) | Complete. DOCX006 explains protected table conflicts and DOCX301 identifies protected contents. |
 | [P0.3](milestones/preparation-p0-3.md) | Complete. DOCX021 explains label and field problems, DOCX022 distinguishes title and spacing issues, and DOCX025 identifies possible duplicates or intervening content. |
 | [P0.4](milestones/preparation-p0-4.md) | Complete. DOCX007 explains break type, geometry and heading context. Reports count explicit landscape sections separately from rendered pages. |
-| P0.5 | Explain DOCX201 with revision type and location, including formatting changes. |
+| [P0.5](milestones/preparation-p0-5.md) | Complete. DOCX201 identifies insertions, deletions, both ends of moves and paragraph or character formatting revisions at the affected location. |
 | P0.6 | Add document statistics and a table inventory. Distinguish affected objects from findings. Include image counts, merge geometry, nested tables and lookup by caption. Mark inferred heading numbers clearly. |
 | P0.7 | Verify the packaged CLI on Windows. Compare HTML, JSON, console and annotated locations. Verify unchanged inputs, controls and exit codes. |
 | P1 | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |

@@ -128,6 +128,13 @@ def fixture(name, path):
         E.SubElement(sect, W+"pgSz", {W+"w": width, W+"h": height, W+"orient": orientation})
     elif name == "missing-target":
         field(target, "REF Rt_missing", "1")
+    elif name == "mixed-edits":
+        for i, tag in enumerate(("ins", "del", "moveFrom", "moveTo", "ins")):
+            edit = E.SubElement(target, W+tag, {W+"id": str(510+i), W+"author": "PrivateReviewer"})
+            if tag in ("del", "moveFrom"):
+                E.SubElement(E.SubElement(edit, W+"r"), W+"delText").text = "RemovedSecret"
+            else:
+                run(edit, " updated")
     elif name in ("pPrChange", "rPrChange", "offset"):
         if name == "offset":
             extra = para("Heading1", "Unnumbered preface")
@@ -140,7 +147,11 @@ def fixture(name, path):
             props = E.Element(W+"rPr")
             target.find(W+"r").insert(0, props)
         change = E.SubElement(props, W+kind+"Change", {W+"id": "503", W+"author": "Tester"})
-        E.SubElement(change, W+kind)
+        previous = E.SubElement(change, W+kind)
+        if kind == "rPr":
+            E.SubElement(previous, W+"b")
+        else:
+            E.SubElement(previous, W+"jc", {W+"val": "center"})
     else:
         raise ValueError(name)
     parts[DOC] = E.tostring(tree)
@@ -182,7 +193,8 @@ CASES = {
     "landscape": ("DOCX007", ("landscape", "next page", "11 x 8.5 in", "maintenance")),
     "pPrChange": ("DOCX201", ("paragraph formatting",)),
     "rPrChange": ("DOCX201", ("character formatting",)),
-    "offset": ("DOCX201", ()),
+    "offset": ("DOCX201", ("paragraph formatting",)),
+    "mixed-edits": ("DOCX201", ("insertion", "deletion", "moved from", "moved to")),
 }
 
 
@@ -233,7 +245,16 @@ def check(cli, folder, name):
     if code == "DOCX007":
         require(finding["block"] == 16 and "Safety checks" in finding["section"], name+" wrong boundary")
         require("odd page" not in finding["issue"].lower(), name+" used previous section start")
-    if code in CAPTION_CODES or code == "DOCX007":
+    if code == "DOCX201":
+        require("Maintenance" in finding["section"] and "Safety checks" in finding["section"]
+                and "Paragraph 1" in finding["location"] and "Disconnect power" in finding["excerpt"],
+                name+" lost the affected paragraph")
+        require("Show Markup" in finding["fix"], name+" missing Word review instructions")
+        if name == "mixed-edits":
+            require("PrivateReviewer" not in json.dumps(report) and "RemovedSecret" not in json.dumps(report),
+                    "Revision metadata or deleted text leaked into report")
+            require(finding["issue"].lower().count("insertion") == 1, "Repeated insertion type")
+    if code in CAPTION_CODES or code in ("DOCX007", "DOCX201"):
         comment = next(text(c) for c in notes if code in text(c))
         for output in (finding["issue"], result.stdout, (folder/"issues.html").read_text(encoding="utf8"), comment):
             require(all(term in output.lower() for term in evidence), name+" missing diagnostic evidence")

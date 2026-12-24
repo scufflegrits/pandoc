@@ -33,6 +33,7 @@ def test(cli, folder):
     totals = json.loads((folder/"issues.json").read_bytes())["countsByCode"]
     assert [r["count"] for r in totals if r["code"] == "DOCX201"] == [3]
     for i, (row, parent) in enumerate(zip(edits, ["Operation", "Maintenance", "Appendix B"])):
+        assert "insertion" in row["issue"].lower(), row
         assert parent in row["section"] and "Edit "+str(i) in row["excerpt"], row
         if i < 2:
             assert "Safety checks" in row["section"] and "Paragraph 1" in row["location"]

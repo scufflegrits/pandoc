@@ -89,6 +89,13 @@ at different severities. The table counts the entire document, even when
 searching. The console prints this breakdown last. For JSON, see
 [Get counts from an existing report](../checks/document-review/README.md#get-counts-from-an-existing-report).
 
+## Find a tracked edit
+
+For DOCX201, use the heading and excerpt or the comment in the annotated
+copy. In Word, select **Review → All Markup**. Under **Show Markup**, include
+**Formatting** and all reviewers. Turning off tracking leaves earlier
+changes in the file. See [review history warnings](../src/RoundTrip/Lint/README.md#review-history-warnings).
+
 ## Find a section break
 
 For DOCX007, open the annotated copy and turn on **Home → Show/Hide ¶**.

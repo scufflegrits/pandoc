@@ -499,9 +499,9 @@ The adjacent instruction tables may belong together, but the boundary is ambiguo
 
 **Tracked edits detected** · Author decision · Author
 
-The Markdown reflects accepted edits, including deletions.
+A location can contain insertions, deletions, moves or formatting revisions. Turning off tracking leaves existing revisions in place.
 
-**What to do** — Review revisions in a working copy and reject any unwanted changes before export.
+**What to do** — Use All Markup and Show Markup in Word. Include Formatting and all reviewers. Reject unwanted changes in a working copy before export.
 
 **Conversion** — Conversion accepts supported edits across document stories. Resolve unsupported structural changes in Word.
 
