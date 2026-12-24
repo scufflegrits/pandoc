@@ -90,3 +90,21 @@ $inner=New-Case inner (New-TableXml (New-RowXml 'first' 0 $nested))
 if ((Compare-ReviewCandidates $plain $inner 1 1) -notmatch 'nested=0/1') {throw 'Nested table difference'}
 $simpleCode=New-Case simpleCode ($sample.Replace('FIELD',$refA.Replace('>1<','>8<')))
 if ((Compare-RepeatStructure $complex $simpleCode) -ne 'stable') {throw 'Equivalent simple and complex field forms'}
+if ((Compare-ReviewCandidates $plain $extra 1 1) -notmatch 'wording=same' -or $direct -notmatch 'wording=different') {throw 'Wording independent of blank paragraphs'}
+$twice=New-Case twice (New-TableXml ($one.Replace('<w:p/>','<w:p/><w:p/>')))
+if ((Compare-SemanticTables $plain $twice).RepeatedBlank -ne 1) {throw 'Ambiguous blank position'}
+$multi=New-Case multi (New-TableXml ($one.Replace('<w:p/>','<w:p/><w:p/><w:p/>')))
+if ((Compare-SemanticTables $plain $multi).MultipleParagraphs -ne 1) {throw 'Multiple paragraphs'}
+$details=Compare-FieldEvidence $complex $changedCode | Out-String
+if ($details -notmatch 'REF.*instruction=1' -or $details -match 'target') {throw 'Changed field cause or privacy'}
+$spaces=New-Case spacingCode ($sample.Replace('FIELD',$refB.Replace('F target','F  target')))
+if ((Compare-FieldEvidence $complex $spaces | Out-String) -notmatch 'spacing=1') {throw 'Field whitespace'}
+$codes=Format-LintCodes @{'Error DOCX006'=2} @{'Warning DOCX106'=1} | Out-String
+if ($codes -notmatch 'DOCX006\s+2\s+0\s+-2' -or $codes -notmatch 'DOCX106\s+0\s+1\s+\+1') {throw 'Lint code deltas'}
+if ($details -notmatch 'argument=1') {throw 'Reference argument change hidden'}
+$switch=New-Case switchChange ($sample.Replace('FIELD',$refA.Replace('target','target \h')))
+if ((Compare-FieldEvidence $simpleCode $switch | Out-String) -notmatch 'switches=1') {throw 'Reference switches hidden'}
+if ((Compare-FieldEvidence $plain $switch | Out-String) -notmatch 'added=1') {throw 'New field missing'}
+$splitWords=New-Case splitWords (New-TableXml (New-RowXml 'split</w:t></w:r></w:p><w:p><w:r><w:t>words'))
+$wholeWords=New-Case wholeWords (New-TableXml (New-RowXml 'split words'))
+if ((Compare-ReviewCandidates $splitWords $wholeWords 1 1) -notmatch 'wording=same') {throw 'Paragraph boundaries changed words'}

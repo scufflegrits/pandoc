@@ -72,20 +72,45 @@ separate baseline copy.
 1. **EmptyAdded** and **EmptyRemoved** require one identifiable blank
    paragraph in a changed cell. First, middle and last indicate its position.
    **EmptyFormatted** counts those with explicit paragraph or run properties.
-   **ParagraphUnknown** covers ambiguous positions or more complex edits.
+   **ParagraphUnknown** is broken down into **RepeatedBlank** for
+   indistinguishable adjacent blanks, **MultipleParagraphs** for count
+   differences larger than one, and **ContentBoundary** when a single
+   empty insertion or removal fails to explain the paragraph sequence.
 2. **Candidates only** compares a single unmatched table on each side.
    Counts show direct rows and cells, descendant tables and image placements.
    The other checks cover ordered embedded image bytes, field instructions,
-   visible paragraph text and selected layout elements. Unknown media and
+   visible paragraph text and selected layout elements. **wording** compares
+   direct paragraph text per cell, including nested cells in document order.
+   It ignores empty paragraphs and joins paragraphs with a space. Text
+   inside wrapped content can require separate inspection. Unknown media and
    differences require review. Matching candidates do not prove identity.
 3. Operation 4 preserves an earlier caption across one blank Normal or
    Body Text paragraph above a top-level table. It leaves the spacer in
-   place. An ambiguous nearby caption can be logged as skipped.
+   place. For missing captions it splits the preceding body paragraph at
+   its end mark outside the table. Unsupported boundaries and ambiguous
+   nearby captions are logged for review. A change to the table range text
+   during insertion stops the run and discards the temporary copy.
 4. **Repeat structural check** compares body text by paragraph, table and
    paragraph structure, selected styles, fields, media and revision counts.
    Equivalent Word field encodings can match. Stable does not guarantee
    identical pagination, formatting, headers or footers. Check for zero
    additional joins and captions, verified revisions and matching lint totals.
+5. **Field stream** compares body instructions in order. The report groups
+   differences by known Word field type. It keeps raw instructions private.
+   **instruction** counts unmatched pairs after normalizing spacing outside
+   quotes. **spacing** counts additional differences in the raw codes.
+   **added** and **removed** count the remaining surplus on either side.
+   **argument** and **switches** compare first arguments and trailing tokens
+   for REF, PAGEREF, NOTEREF, SEQ, STYLEREF and DOCPROPERTY. These counts can
+   overlap. **reordered** indicates a different sequence within a type with
+   the same set of instructions and occurrence counts. A changed stream with
+   no type differences can reflect ordering across types or field boundaries.
+   Counts identify differences across a group and cannot prove which specific
+   reference was edited or why.
+6. The **Diagnostic** table lists every lint code seen on either pass.
+   Change is pass 2 minus pass 1. A zero total difference can hide a change
+   from one code to another. Equal code counts can still refer to different
+   locations. Use the private annotated copies for that level of detail.
 
 ## Isolate tracked table changes
 

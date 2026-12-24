@@ -49,17 +49,26 @@ if ($IsolateRevisions) {
         $again=Get-Content -LiteralPath "$second.normalization.json" -Raw | ConvertFrom-Json
         $review=& "$kit/Invoke-PreparationReview.ps1" -Original $Prepared -Prepared $second -Quiet
         if ($firstHash -ne (Get-FileHash -LiteralPath $Prepared).Hash -or $before -ne (Get-FileHash -LiteralPath $Original).Hash) {throw 'Input changed during repeat review.'}
-        $status=Compare-RepeatStructure (Get-TableSnapshot $Prepared) (Get-TableSnapshot $second)
+        $passOne=Get-TableSnapshot $Prepared
+        $passTwo=Get-TableSnapshot $second
+        $status=Compare-RepeatStructure $passOne $passTwo
+        $counts=@{}
         $lines=@(
             "Repeat structural check: $status"
+            Compare-FieldEvidence $passOne $passTwo
             "Repeat joins=$($again.continuationTablesMerged), table additions=$($again.tableCaptionsAdded), figure additions=$($again.figureCaptionsAdded), revisions verified=$($again.revisionCleanup.verified)"
             'Historical SIP baseline: 22 errors, 77 warnings, 5 informational'
             $pass=0
             foreach ($role in 'Original','Prepared') {
                 $pass++
                 $lint=Get-Content -LiteralPath "$review/$role/issues.json" -Raw | ConvertFrom-Json
+                $counts[$role]=@{}
+                foreach ($row in $lint.countsByCode) {
+                    $counts[$role]["$($row.severity) $($row.code)"]=[int]$row.count
+                }
                 "Lint pass ${pass}: errors=$($lint.errors), warnings=$($lint.warnings), informational=$($lint.info)"
             }
+            Format-LintCodes $counts.Original $counts.Prepared
         )
         $lines | Add-Content -LiteralPath $log
         $lines

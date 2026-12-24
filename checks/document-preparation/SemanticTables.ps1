@@ -120,7 +120,7 @@ function Compare-SemanticTables($Before,$After) {
         if ($t.Semantic -ne $dest.Semantic) { $recovered++ }
     }
     $stats=Compare-TableSnapshots (Get-SemanticIndex $Before $pairs) (Get-SemanticIndex $After $reserved) $pairs $joins $uncertain
-    $result=[ordered]@{EmptyAdded=0; EmptyRemoved=0; EmptyFirst=0; EmptyMiddle=0; EmptyLast=0; EmptyFormatted=0; ParagraphUnknown=0
+    $result=[ordered]@{RepeatedBlank=0; MultipleParagraphs=0; ContentBoundary=0; EmptyAdded=0; EmptyRemoved=0; EmptyFirst=0; EmptyMiddle=0; EmptyLast=0; EmptyFormatted=0; ParagraphUnknown=0
         PairedTables=0; FieldCode=0; Paragraphs=0; SpecialChars=0; VisibleText=0; OpaqueXml=0; CellLayout=0; OtherCell=0
         SourceOrdinal=0; TargetOrdinal=0; PlaceholderNew=0; PlaceholderKept=0; PlaceholderReplaced=0; PlaceholderOther=0; EarlierCaption=0; OtherWording=0
          ExactRecovered=$recovered; NoText=0; NoMatch=0; Conflicting=0; FieldResults=0; CellChanges=0; RefreshedCells=0; ChangedCells=0; JoinedSources=$joins.Count; Unpaired=0; Ambiguous=0

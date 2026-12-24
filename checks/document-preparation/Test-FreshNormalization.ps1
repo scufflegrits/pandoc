@@ -29,20 +29,35 @@ try {
         $at.Collapse(1)
         $tbl=$doc.Tables.Add($at,1,1)
         $tbl.Cell(1,1).Range.Text='test cell'
+        $at=$doc.Paragraphs.Last.Range
+        $at.Text="Keep this introduction`r"
+        $at=$doc.Paragraphs.Last.Range
+        $at.Collapse(1)
+        $bare=$doc.Tables.Add($at,2,2)
+        $bare.Cell(1,1).Range.Text='Header'
+        $bare.Cell(2,1).Range.Text='Preserved'
         $doc.SaveAs2($src,16)
         $doc.Close(0)
     } finally {$word.Quit(0)}
     $hash=(Get-FileHash $src).Hash
+    . "$PSScriptRoot/Preservation.ps1"
+    . "$PSScriptRoot/RevisionIsolation.ps1"
+    & "$root/scripts/Normalize-WordDocument.ps1" -InputFile $src -OutputFile "$dir/table.docx" -Operations 1,2,4 *> $null
+    $prior=Get-TableSnapshot $src
+    $captioned=Get-TableSnapshot "$dir/table.docx"
+    if ($prior.Tables.Count -ne 2 -or $captioned.Tables.Count -ne 2) {throw 'Expected two separate tables'}
+    if ($prior.Tables[1].Semantic -ne $captioned.Tables[1].Semantic) {throw 'Table caption insertion changed cell content or paragraphs'}
+    if ((Get-Content "$dir/table.docx.normalization.json" -Raw|ConvertFrom-Json).tableCaptionsAdded -ne 1) {throw 'Expected one new table caption'}
     & "$root/scripts/Normalize-WordDocument.ps1" -InputFile $src -OutputFile "$dir/check.docx" -Operations 1,2,5 *> $null
-    function Assert-Figures($path) {
+    function Assert-Figures($path,$tables=0) {
         $zip=[IO.Compression.ZipFile]::OpenRead($path)
         try {
             $reader=[IO.StreamReader]::new($zip.GetEntry('word/document.xml').Open())
             try {$xml=$reader.ReadToEnd()} finally {$reader.Dispose()}
         } finally {$zip.Dispose()}
-        if ($xml -notmatch 'Retain me' -or $xml -notmatch 'test cell') {throw 'Table content or title lost'}
-        if ([regex]::Matches($xml,'SEQ\s+Figure').Count -ne 2 -or [regex]::Matches($xml,'STYLEREF').Count -ne 2 -or
-            $xml -notmatch 'Original title' -or [regex]::Matches($xml,'\[caption needed\]').Count -ne 1) {throw 'Expected two live figure captions with retained title'}
+        if ($xml -notmatch 'Keep this introduction' -or $xml -notmatch 'Retain me' -or $xml -notmatch 'test cell') {throw 'Table content or title lost'}
+        if ([regex]::Matches($xml,'SEQ\s+Figure').Count -ne 2 -or [regex]::Matches($xml,'STYLEREF').Count -ne (2+$tables) -or
+            $xml -notmatch 'Original title' -or [regex]::Matches($xml,'\[caption needed\]').Count -ne (1+$tables)) {throw 'Expected two live figure captions with retained title'}
     }
     Assert-Figures "$dir/check.docx"
     $result=& "$root/scripts/Compare-WordDocuments.ps1" -Original $src -NormalizeFresh | Out-String
@@ -51,12 +66,12 @@ try {
     $reviewFile=Join-Path $fresh.FullName 'comparison.txt'
     if (!$result.TrimEnd().EndsWith("Review file: $reviewFile")) {throw 'Missing final absolute review path'}
     $saved=Get-Content -LiteralPath $reviewFile -Raw
-    if ($saved -notmatch 'Lint pass 2' -or $saved.Contains($fresh.FullName)) {throw 'Incomplete report or private path in report'}
+    if ($saved -notmatch 'Lint pass 2' -or $saved -notmatch 'DOCX[0-9]{3}\s+\d+\s+\d+' -or $saved -notmatch 'Field stream unchanged' -or $saved.Contains($fresh.FullName)) {throw 'Incomplete report or private path in report'}
     $note=Get-Content "$($fresh.FullName)/prepared.docx.normalization.json" -Raw | ConvertFrom-Json
-    if ($note.tableCaptionsAdded -ne 0) { throw 'Duplicated caption across a Body Text spacer' }
+    if ($note.tableCaptionsAdded -ne 1) { throw 'Duplicated caption across a Body Text spacer' }
     if ($result -notmatch 'Repeat structural check: stable' -or $result -notmatch 'Lint pass 1' -or $result -notmatch 'Lint pass 2') {throw 'Missing repeat and lint verification'}
-    Assert-Figures (Join-Path $fresh.FullName 'second.docx')
-    Assert-Figures (Join-Path $fresh.FullName 'prepared.docx')
+    Assert-Figures (Join-Path $fresh.FullName 'second.docx') 1
+    Assert-Figures (Join-Path $fresh.FullName 'prepared.docx') 1
     if ($result -notmatch 'Semantic comparison' -or $result -notmatch 'verified=True' -or (Get-FileHash $src).Hash -ne $hash) {throw 'Fresh review failed'}
     & "$root/scripts/Normalize-WordDocument.ps1" -InputFile "$dir/check.docx" -OutputFile "$dir/repeat.docx" -Operations 1,2,5 *> $null
     Assert-Figures "$dir/repeat.docx"

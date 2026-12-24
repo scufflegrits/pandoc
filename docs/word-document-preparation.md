@@ -22,10 +22,11 @@ The first fresh SIP run verified one join, zero saved revisions and all
 counts. Two earlier captions were detected. One table per side remained
 unmatched. [P0.8B.12–15](milestones/preparation-p0-8b15.md) adds a second
 pass and lint comparison. The two-pass work PC run returned 20 errors,
-74 warnings and 5 informational findings on both passes. **Next check is
-to explain the field differences between passes** and the unmatched
-candidate differences before declaring repeatability.
-P0.8C follows for protected objects.
+74 warnings and 5 informational findings on both passes. [P0.8B.16–20](milestones/preparation-p0-8b20.md) investigates
+caption insertion, unmatched wording, fields and remaining paragraph changes.
+**Next check is a fresh work PC comparison with per-code lint totals.**
+Confirm that leading blank paragraphs are gone and review the remaining
+differences before P0.8C.
 [Verified section and page locations](#p1-word-locations)
 remain the first priority for Word-assisted linting.
 
@@ -379,6 +380,11 @@ findings. Keep text, revision authors, hashes and locations local.
 | [P0.8B.13](milestones/preparation-p0-8b15.md) | Compare the two unmatched candidates directly without assuming identity. |
 | [P0.8B.14](milestones/preparation-p0-8b15.md) | Preserve existing captions across a safe blank paragraph. |
 | [P0.8B.15](milestones/preparation-p0-8b15.md) | Normalize twice and lint both copies. SIP totals matched. Field differences remain open. |
+| [P0.8B.16](milestones/preparation-p0-8b20.md) | Create captions outside the first cell and preserve its paragraphs. |
+| [P0.8B.17](milestones/preparation-p0-8b20.md) | Compare unmatched wording by cell independently of blank paragraphs. |
+| [P0.8B.18](milestones/preparation-p0-8b20.md) | Classify repeat field differences without exposing targets or instructions. |
+| [P0.8B.19](milestones/preparation-p0-8b20.md) | Break down ambiguous and multiple paragraph edits. |
+| [P0.8B.20](milestones/preparation-p0-8b20.md) | Compare both lint passes by severity and code. Work PC evidence pending. |
 | P0.8C | Next. All 14 remaining DOCX006 findings mention fields and bookmarks. Seven mention images and ten mention nested tables. Classify field types and whether bookmark ranges stay inside or cross object boundaries. Require preservation and working reference tests before relaxing any protection. |
 | P0.8D | Explain both DOCX021 label findings using the actual leading characters, whitespace and field boundaries. Check for hidden runs and nonbreaking spaces before recommending a repair. |
 | P0.8E | Reproduce the Next Page break with unspecified orientation. Verify header, footer, numbering and layout preservation before changing DOCX007 behavior. |

@@ -83,7 +83,7 @@ function Get-TableSnapshot([string]$Path,[string]$ProbeKind='pPrChange') {
         if (!$index.ContainsKey($key)) { $index[$key] = [Collections.Generic.List[object]]::new() }
         $index[$key].Add($item)
     }
-    return @{Shape=Get-ReviewShape $body $ns $media; Counts=$counts; Tables=$tables; Index=$index; Residual=$residual}
+    return @{Fields=@(Get-FieldInventory $body $ns); Shape=Get-ReviewShape $body $ns $media; Counts=$counts; Tables=$tables; Index=$index; Residual=$residual}
 }
 
 function Compare-TableSnapshots($Before,$After,$Pairs=@{},$Joins=@{},$Uncertain=@{}) {

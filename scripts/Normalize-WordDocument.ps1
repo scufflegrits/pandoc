@@ -549,14 +549,20 @@ function Set-PlainCaptionStyle {
     Creates a chapter-numbered live Table caption before a table.
 #>
 function Add-LiveTableCaption($Document, $TableRange, [int]$NestingLevel, [int]$BodyStart) {
-    # InsertParagraphBefore creates a body paragraph before the table rather
-    # than placing the caption text into the first table cell.
-    $TableRange.InsertParagraphBefore()
-    $captionRange = Get-PrecedingCaptionRange -Range $TableRange -NestingLevel $NestingLevel -BodyStart $BodyStart
-    if (-not $captionRange) {
-        throw 'Word could not create a paragraph before this table.'
+    # Inserting at Table.Range can create a paragraph in the first cell.
+    # Split the preceding body paragraph immediately before its end mark.
+    $start=$TableRange.Start
+    $original=[string]$TableRange.Text
+    $mark=$Document.Range(($start-1),$start)
+    if ($NestingLevel -ne 1 -or $start -le $BodyStart -or $mark.Information(12) -or $mark.Text -ne "`r") {
+        return $false
     }
-    $paragraph = $captionRange.Paragraphs.Item(1).Range
+    $mark.InsertBefore("`r")
+    $captionRange=$Document.Range($start,($start+1))
+    $paragraph=$captionRange.Paragraphs.Item(1).Range
+    if ($paragraph.Start -ne $start -or $paragraph.Text -ne "`r" -or $paragraph.Information(12)) {
+        throw 'Could not isolate an empty caption paragraph outside the table.'
+    }
     $prefix = $null
     $chapterFieldRange = $null
     $chapterField = $null
@@ -600,6 +606,10 @@ function Add-LiveTableCaption($Document, $TableRange, [int]$NestingLevel, [int]$
         Clear-ComReference -ComObject $paragraph
         Clear-ComReference -ComObject $captionRange
     }
+    if (![string]::Equals($original,[string]$TableRange.Text,[StringComparison]::Ordinal)) {
+        throw 'Table text changed during caption insertion. Discarding temporary output.'
+    }
+    return $true
 }
 
 <#
@@ -789,7 +799,10 @@ function Add-MissingTableCaption($Document, [int]$BodyStart, $Actions) {
                 continue
             }
             $operation = [Diagnostics.Stopwatch]::StartNew()
-            Add-LiveTableCaption -Document $Document -TableRange $range -NestingLevel $item.NestingLevel -BodyStart $BodyStart
+            if (!(Add-LiveTableCaption -Document $Document -TableRange $range -NestingLevel $item.NestingLevel -BodyStart $BodyStart)) {
+                Add-NormalizationAction -Actions $Actions -Kind 'Table' -Action 'Skipped' -Reason 'No safe body paragraph before table' -Range $range
+                continue
+            }
             $operation.Stop()
             Add-NormalizationAction -Actions $Actions -Kind 'Table' -Action 'Added' -Reason '[caption needed]' -Range $range -DurationMs $operation.Elapsed.TotalMilliseconds
         } finally {
