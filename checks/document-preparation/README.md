@@ -52,13 +52,18 @@ original with Word's accepted copy. **Step 2** compares the accepted
 copy with the prepared file. Send the output from **Semantic comparison**
 through the end for the follow-up review.
 
-- **PairedTables** counts top-level pairs. The script matches ordered cell
-  content, then uses the nearest recognized heading to disambiguate
+- **PairedTables** counts top-level pairs. The script reserves unique matches by
+  visible row text, compares remaining cell content, then uses the nearest recognized heading to disambiguate
   repeated content or pair a unique title in that heading. **JoinedSources**
   counts tables in recognized joins. **Unpaired** includes unresolved
   matches, including the **Ambiguous** subset. Caption and cell changes
   are measured on pairs. **Placeholders** counts destination table
   captions containing the placeholder, even on unpaired tables.
+- **ExactRecovered** counts pairs with unique matching visible rows and
+  different cell signatures. Field targets still get checked. **Unpaired**
+  is split into **NoText** (no usable row text), **Ambiguous** (competing
+  or repeated matches), **Conflicting** (matching content already claimed)
+  and **NoMatch** (no remaining match).
 - **FieldResults** counts paired tables with different visible row text
   but matching normalized cells. **RefreshedCells** counts those cell
   positions. Recognized REF, PAGEREF, STYLEREF, SEQ, PAGE and NUMPAGES
@@ -83,8 +88,18 @@ through the end for the follow-up review.
   An absent signature can reflect changed XML or text. It cannot establish
   that Word created a new revision. If Word sees one revision on reopening
   a second disposable copy, the script tries accepting it individually,
-  reports the remaining count in memory and closes without saving. The
-  trial leaves the accepted baseline intact.
+  saves that copy and reports Word counts before saving and after reopening,
+  plus tracked markers in the saved body XML. The accepted baseline stays
+  intact. Its residual warning can coexist with a successful trial.
+
+For future runs of `Normalize-WordDocument.ps1`, operation 1 checks the
+temporary output after all edits. It tries remaining revisions individually
+once and verifies the saved file. Check `revisionCleanup.verified` in the
+private JSON report. False means review is still needed. The cleanup record
+is null when operation 1 was omitted. Operation 6 counts a join only after
+Word shows one fewer table at the expected boundary with the combined row
+count and identical ordered text. If verification fails, the script stops
+and discards the temporary output. Existing prepared files stay unchanged.
 
 ## Get just the delta counts
 

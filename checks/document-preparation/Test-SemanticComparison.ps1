@@ -49,3 +49,17 @@ if ($joined.Unpaired -ne 0 -or $joined.JoinedSources -ne 2) {throw 'Joined table
 $renumbered=New-Case revised ($revision.Replace('712','714')+$captionB+$sample.Replace('FIELD',$refB))
 $evidence=Get-ResidualEvidence $x $y $renumbered | Out-String
 if ($evidence -notmatch 'Prepared signature: context match' -or $evidence -notmatch 'body/p\[1\]/pPr\[1\]/pPrChange\[1\]') {throw 'Revision ID changed'}
+# The same row text with different field targets and newly generated captions.
+$oldRows = $newRows = ''
+foreach ($i in 1..56) {
+    $row = $sample.Replace('install',"instruction $i")
+    $oldRows += '<w:p/>'+$row.Replace('FIELD',$refA)
+    $newRows += "<w:p><w:r><w:t>Table 1-$i  [caption needed]</w:t></w:r></w:p>"+$row.Replace('FIELD',$refA.Replace('target','updated'))
+}
+$loss=Compare-SemanticTables (New-Case oldRows $oldRows) (New-Case newRows $newRows)
+if ($loss.ExactRecovered -ne 56 -or $loss.CaptionsAdded -ne 56 -or $loss.CellChanges -ne 56 -or
+    $loss.Unpaired -or $loss.Placeholders -ne 56) {throw 'Exact text evidence lost for generated captions'}
+$unknown=Compare-SemanticTables $duplicate $accepted
+if ($unknown.Unpaired -ne ($unknown.Ambiguous+$unknown.NoText+$unknown.NoMatch+$unknown.Conflicting)) {
+    throw 'Unpaired source classification'
+}

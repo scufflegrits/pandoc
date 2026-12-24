@@ -595,7 +595,7 @@ function Merge-ContinuationTable($Document, [int]$BodyStart, $Actions) {
     $Document.Repaginate()
     $reportedCandidates = New-Object 'System.Collections.Generic.HashSet[string]'
     while ($true) {
-        $tables = Get-TopLevelMainTable -Document $Document
+        $tables = @(Get-TopLevelMainTable -Document $Document)
         $merged = $false
         for ($index = 0; $index -lt $tables.Count - 1; $index++) {
             $first = $tables[$index]
@@ -635,8 +635,31 @@ function Merge-ContinuationTable($Document, [int]$BodyStart, $Actions) {
                     if (-not $rejection) {
                         # Keep a repeated second header row for now. It can be
                         # useful for printed procedures and remains editor-owned.
-                        $between.Delete()
+                        if ($between.Start -ge $between.End) { continue }
+                        $expectedRows = $first.Table.Rows.Count + $second.Table.Rows.Count
+                        $expectedText = [string]$first.Range.Text + [string]$second.Range.Text
+                        $null = $between.Delete()
                         $Document.Repaginate()
+                        $after = @(Get-TopLevelMainTable -Document $Document)
+                        # Word can remove the page break and leave its paragraph.
+                        if ($after.Count -eq $tables.Count -and $after[$index].Start -eq $first.Start) {
+                            $gap = $Document.Range($after[$index].End, $after[$index + 1].Start)
+                            try {
+                                if ($gap.End -gt $gap.Start -and ($gap.End - $gap.Start) -lt ($second.Start - $first.End) -and
+                                    $gap.Text -match '^\s+$' -and !$gap.Bookmarks.Count -and !$gap.Fields.Count -and
+                                    !$gap.ContentControls.Count -and !$gap.Comments.Count -and !$gap.InlineShapes.Count) {
+                                    $null = $gap.Delete()
+                                    $Document.Repaginate()
+                                    $after = @(Get-TopLevelMainTable -Document $Document)
+                                }
+                            } finally { Clear-ComReference -ComObject $gap }
+                        }
+                        if ($after.Count -ne ($tables.Count - 1) -or
+                            $after[$index].Start -ne $first.Start -or
+                            $after[$index].Table.Rows.Count -ne $expectedRows -or
+                            ![string]::Equals($expectedText, $after[$index].Range.Text, [StringComparison]::Ordinal)) {
+                            throw "Join verification failed. Tables $($tables.Count) to $($after.Count), start $($first.Start) to $($after[$index].Start), rows $expectedRows vs $($after[$index].Table.Rows.Count), length $($expectedText.Length) vs $($after[$index].Range.Text.Length). Discarding temporary output."
+                        }
                         Add-NormalizationAction -Actions $Actions -Kind 'Table' -Action 'Merged' `
                             -Reason 'Continuation table on the next page' -Range $first.Range
                         $merged = $true
@@ -854,6 +877,54 @@ function Add-MissingFigureCaption($Document, [int]$BodyStart, $Actions) {
     }
 }
 
+# Called only on the disposable output after all other Word and package edits.
+function Complete-NormalizationRevisions([string]$Path) {
+    $word = $doc = $links = $null
+    try {
+        $word = New-Object -ComObject Word.Application
+        $word.Visible = $false
+        $word.DisplayAlerts = 0
+        $word.AutomationSecurity = 3
+        $links = $word.Options.UpdateLinksAtOpen
+        $word.Options.UpdateLinksAtOpen = $false
+        $doc = $word.Documents.Open($Path,$false,$false,$false)
+        if (!$doc -or $doc.ReadOnly -or $doc.FullName -ne $Path) { throw 'Cannot verify temporary document.' }
+        $before = $doc.Revisions.Count
+        for ($i = $before; $i -gt 0; $i--) {
+            if ($i -le $doc.Revisions.Count) { $doc.Revisions.Item($i).Accept() }
+        }
+        if ($before) {
+            $doc.Save()
+            $doc.Close(0)
+            $doc = $null
+            $doc = $word.Documents.Open($Path,$false,$true,$false)
+        }
+        $remaining = $doc.Revisions.Count
+    } finally {
+        try { if ($doc) { $doc.Close(0) } }
+        finally {
+            try { if ($null -ne $links) { $word.Options.UpdateLinksAtOpen = $links } }
+            finally { if ($word) { $word.Quit(0) } }
+        }
+    }
+    $zip = [IO.Compression.ZipFile]::OpenRead($Path)
+    try {
+        $xml = Read-XmlEntry ($zip.GetEntry('word/document.xml'))
+        $ns = [System.Xml.XmlNamespaceManager]::new($xml.NameTable)
+        $ns.AddNamespace('w','http://schemas.openxmlformats.org/wordprocessingml/2006/main')
+        $markers = $xml.SelectNodes('//w:ins|//w:del|//w:moveFrom|//w:moveTo|//w:pPrChange|//w:rPrChange|//w:cellDel|//w:cellIns|//w:cellMerge|//w:tblPrChange|//w:trPrChange|//w:tcPrChange|//w:sectPrChange',$ns).Count
+    } finally { $zip.Dispose() }
+    $verified = ($remaining -eq 0 -and $markers -eq 0)
+    if (!$verified) { Write-Warning "Revision review incomplete after reopen. Word revisions $remaining, body markers $markers." }
+    [pscustomobject]@{
+        beforeIndividual = $before
+        individualAccepted = [Math]::Max(0, ($before - $remaining))
+        afterReopen = $remaining
+        savedMarkers = $markers
+        verified = $verified
+    }
+}
+
 <#
     Runs all selected Word automation actions against the disposable DOCX copy.
 #>
@@ -882,6 +953,7 @@ function Invoke-WordNormalization([string]$Path) {
         if (Test-NormalizationOperation -Operation 1) {
             $revisionCount = $document.Revisions.Count
             $document.AcceptAllRevisions()
+            $revisionCount -= $document.Revisions.Count
         }
         if (Test-NormalizationOperation -Operation 2) {
             $document.TrackRevisions = $false
@@ -940,7 +1012,7 @@ function Invoke-WordNormalization([string]$Path) {
             $finalRevisionCount = $document.Revisions.Count
             if ($finalRevisionCount -gt 0) {
                 $document.AcceptAllRevisions()
-                $revisionCount += $finalRevisionCount
+                $revisionCount += ($finalRevisionCount - $document.Revisions.Count)
             }
         }
         $document.Save()
@@ -1265,6 +1337,11 @@ try {
         Write-NormalizationSubstep -Code '6.4' -Name 'Refreshing TOC and List-of-Tables/Figures fields'
         $indexRefresh = Update-DocumentIndex -Path $temporary
     }
+    $cleanup = $null
+    if (Test-NormalizationOperation -Operation 1) {
+        $cleanup = Complete-NormalizationRevisions $temporary
+        $normalization.RevisionsAccepted += $cleanup.individualAccepted
+    }
     [IO.File]::Move($temporary, $output)
     Write-NormalizationPhase -Number 7 -Status 'Writing the normalization report'
     Write-NormalizationSubstep -Code '7.1' -Name 'Serializing the normalization report'
@@ -1272,6 +1349,7 @@ try {
         source = $source
         output = $output
         selectedOperations = @($script:SelectedNormalizationOperations)
+        revisionCleanup = $cleanup
         revisionsAccepted = $normalization.RevisionsAccepted
         commentsRemoved = $anchorsRemoved
         commentRelationshipsRemoved = $relationshipsRemoved

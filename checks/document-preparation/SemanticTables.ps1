@@ -80,9 +80,10 @@ function Get-CaptionParts($Table,$Ns) {
         Plain=($words -replace '[.:;,]+$',''); Placeholder=($words -match '\[caption needed\]')}
 }
 
-function Get-SemanticIndex($Snapshot) {
+function Get-SemanticIndex($Snapshot,$Reserved) {
     $index=@{}
     $tables=foreach ($t in $Snapshot.Tables) {
+        if ($Reserved.ContainsKey($t.Node)) { continue }
         $row=[pscustomobject]@{Key=$t.Semantic; Known=$t.Known; Node=$t.Node; Previous=$t.Previous; Nested=$t.Nested}
         if (!$index.ContainsKey($row.Key)) { $index[$row.Key]=[Collections.Generic.List[object]]::new() }
         $index[$row.Key].Add($row)
@@ -93,8 +94,20 @@ function Get-SemanticIndex($Snapshot) {
 
 function Compare-SemanticTables($Before,$After) {
     $pairs=@{}; $joins=@{}; $uncertain=@{}
-    $stats=Compare-TableSnapshots (Get-SemanticIndex $Before) (Get-SemanticIndex $After) $pairs $joins $uncertain
-    $result=[ordered]@{PairedTables=0; FieldResults=0; CellChanges=0; RefreshedCells=0; ChangedCells=0; JoinedSources=$joins.Count; Unpaired=0; Ambiguous=0
+    # A new caption or a rewritten field instruction cannot erase a unique
+    # visible row match. Keep these pairs and still inspect the field targets.
+    $reserved=@{}
+    $recovered=0
+    foreach ($t in $Before.Tables) {
+        if (!$t.Known -or $t.Nested -or $Before.Index[$t.Key].Count -ne 1 -or
+            $After.Index[$t.Key].Count -ne 1) { continue }
+        $dest=$After.Index[$t.Key][0]
+        $pairs[$t.Node]=$dest.Node
+        $reserved[$dest.Node]=$true
+        if ($t.Semantic -ne $dest.Semantic) { $recovered++ }
+    }
+    $stats=Compare-TableSnapshots (Get-SemanticIndex $Before $pairs) (Get-SemanticIndex $After $reserved) $pairs $joins $uncertain
+    $result=[ordered]@{PairedTables=0; ExactRecovered=$recovered; NoText=0; NoMatch=0; Conflicting=0; FieldResults=0; CellChanges=0; RefreshedCells=0; ChangedCells=0; JoinedSources=$joins.Count; Unpaired=0; Ambiguous=0
         SameTitles=0; WordingChanges=0; Renumbered=0; MarkChanges=0; LabelChanges=0
         Spacing=0; Punctuation=0; CaptionsAdded=0; CaptionsRemoved=0; Placeholders=0
         JoinBoundaries=$stats.JoinBoundaries; NetTableDrop=($Before.Counts.TopLevel-$After.Counts.TopLevel)}
@@ -127,7 +140,10 @@ function Compare-SemanticTables($Before,$After) {
         if ($a.Nested -or $joins.ContainsKey($a.Node)) {continue}
         if (!$pairs.ContainsKey($a.Node)) {
             $result.Unpaired++
-            if ($uncertain.ContainsKey($a.Node)) { $result.Ambiguous++ }
+            if (!$a.Known) { $result.NoText++ }
+            elseif ($uncertain.ContainsKey($a.Node) -or $Before.Index[$a.Key].Count -gt 1 -or $After.Index[$a.Key].Count -gt 1) { $result.Ambiguous++ }
+            elseif ($After.Tables.Where({$_.Semantic -eq $a.Semantic},'First').Count) { $result.Conflicting++ }
+            else { $result.NoMatch++ }
             continue
         }
         $b=$After.Tables[$pairs[$a.Node]]
@@ -222,7 +238,16 @@ function Invoke-SingleRevisionProbe($Word,[string]$Path) {
         if (!$probe -or $probe.ReadOnly -or $probe.FullName -ne $Path) {return 'unavailable'}
         if ($probe.Revisions.Count -ne 1) {return "reopened count $($probe.Revisions.Count), skipped"}
         $probe.Revisions.Item(1).Accept()
-        return "remaining in memory $($probe.Revisions.Count)"
+        $memory=$probe.Revisions.Count
+        $probe.Save()
+        $probe.Close(0)
+        $probe=$null
+        $probe=$Word.Documents.Open($Path,$false,$true,$false)
+        $remaining=$probe.Revisions.Count
+        $probe.Close(0)
+        $probe=$null
+        $markers=(Get-TableSnapshot $Path).Counts.RevisionMarkers
+        return "remaining in memory $memory, after reopen $remaining, saved markers $markers"
     } catch { return 'failed' }
     finally { if ($probe) { $probe.Close(0) } }
 }

@@ -66,16 +66,32 @@ try {
         $trial="$dir/single.docx"
         New-SampleDoc $trial ($revision.Replace('<w:pPr/>','<w:pPr><w:jc w:val="center"/></w:pPr>')) -OnlyContent
         $trialHash=(Get-FileHash $trial).Hash
+        $split="$dir/split.docx"
+        $page='<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
+        New-SampleDoc $split ($h1+(New-TableXml $one)+$page+(New-TableXml $two)+'<w:p/>'+$revision) -OnlyContent
+        $before=(Get-FileHash $split).Hash
+        foreach ($pass in 1,2) {
+            $out="$dir/out$pass.docx"
+            & "$root/scripts/Normalize-WordDocument.ps1" -InputFile $split -OutputFile $out -ReportPath "$out.json" -Operations 1,2,6 *> $null
+            $report=Get-Content "$out.json" -Raw | ConvertFrom-Json
+            $snapshot=Get-TableSnapshot $out
+            if ($report.continuationTablesMerged -ne (2-$pass) -or $snapshot.Counts.TopLevel -ne 1 -or
+                $snapshot.Counts.Rows -ne 2 -or $snapshot.Counts.RevisionMarkers -or !$report.revisionCleanup.verified -or
+                $before -ne (Get-FileHash $split).Hash) {throw "Saved join verification failed on pass $pass, merged $($report.continuationTablesMerged), verified $($report.revisionCleanup.verified)"}
+            $split=$out
+            $before=(Get-FileHash $split).Hash
+        }
         $app=New-Object -ComObject Word.Application
         try {
             $app.AutomationSecurity=3
             $app.DisplayAlerts=0
             $app.Visible=$false
-            $outcome=Invoke-SingleRevisionProbe $app $trial
-            if ($outcome -ne 'remaining in memory 0' -or $trialHash -ne (Get-FileHash $trial).Hash) {
+            Copy-Item $trial "$dir/probe.docx"
+            $outcome=Invoke-SingleRevisionProbe $app "$dir/probe.docx"
+            if ($outcome -ne 'remaining in memory 0, after reopen 0, saved markers 0' -or $trialHash -ne (Get-FileHash $trial).Hash) {
                 throw "Individual acceptance trial: $outcome"
             }
-            'PASS individual revision trial, no save'
+            'PASS individual revision trial, save and reopen'
         } finally { $app.Quit(0) }
         $hashes=Get-FileHash -LiteralPath $a,$c
         $result = & "$root/scripts/Compare-WordDocuments.ps1" -Original $a -Prepared $c -IsolateRevisions | Out-String
