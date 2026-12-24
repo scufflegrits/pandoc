@@ -53,7 +53,7 @@ def check(cli, root, mode, expected):
     catalog = {tuple(row[:2]): row[2:] for row in
                (line.split("\t") for line in (ROOT/"src/RoundTrip/Lint/rules.tsv").read_text(encoding="utf8").splitlines())}
     page = HTML.fromstring(html)
-    assert [[cell.text_content() for cell in row] for row in page.xpath("//tbody/tr")] == [
+    assert [[cell.text_content() for cell in row] for row in page.xpath("//main/table/tbody/tr")] == [
         [s,c,str(counts[s,c,t]),t] for s,c,t in ordered]
     articles = page.xpath("//article")
     for row, article in zip(findings, articles, strict=True):

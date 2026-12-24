@@ -32,10 +32,38 @@ b{color:#23627b}.Error b{color:#a42133}.Warning b{color:#895006}
 blockquote{border-left:3px solid #c8d7dd;padding-left:14px;margin:10px 0;color:#455969}
 p{margin:7px 0}h1,article,summary{overflow-wrap:anywhere}strong{color:#166056}
 @media print{nav{display:none}article{break-inside:avoid}body{background:white}}
+#inventory div{overflow:auto;padding:0 14px}
+#inventory input{width:100%}
+#inventory td{vertical-align:top;overflow-wrap:anywhere;min-width:95px}
+#inventory td details{margin:0;border:0}
+#inventory td summary{padding:0}
+#inventory li{min-width:150px}
 </style>
 <main><header><small>ROUNDTRIP / WORD SOURCE REVIEW</small>
 """);
         html.Append($"<h1>{H(report.Document)}</h1><p>{H(report.Summary)}</p><p>{H(report.LayoutSummary)}</p></header>");
+        html.Append($"<p>{H(report.Statistics.Summary)}</p>");
+        if(report.TableInventory.Count>0)
+        {
+            html.Append($"<section id='inventory'><details><summary>Table inventory ({report.TableInventory.Count})</summary><div>");
+            html.Append("<p>Stored captions may be out of date. Heading numbers are inferred. Expand a merge count for grid coordinates.</p>");
+            html.Append("<input id='lookup' type='search' aria-label='Search table inventory' placeholder='Find a caption, heading or location'>");
+            html.Append("<table><thead><tr><th>Stored caption</th><th>Section and location</th><th>Images</th><th>Merged regions</th></tr></thead><tbody>");
+            foreach(var t in report.TableInventory)
+            {
+                html.Append($"<tr><td>{H(t.Name)}</td><td>{H(t.Section)}<br><small>{H(t.Location)}</small></td><td>{t.Images}</td><td>");
+                if(t.MergedRegions.Count==0) html.Append("0");
+                else
+                {
+                    html.Append($"<details><summary>{t.MergedRegions.Count} · {t.Spans}</summary><ol>");
+                    foreach(var m in t.MergedRegions)
+                        html.Append($"<li>{m.Type} · row {m.Row}, column {m.Column} · height {m.Rows} × {m.Span}</li>");
+                    html.Append("</ol></details>");
+                }
+                html.Append("</td></tr>");
+            }
+            html.Append("</tbody></table></div></details></section>");
+        }
         if(report.Findings.Count > 0)
         {
             html.Append("<table><caption>Findings by code · Entire document</caption><thead><tr><th>Severity</th><th>Code</th><th>Count</th><th>Finding</th></tr></thead><tbody>");
@@ -64,7 +92,14 @@ p{margin:7px 0}h1,article,summary{overflow-wrap:anywhere}strong{color:#166056}
         return html.Append("""
 <p id="count" role="status"></p>
 <script>
-const buttons=document.querySelectorAll('nav button'), search=document.querySelector('input');
+const buttons=document.querySelectorAll('nav button'), search=document.querySelector('nav input');
+const lookup=document.getElementById('lookup');
+if(lookup)lookup.oninput=()=>{
+ const normalize=s=>s.toLowerCase().replace(/[‐‑–]/g,'-').replace(/\s+/g,' ').trim();
+ const term=normalize(lookup.value);
+ for(const row of document.querySelectorAll('#inventory tbody tr'))
+  row.hidden=!normalize(row.textContent).includes(term);
+};
 function filter(){
  const level=document.querySelector('[aria-pressed=true]').textContent;
  const term=search.value.trim().toLowerCase();

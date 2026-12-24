@@ -7,6 +7,41 @@ Run `lint` on the source DOCX to find likely conversion problems while you can s
 
 Use trusted local documents. This is a conversion review tool, not a security scanner. The reports contain document text. Store them and any annotated copies with the same care as the original.
 
+## Table inventory
+
+Every lint run includes document statistics and a table inventory. No
+extra switch or Word session is required. Expand **Table inventory** in
+the HTML report and search for a caption, heading title or location.
+Typing a normal hyphen matches a Word nonbreaking hyphen. The console
+prints compact rows. JSON includes `statistics` and `tableInventory` with
+a `mergedRegions` array for each table.
+
+- **Stored caption** uses the saved caption text above the table, including
+  cached field results. Search by title when numbers are stale. Duplicate
+  captions stay separate. Check Word for current numbering, List of Tables
+  membership and displayed page numbers.
+- **Location** includes the inferred heading path and a position such as
+  Table 2 in section. This means the second table under that heading.
+  Nested tables also show the containing row and cell. Block numbers
+  identify positions in the document body. Front matter is labeled separately.
+- **Merged regions** counts each rectangle once. Expand a count for the
+  starting row and grid column, height in rows and width in columns.
+  Coordinates start at 1. A two-column merge in a four-column table shows
+  two columns. A combined merge spanning two rows and two columns is one
+  region. The inventory describes stored geometry and makes no repairs.
+- **Images** counts stored picture placements in the main document,
+  including front matter. Reusing a picture counts each placement. An
+  image in a nested table counts only under that table. Headers, footers,
+  separate notes and alternate fallback copies are excluded.
+- **Findings** count individual issues. **Affected blocks** counts distinct
+  body locations with findings, excluding document-wide issues. Several
+  cell warnings can belong to one top-level table. Nested tables appear
+  separately in the inventory but share their containing block for findings.
+  Inventory totals include tables with no findings, including cover tables.
+
+A merge or an image alone does not establish an error. Use the finding
+and its location to decide whether to edit a working copy.
+
 ## Review history warnings
 
 | Code | What to review before export |

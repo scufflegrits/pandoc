@@ -10,14 +10,14 @@ only after testing those possibilities.
 
 ## Resume here
 
-**Next up — P0.6.** [P0.5](milestones/preparation-p0-5.md) identifies
-tracked edits by type and location. Next, add document statistics and
-a table inventory that distinguishes affected objects from findings.
+**Next up — P0.7.** [P0.6](milestones/preparation-p0-6.md) adds document
+statistics and a searchable table inventory. Next, check all diagnostic
+outputs together on Windows using the packaged CLI and desktop Word.
 The two lint summaries are reconciled. The author explicitly selected **all eight**
 preparation operations on a large software installation procedure (SIP).
 Markdown export of the prepared copy has not been attempted. Neither content
 preservation nor repeatability has been verified. No further manual review
-is required to begin P0.6.
+is required to begin P0.7.
 
 ## Results reported by the author
 
@@ -229,7 +229,7 @@ The standard linter should run without desktop Word.
 | [P0.3](milestones/preparation-p0-3.md) | Complete. DOCX021 explains label and field problems, DOCX022 distinguishes title and spacing issues, and DOCX025 identifies possible duplicates or intervening content. |
 | [P0.4](milestones/preparation-p0-4.md) | Complete. DOCX007 explains break type, geometry and heading context. Reports count explicit landscape sections separately from rendered pages. |
 | [P0.5](milestones/preparation-p0-5.md) | Complete. DOCX201 identifies insertions, deletions, both ends of moves and paragraph or character formatting revisions at the affected location. |
-| P0.6 | Add document statistics and a table inventory. Distinguish affected objects from findings. Include image counts, merge geometry, nested tables and lookup by caption. Mark inferred heading numbers clearly. |
+| [P0.6](milestones/preparation-p0-6.md) | Complete. Document statistics and searchable table inventory include stored captions, inferred heading paths, merge geometry, nested tables and image counts. |
 | P0.7 | Verify the packaged CLI on Windows. Compare HTML, JSON, console and annotated locations. Verify unchanged inputs, controls and exit codes. |
 | P1 | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |
 | P2 | Reinspect both SIP versions on the work PC. Separate author corrections, profile gaps, false positives and converter limitations. Attempt export once blockers are resolved, then verify Markdown content and Word reconstruction. |

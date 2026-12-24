@@ -19,6 +19,8 @@ record LintCount(string Severity, string Code, int Count, string Title);
 record LintReport(string Document, List<Finding> Findings)
 {
     public bool ProfileLoaded { get; set; }
+    public List<InventoryTable> TableInventory { get; }=[];
+    public DocumentStatistics Statistics { get; set; }=null!;
     public int LandscapeSections { get; set; }
     internal string LayoutSummary => $"Landscape sections: {LandscapeSections} (explicit settings across the document, page count requires Word).";
     public int MappingCount { get; set; }
@@ -64,6 +66,7 @@ static class LintCommand
                 var main=doc.MainDocumentPart ?? throw new InvalidDataException("Missing Word document part");
                 var lint=new SourceLint(main,report.Findings);
                 lint.Scan();
+                lint.Inventory(report);
                 report.ProfileLoaded=lint.ProfileLoaded;
                 report.LandscapeSections=lint.LandscapeSections;
                 report.MappingCount=lint.MappingCount;
@@ -73,6 +76,13 @@ static class LintCommand
             if(report.ProfileLoaded)
                 Console.WriteLine($"Style profile loaded. Mapping count = {report.MappingCount}");
             Console.WriteLine("Heading numbers are inferred. Locate findings by title and excerpt.");
+            Console.WriteLine(report.Statistics.Summary);
+            if(report.TableInventory.Count>0)
+            {
+                Console.WriteLine("Table inventory | Inferred section | Location | Merged regions | Columns spanned | Images");
+                foreach(var t in report.TableInventory)
+                    Console.WriteLine($"{t.Name} | {t.Section} | {t.Location} | {t.MergedRegions.Count} | {t.Spans} | {t.Images}");
+            }
             foreach(var f in report.Findings)
             {
                 Console.WriteLine($"\n[{f.Severity} {f.Code}] {f.Title} — {f.Section} / {f.Location}");

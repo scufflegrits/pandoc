@@ -30,13 +30,22 @@ try {
     textContent, setAttribute(_, value){ if(value==='true') level.textContent=textContent; }
   }));
   search.focus=()=>{};
+  const lookup = {value: 'table 3-17'};
+  const tables = [{textContent:'Table 3‑17 Kits'},{textContent:'Table 3-18 Tools'}];
   const document = {
-    querySelectorAll: tag => tag === 'main > details' ? [group] :
+    querySelectorAll: tag => tag === '#inventory tbody tr' ? tables :
+      tag === 'main > details' ? [group] :
       tag === 'nav button' ? buttons : tag === 'button[data-level]' ? [code] : [],
-    querySelector: tag => tag === 'input' ? search : level,
-    getElementById: () => count
+    querySelector: tag => tag === 'nav input' ? search : level,
+    getElementById: id => id === 'lookup' ? lookup : count
   };
   runInNewContext(report.match(/<script>([\s\S]*?)<\/script>/)[1], {document});
+  assert.equal(count.textContent, '2 findings shown');
+  lookup.oninput();
+  assert.deepEqual(tables.map(t=>t.hidden),[false,true]);
+  lookup.value = 'tools';
+  lookup.oninput();
+  assert.deepEqual(tables.map(t=>t.hidden),[true,false]);
   assert.equal(count.textContent, '2 findings shown');
   search.value = 'pump';
   search.oninput();

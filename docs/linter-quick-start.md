@@ -89,6 +89,20 @@ at different severities. The table counts the entire document, even when
 searching. The console prints this breakdown last. For JSON, see
 [Get counts from an existing report](../checks/document-review/README.md#get-counts-from-an-existing-report).
 
+## Find a table or merged cell
+
+1. Open the HTML report and expand **Table inventory** above the findings.
+2. Search for a caption such as `Table 3-17`, a title or a subsection.
+   Use the inventory search box to leave the findings filter unchanged.
+3. Check **Images** and **Merged regions**. Expand a merge count to see
+   where each region begins and how many rows and columns it spans.
+4. If the caption is missing or repeated, use the heading title and
+   the table's position within that section. Stored numbers can be stale.
+   Check the List of Tables and page number in Word.
+
+See [how to read the inventory](../src/RoundTrip/Lint/README.md#table-inventory)
+for counting rules and limitations.
+
 ## Find a tracked edit
 
 For DOCX201, use the heading and excerpt or the comment in the annotated

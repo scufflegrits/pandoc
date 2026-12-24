@@ -22,6 +22,7 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
     Finding? empty;
     bool marked,hasChapter;
     readonly Dictionary<int,string> paths=new();
+    readonly Dictionary<int,int> tableNumbers=new();
     string[] marks=Array.Empty<string>();
 
     static string Visible(OpenXmlElement node)=>string.Concat(node.Descendants().Select(e=>e switch {
@@ -122,7 +123,11 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
                     !(blocks.Skip(i+1).FirstOrDefault(b=>b is not BookmarkEnd) is Paragraph next && Role(next)=="SupplementTitle"))
                     sections.Add(i);
             }
-            else if(node is Table) location="Table "+(++table);
+            else if(node is Table)
+            {
+                tableNumbers[block]=++table;
+                location="Table "+table;
+            }
             paths[block]=section;
             if(empty!=null && empty.Block!=block && (excerpt!="" || node is Table || node.Descendants<Drawing>().Any())) empty=null;
             if(node is not (Paragraph or Table))
