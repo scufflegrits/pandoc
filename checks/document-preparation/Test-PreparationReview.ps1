@@ -12,6 +12,8 @@ try {
         $tools = "$temp/stage/tools/windows"
         $null = New-Item -ItemType Directory $kit,$tools -Force
         Copy-Item "$PSScriptRoot/*.ps1" $kit
+        $null = New-Item -ItemType Directory "$temp/stage/scripts"
+        Copy-Item "$root/scripts/Compare-WordDocuments.ps1" "$temp/stage/scripts"
         $exe = "$tools/RoundTrip.exe"
         $dll = (Resolve-Path "$root/src/RoundTrip/bin/Debug/net10.0/RoundTrip.dll").Path
         Set-Content $exe "#!/bin/sh`nexec dotnet `"`$PREPARATION_TEST_DLL`" `"`$@`""
@@ -45,9 +47,21 @@ try {
         $writer = [IO.StreamWriter]::new($zip.CreateEntry('word/document.xml').Open())
         try { $writer.Write($xml.Replace('SEQ Table','SEQ Unsupported')) } finally { $writer.Dispose() }
     } finally { $zip.Dispose() }
+    $note = @{source=$a;output=$b;continuationTablesMerged=15;tableCaptionsAdded=56;figureCaptionsAdded=0}
+    $note | ConvertTo-Json | Set-Content "$b.normalization.json"
     $blocked = & $invoke -Original $a -Prepared $b
     $comparison = Get-Content "$blocked/summary.txt" -Raw
     if ($comparison -notmatch 'Error DOCX021\s+1\s+0\s+-1') {throw 'Blocked original stopped comparison'}
+    $deltaText = Get-Content "$blocked/delta.txt" -Raw
+    if ($deltaText -notmatch 'LiveMatched\s+1' -or $deltaText -notmatch '021 Sequence\s+1\s+0\s+-1' -or
+        $deltaText -notmatch 'Reported joins\s+15' -or $deltaText -match 'private|pump|Procedure|\.docx|[a-f0-9]{64}') {
+        throw 'Wrong preservation counts or private text'
+    }
+    $compare = "$kit/../../scripts/Compare-WordDocuments.ps1"
+    foreach ($argsMap in @(@{Run=$blocked}, @{Original=$a;Prepared=$b})) {
+        $text = & $compare @argsMap | Out-String
+        if ($text.Trim() -ne $deltaText.Trim()) { throw 'Counts-only command disagrees' }
+    }
     $json = Get-Content "$blocked/Original/issues.json" -Raw | ConvertFrom-Json
     $page = Get-Content "$blocked/Original/issues.html" -Raw
     $log = Get-Content "$blocked/Original/console.log" -Raw
@@ -64,6 +78,8 @@ try {
         }
     }
     Set-Content $b 'invalid package'
+    try { $null = & $compare -Run $blocked; throw 'Reused changed source' }
+    catch { if ($_.Exception.Message -notmatch 'source changed') {throw} }
     try { $null = & $invoke -Original $a -Prepared $b; throw 'Accepted invalid input' }
     catch { if ($_.Exception.Message -notmatch 'incomplete') { throw } }
     . "$kit/PreparationReport.ps1"

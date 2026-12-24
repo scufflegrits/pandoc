@@ -1,11 +1,13 @@
 #requires -Version 7.4
 param(
     [Parameter(Mandatory)][string]$Original,
-    [Parameter(Mandatory)][string]$Prepared
+    [Parameter(Mandatory)][string]$Prepared,
+    [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 . "$PSScriptRoot/PreparationReport.ps1"
+. "$PSScriptRoot/Preservation.ps1"
 $tools = (Resolve-Path "$PSScriptRoot/../../tools/windows").Path
 $exe = "$tools/RoundTrip.exe"
 $hash = (Get-FileHash -LiteralPath $exe).Hash
@@ -28,12 +30,13 @@ for ($dir = $parent; $dir; $dir = $dir.Parent) {
 }
 $name = 'review-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N')
 $run = (New-Item -ItemType Directory -Path (Join-Path $parent.FullName $name)).FullName
-Write-Host "Private results: $run"
+if (!$Quiet) { Write-Host "Private results: $run" }
 $timer = [Diagnostics.Stopwatch]::StartNew()
 $record = [ordered]@{complete=$false; startedUtc=[datetime]::UtcNow; executableSHA256=$hash
     options='lint --report issues.json --report issues.html --annotate annotated.docx'
     inputs=[ordered]@{}}
 $metrics = @{}
+$evidence = @{}
 $profilePath = $env:ROUNDTRIP_STYLES
 $marks = $env:ROUNDTRIP_MARKS
 $encoding = [Console]::OutputEncoding
@@ -54,6 +57,7 @@ try {
             & $exe lint $entry.path --report "$folder/issues.json" --report "$folder/issues.html" --annotate "$folder/annotated.docx" *> "$folder/console.log"
             $entry.exitCode = $LASTEXITCODE
             $metrics[$role] = Read-PreparationMetrics $folder $entry.exitCode
+            $evidence[$role] = Get-ReviewEvidence $entry.path $folder
         } catch {
             $entry.failure = $_.Exception.Message
         } finally {
@@ -68,7 +72,9 @@ try {
             $metrics.Remove($role)
         }
     }
-    if ($metrics.Count -ne 2) { throw 'One or both comparisons failed validation.' }
+    if ($metrics.Count -ne 2 -or $evidence.Count -ne 2) { throw 'One or both comparisons failed validation.' }
+    Format-PreservationDelta $evidence.Original $evidence.Prepared $inputs.Original.FullName $inputs.Prepared.FullName |
+        Set-Content -LiteralPath "$run/delta.txt"
     Format-PreparationComparison $metrics.Original $metrics.Prepared | Set-Content -LiteralPath "$run/summary.txt"
     $record.complete = $true
 } catch {
@@ -81,5 +87,5 @@ try {
     $record | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath "$run/run.json"
 }
 if (!$record.complete) { throw "Review incomplete. Inspect $run/run.json locally." }
-& "$PSScriptRoot/Show-PreparationSummary.ps1" -Run $run | Out-Host
+if (!$Quiet) { & "$PSScriptRoot/Show-PreparationSummary.ps1" -Run $run | Out-Host }
 $run

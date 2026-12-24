@@ -10,6 +10,53 @@ You do not need a style map, Python, Pandoc or the .NET SDK for this check.
 The script uses the default style and marking settings for both documents.
 It restores any existing RoundTrip environment settings afterward.
 
+## Get just the delta counts
+
+For the two SIP paths below, run this from the repository root in PowerShell 7.4 or later.
+
+```powershell
+.\scripts\Compare-WordDocuments.ps1
+```
+
+It runs the comparison, saves `delta.txt` beside `summary.txt` in a fresh
+review folder and prints just the counts. If you already have a completed
+review open in the same PowerShell session, reuse it instead.
+
+```powershell
+.\scripts\Compare-WordDocuments.ps1 -Run $run
+```
+
+Use only your own trusted run folder. Replay checks both input hashes and
+prints the counts without changing that folder. For a different pair use
+`-Original` and `-Prepared` on the comparison command.
+
+### Reading the delta
+
+- **LiveUnmatched** counts original embedded image placements without an
+  exact byte match in the prepared copy after excluding tracked deletions
+  and move sources. A recompressed or replaced image can be unmatched.
+- **DeletedUnmatched** and **MoveSourceUnmatched** count unmatched original
+  placements marked for deletion or as move sources. The script matches
+  live copies first. Repeated uses count separately. The counts are
+  consistent with possible causes and cannot prove editing intent.
+- **UniquePositionChanges** compares table order, physical row and cell
+  for images used once on both sides. Joining tables or shifting rows
+  can change these coordinates. Positions outside tables are grouped.
+  **UnresolvedImages** includes linked or unavailable images excluded
+  from byte matching. No external links are opened.
+- **Nested text** compares normalized nested cell text. **Table titles**
+  compares stored titles ignoring common numbering prefixes. Edited
+  wording can appear on both sides as unmatched and new.
+- **Reported joins** and added captions come only from a matching
+  `<prepared>.docx.normalization.json` beside the prepared file.
+  The report records paths, so these values are historical evidence.
+  Missing reports are shown as unavailable.
+- Counts use the main document body. Revision values count XML markers.
+  Diagnostic rows such as `006 Image` count findings mentioning a cause.
+  One finding may have several causes. Merge widths count regions spanning
+  that number of grid columns. No filenames, hashes or document text
+  appear in the delta. Review counts before sharing.
+
 ## 1. Put both documents on the work PC
 
 Save and close both files in Word. Keep both outside Git in a private,
@@ -44,6 +91,7 @@ affected input's `console.log` locally. A failed run has no valid summary.
 
 | Output inside the run folder | Purpose |
 | --- | --- |
+| `delta.txt` | Image matching, structure changes and diagnostic causes |
 | `summary.txt` | Aggregate comparison by severity, code and document statistic |
 | `run.json` | Completion status, private paths, executable hash, options, input hashes, exit codes, timings and any failure |
 | `Original\` and `Prepared\` | Separate reports for each input |
