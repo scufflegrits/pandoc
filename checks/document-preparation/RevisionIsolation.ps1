@@ -1,0 +1,162 @@
+# Compare main-body table row sequences. Keep signatures and text in memory only.
+function Get-TableSnapshot([string]$Path) {
+    $archive = [IO.Compression.ZipFile]::OpenRead($Path)
+    try { $doc = Read-WordPart $archive 'word/document.xml' } finally { $archive.Dispose() }
+    $ns = [Xml.XmlNamespaceManager]::new($doc.NameTable)
+    $ns.AddNamespace('w',$doc.DocumentElement.NamespaceURI)
+    $body = $doc.SelectSingleNode('/w:document/w:body',$ns)
+    $counts = [ordered]@{TopLevel=0; Nested=0; Rows=0; DeletedRows=0; WholeMarked=0; NestedMarked=0; PartialTables=0}
+    $counts.RevisionMarkers = $body.SelectNodes(
+        './/w:ins|.//w:del|.//w:moveFrom|.//w:moveTo|.//w:pPrChange|.//w:rPrChange|.//w:cellDel|.//w:cellIns|.//w:cellMerge',$ns).Count
+    $tables = [Collections.Generic.List[object]]::new()
+    $index = @{}
+    $prior = $null
+    $priorIndex = -1
+    foreach ($table in $body.SelectNodes('.//w:tbl',$ns)) {
+        $nested = $null -ne $table.SelectSingleNode('ancestor::w:tbl',$ns)
+        if ($nested) { $counts.Nested++ } else { $counts.TopLevel++ }
+        $rows = $table.SelectNodes('./w:tr',$ns)
+        $counts.Rows += $rows.Count
+        $deleted = $table.SelectNodes('./w:tr/w:trPr/w:del',$ns).Count
+        $counts.DeletedRows += $deleted
+        if (($rows.Count -gt 0 -and $rows.Count -eq $deleted) -or
+            $table.SelectSingleNode('ancestor::w:del|ancestor::w:tr/w:trPr/w:del|ancestor::w:tc/w:tcPr/w:cellDel',$ns)) {
+            if ($nested) { $counts.NestedMarked++ } else { $counts.WholeMarked++ }
+            continue
+        }
+        if ($deleted) { $counts.PartialTables++ }
+        $parts = [Collections.Generic.List[string]]::new()
+        $hasText = $false
+        foreach ($row in $rows) {
+            if ($row.SelectSingleNode('./w:trPr/w:del',$ns)) { continue }
+            $text = [Text.StringBuilder]::new()
+            foreach ($cell in $row.SelectNodes('./w:tc',$ns)) {
+                foreach ($t in $cell.SelectNodes('.//w:t[not(ancestor::w:del or ancestor::w:moveFrom)]',$ns)) {
+                    if ($t.SelectSingleNode('ancestor::w:tbl[1]',$ns) -ne $table) { continue }
+                    if ($t.InnerText.Trim()) { $hasText = $true }
+                    [void]$text.Append($t.InnerText)
+                }
+                [void]$text.Append([char]31)
+            }
+            $bytes = [Text.Encoding]::UTF8.GetBytes(($text.ToString() -replace '\s+',' '))
+            $parts.Add([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)))
+        }
+        $key = $(if ($nested) {'N'} else {'T'}) + ($parts -join '')
+        $previous = $table.SelectSingleNode('preceding-sibling::*[not(self::w:p[not(.//w:t or .//w:drawing or .//w:sectPr or .//w:fldChar)])][1]',$ns)
+        # Retain only signatures and adjacency indices, not the entire XML tree.
+        $previousIndex = if ($prior -and $previous -eq $prior) { $priorIndex } else { -1 }
+        $item = [pscustomobject]@{Key=$key; Nested=$nested; Known=$hasText; Node=$tables.Count; Previous=$previousIndex}
+        if (!$nested) { $prior = $table; $priorIndex = $tables.Count }
+        $tables.Add($item)
+        if (!$index.ContainsKey($key)) { $index[$key] = [Collections.Generic.List[object]]::new() }
+        $index[$key].Add($item)
+    }
+    return @{Counts=$counts; Tables=$tables; Index=$index}
+}
+
+function Compare-TableSnapshots($Before,$After) {
+    $stats = [ordered]@{Exact=0; NestedExact=0; JoinBoundaries=0; Ambiguous=0; Unresolved=0; NestedUnresolved=0; TargetUnmatched=0}
+    $used = [Collections.Generic.HashSet[string]]::new()
+    $pending = [Collections.Generic.List[object]]::new()
+    foreach ($t in $Before.Tables) {
+        if (!$t.Known -or $Before.Index[$t.Key].Count -gt 1 -or $After.Index[$t.Key].Count -gt 1) {
+            $stats.Ambiguous++
+        } elseif ($After.Index.ContainsKey($t.Key)) {
+            [void]$used.Add($t.Key)
+            if ($t.Nested) { $stats.NestedExact++ } else { $stats.Exact++ }
+        } elseif ($t.Nested) { $stats.NestedUnresolved++ }
+        else { $pending.Add($t) }
+    }
+    # A join candidate must retain the exact ordered rows of adjacent tables.
+    $candidates = @{}
+    $participation = @{}
+    $maxLength = 0
+    foreach ($key in $After.Index.Keys) { $maxLength = [Math]::Max($maxLength,$key.Length) }
+    for ($i=0; $i -lt $pending.Count; $i++) {
+        $key = $pending[$i].Key
+        for ($j=$i+1; $j -lt $pending.Count; $j++) {
+            if ($pending[$j].Previous -ne $pending[$j-1].Node) { break }
+            $key += $pending[$j].Key.Substring(1)
+            if ($key.Length -gt $maxLength) { break }
+            if (!$After.Index.ContainsKey($key)) { continue }
+            if (!$candidates.ContainsKey($key)) { $candidates[$key] = @() }
+            $candidates[$key] += ,($i..$j)
+            foreach ($n in $i..$j) { $participation[$n]++ }
+        }
+    }
+    $joined = 0
+    foreach ($key in $candidates.Keys) {
+        if ($used.Contains($key) -or $candidates[$key].Count -ne 1 -or $After.Index[$key].Count -ne 1) { continue }
+        $range = $candidates[$key][0]
+        if (@($range | Where-Object { $participation[$_] -gt 1 }).Count) { continue }
+        $joined += $range.Count
+        $stats.JoinBoundaries += $range.Count - 1
+        [void]$used.Add($key)
+    }
+    $stats.Ambiguous += $participation.Count - $joined
+    $stats.Unresolved = $pending.Count - $participation.Count
+    $stats.TargetUnmatched = $After.Tables.Count - $used.Count
+    return $stats
+}
+
+function Invoke-RevisionIsolation([string]$Original,[string]$Prepared) {
+    if (!$IsWindows) { throw 'Revision isolation requires Windows desktop Word.' }
+    $a = Get-Item -LiteralPath $Original
+    $b = Get-Item -LiteralPath $Prepared
+    if ($a.Extension -ne '.docx' -or $b.Extension -ne '.docx' -or $a.FullName -eq $b.FullName) {
+        throw 'Choose two distinct DOCX files.'
+    }
+    $hashes = Get-FileHash -LiteralPath $a.FullName,$b.FullName
+    $temp = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid()))
+    $copy = Join-Path $temp.FullName 'accepted.docx'
+    try {
+        Copy-Item -LiteralPath $a.FullName -Destination $copy
+        (Get-Item -LiteralPath $copy).IsReadOnly = $false
+        $word = $doc = $links = $null
+        try {
+            $word = New-Object -ComObject Word.Application
+            $word.Visible = $false
+            $word.AutomationSecurity = 3
+            $word.DisplayAlerts = 0
+            $links = $word.Options.UpdateLinksAtOpen
+            $word.Options.UpdateLinksAtOpen = $false
+            $doc = $word.Documents.Open($copy,$false,$false,$false)
+            if (!$doc -or $doc.ReadOnly -or $doc.FullName -ne $copy) { throw 'Word could not edit the disposable copy.' }
+            $doc.AcceptAllRevisions()
+            $residual = $doc.Revisions.Count
+            $doc.Save()
+        } finally {
+            try { if ($doc) { $doc.Close(0) } }
+            finally {
+                if ($word) {
+                    try { if ($null -ne $links) { $word.Options.UpdateLinksAtOpen = $links } }
+                    finally { $word.Quit(0) }
+                }
+            }
+        }
+        $source = Get-TableSnapshot $a.FullName
+        $middle = Get-TableSnapshot $copy
+        $final = Get-TableSnapshot $b.FullName
+        $left = Compare-TableSnapshots $source $middle
+        $right = Compare-TableSnapshots $middle $final
+        foreach ($hash in $hashes) {
+            if ((Get-FileHash -LiteralPath $hash.Path).Hash -ne $hash.Hash) { throw 'An input changed. Discard this run.' }
+        }
+        'Table structure   Original  Accepted  Prepared   Step 1   Step 2'
+        foreach ($key in $source.Counts.Keys) {
+            $x=$source.Counts[$key]; $y=$middle.Counts[$key]; $z=$final.Counts[$key]
+            '{0,-17} {1,8} {2,9} {3,9} {4,8:+0;-0;0} {5,8:+0;-0;0}' -f $key,$x,$y,$z,($y-$x),($z-$y)
+        }
+        ''
+        'Row text matching     Step 1   Step 2'
+        foreach ($key in $left.Keys) { '{0,-20} {1,8} {2,8}' -f $key,$left[$key],$right[$key] }
+        Get-NormalizationTotals $a.FullName $b.FullName
+        'Step 1 = accept revisions in Word. Step 2 = compare with prepared.'
+        if ($residual -or $middle.Counts.RevisionMarkers) {
+            "Review incomplete: residual markers after acceptance. Word reports $residual revisions."
+        }
+        'Both input hashes unchanged.'
+    } finally {
+        Remove-Item -LiteralPath $temp.FullName -Recurse -Force
+    }
+}

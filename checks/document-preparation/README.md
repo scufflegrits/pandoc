@@ -1,14 +1,48 @@
 # Compare an original and a prepared Word document
 
 Use this check to see what changed after document preparation. It runs
-the packaged RoundTrip linter twice and compares the results. It never
-normalizes either document, starts Word, exports Markdown or uploads files.
+the packaged RoundTrip linter twice by default. Only the optional revision
+isolation check starts Word. Neither mode edits the inputs or uploads files.
 
 Use **PowerShell 7.4 or later** on Windows. Start `pwsh` in the repository
 root after pulling the current version. The package includes the executable.
 You do not need a style map, Python, Pandoc or the .NET SDK for this check.
 The script uses the default style and marking settings for both documents.
 It restores any existing RoundTrip environment settings afterward.
+
+## Isolate tracked table changes
+
+For the two SIP paths below, use this command in PowerShell 7.4 or later
+on Windows with desktop Word installed. Use trusted files.
+
+```powershell
+.\scripts\Compare-WordDocuments.ps1 -IsolateRevisions
+```
+
+This mode prints counts only. It does not run lint or the normalizer.
+It opens a temporary copy of the original in a separate Word session,
+disables macros and link updates on open, accepts revisions, saves the
+copy and checks both input hashes. The temporary folder is removed on
+exit. Use `-Original` and `-Prepared` to supply other paths.
+
+- **Step 1** is Accepted minus Original. This includes Word's open and
+  save behavior. **Step 2** is Prepared minus Accepted. It compares
+  existing files and cannot prove which operation caused a change.
+- **WholeMarked** counts top-level tables marked for removal, including
+  tables with every direct row deleted. **NestedMarked** includes tables
+  inside a deleted parent row. **PartialTables** counts surviving tables
+  with deleted direct rows. **RevisionMarkers** counts common body XML
+  revision elements. A residual warning means acceptance was incomplete.
+- **Exact** and **NestedExact** count unique matches of ordered row and
+  cell text after excluding deleted rows and deleted or moved-from text.
+  Nested tables are compared separately. **JoinBoundaries** counts seams
+  where adjacent source tables match one destination table in row order.
+  A repeated header removed during preparation can prevent a match.
+- **Ambiguous** includes repeated, textless and competing matches.
+  **Unresolved** and **NestedUnresolved** are unmatched source tables.
+  **TargetUnmatched** counts destination tables without a confident
+  match. These counts alone cannot establish data loss, visual fidelity,
+  field preservation or image placement.
 
 ## Get just the delta counts
 
@@ -146,6 +180,8 @@ See the [linter guide](../../docs/linter-quick-start.md) and the
 
 ## Developer regression check
 
+Run `pwsh -NoProfile -File checks/document-preparation/Test-RevisionIsolation.ps1`
+for synthetic table matching and, on Windows, desktop Word acceptance.
 Run `pwsh -NoProfile -File checks/document-preparation/Test-PreparationReview.ps1`
 from the repository root. It uses disposable copies of the synthetic pump
 sample. Windows uses the packaged executable. macOS requires a local Debug

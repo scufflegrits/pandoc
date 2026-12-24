@@ -360,8 +360,9 @@ a `title`. Keep using `code` and `severity` to identify an outcome in scripts.
 
 ## Future Word-assisted verification
 
-After Release 1.0, first add actual page numbers and displayed heading
-numbers on Windows. Record locations after repagination on an unannotated
+The [standalone investigation](../../../docs/word-document-preparation.md#p1-word-locations)
+prioritizes displayed heading numbers and pages in Windows Word. This
+feature is planned outside the 1.0 release. Record locations after repagination on an unannotated
 copy before refreshing fields, since comments and updates can move text.
 If a passage cannot be matched reliably, keep its static location and
 explain the uncertainty. Never guess a page number.

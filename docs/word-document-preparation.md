@@ -11,10 +11,12 @@ only after testing those possibilities.
 ## Resume here
 
 **P0.7A–C passed in the Windows lab.** See the [acceptance report](milestones/preparation-p0-7.md).
-Pause before P1. The recommended next step is to run the
-[work PC comparison](../checks/document-preparation/README.md) against both
-SIP versions. Use the reviewed aggregate counts and numbered checklist to
-decide which Word-assisted checks would resolve actual gaps.
+The author ran the [comparison](../checks/document-preparation/README.md)
+at work. [P0.8A](milestones/preparation-p0-8a.md) passed in the lab.
+The [revision isolation command](../checks/document-preparation/README.md#isolate-tracked-table-changes)
+is ready for the SIP pair. **Next development step is P0.8B** for semantic
+caption comparison. [Verified section and page locations](#p1-word-locations)
+remain the first priority for Word-assisted linting.
 
 The two lint summaries are reconciled. The author explicitly selected **all eight**
 preparation operations on a large software installation procedure (SIP).
@@ -235,7 +237,8 @@ The standard linter should run without desktop Word.
 | [P0.7A](#p07a-windows-vm-acceptance) | Passed. Verified the packaged CLI and desktop Word annotations. |
 | [P0.7B](#p07b-work-pc-test-kit) | Passed. Built and tested a repeatable comparison of two existing DOCX files. |
 | [P0.7C](#p07c-work-pc-review-checklist) | Passed. Published the checklist and rehearsed the handoff with synthetic files. |
-| P1 | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |
+| [P0.8](#p08-preservation-and-diagnostics) | In progress. P0.8A passed in the lab. P0.8B is next. |
+| [P1](#p1-word-locations) | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |
 | P2 | Reinspect both SIP versions on the work PC. Separate author corrections, profile gaps, false positives and converter limitations. Attempt export once blockers are resolved, then verify Markdown content and Word reconstruction. |
 | P3 | Integrate proven preparation operations only. Prioritize live figure and table captions, duplicate avoidance and safe continuation joins. Defer automatic cell splitting until loss is demonstrated. |
 
@@ -336,11 +339,58 @@ For a failure, identify the input and code without sharing document text.
 | 4c | Does DOCX201 identify the remaining tracked change? |
 | 4d | Can you locate the DOCX007 break and verify its type and orientation? |
 
-**Pause after the VM rehearsal.** Record the P0.7 results and discuss
-whether to run the P2 comparison at work before building P1. Use any
-remaining gaps in numbering, pagination or revision visibility to decide
-which optional Word checks are worth implementing. Keep actual SIP
-acceptance separate from the lab result.
+## P0.8 Preservation and diagnostics
+
+The work PC comparison found 16 exact live image placement matches,
+six unmatched placements marked for deletion and no unmatched live images.
+This accounts for the image counts. It does not verify placement or visual
+layout. The author reports a long history of unresolved edits. Revision
+acceptance is a plausible explanation for table losses, still to be tested.
+
+Use synthetic failing tests first. Extend the existing comparison command
+so the author can return aggregate counts without reading individual
+findings. Keep text, revision authors, hashes and locations local.
+
+| Step | Question and acceptance evidence |
+| --- | --- |
+| [P0.8A](milestones/preparation-p0-8a.md) | Lab passed. Work PC counts pending. Of 15 fewer top-level tables, the normalizer reports two joins. Explain the other 13 and two fewer nested tables. Compare the original, a disposable revision-acceptance-only copy and the prepared copy. Separate deleted rows, whole tables, merged boundaries and unresolved changes. Match surviving content and retain ambiguous cases. |
+| P0.8B | Next. Only 13 titles matched under the prior comparison. Compare visible text after revision acceptance, separating labels, numbering fields, spacing, punctuation and markings from title wording. Use nearby headings and cell text to distinguish repeated titles. Report renumbering, placeholders, changed wording and ambiguous matches separately. Never silently discard a marking change. |
+| P0.8C | All 14 remaining DOCX006 findings mention fields and bookmarks. Seven mention images and ten mention nested tables. Classify field types and whether bookmark ranges stay inside or cross object boundaries. Require preservation and working reference tests before relaxing any protection. |
+| P0.8D | Explain both DOCX021 label findings using the actual leading characters, whitespace and field boundaries. Check for hidden runs and nonbreaking spaces before recommending a repair. |
+| P0.8E | Reproduce the Next Page break with unspecified orientation. Verify header, footer, numbering and layout preservation before changing DOCX007 behavior. |
+| P0.8F | Reproduce the two new duplicate-caption findings. Test blank spacers and competing captions. A second preparation pass must add no further duplicates. |
+
+Keep the missing REF target open. One paragraph formatting revision remains.
+All 19 merged regions still span two columns. Defer cell splitting until
+a conversion test demonstrates a need. Compare findings by cause and
+distinguish document defects, preparation defects, converter limitations
+and false positives.
+
+## P1 Word locations
+
+**First priority — tell the author exactly where to look.** For example,
+a verified finding could read “Section 4.7.6 · Installation · page 83 ·
+Table 4-12 · row 8, cell 2 · DOCX006”. This is illustrative.
+
+1. Use optional Windows desktop Word on a disposable, unannotated copy.
+   Repaginate without refreshing fields, accepting revisions or saving.
+   Record Word version and markup display settings. Keep the ordinary
+   linter independent of Word.
+2. Match the affected range using bookmarks, heading path, nearby text
+   and table coordinates. Read the displayed heading label and title
+   separately from Word's layout section index. Never apply a global
+   numbering offset.
+3. Report the page containing the actual issue, including a later row
+   in a multipage table. Give a range for spanning findings. Distinguish
+   displayed page labels from physical page positions when numbering
+   restarts. Keep inferred values separate from Word-verified values.
+4. Carry locations into HTML, JSON, console and annotated comments. If
+   Word is unavailable or a match is ambiguous, retain the heading,
+   excerpt and coordinates and explicitly mark the page unverified.
+5. Test repeated headings, an unnumbered preface, appendix labels, Roman
+   front matter, restarted page numbering, multipage tables and a
+   formatting-only revision against desktop Word. Verify the original
+   hash and keep location details out of shareable counts.
 
 ## Compare three approaches
 
