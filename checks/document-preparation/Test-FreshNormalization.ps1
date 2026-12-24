@@ -48,6 +48,10 @@ try {
     $result=& "$root/scripts/Compare-WordDocuments.ps1" -Original $src -NormalizeFresh | Out-String
     $result
     $fresh=Get-ChildItem $dir -Directory -Filter 'review-*'
+    $reviewFile=Join-Path $fresh.FullName 'comparison.txt'
+    if (!$result.TrimEnd().EndsWith("Review file: $reviewFile")) {throw 'Missing final absolute review path'}
+    $saved=Get-Content -LiteralPath $reviewFile -Raw
+    if ($saved -notmatch 'Lint pass 2' -or $saved.Contains($fresh.FullName)) {throw 'Incomplete report or private path in report'}
     $note=Get-Content "$($fresh.FullName)/prepared.docx.normalization.json" -Raw | ConvertFrom-Json
     if ($note.tableCaptionsAdded -ne 0) { throw 'Duplicated caption across a Body Text spacer' }
     if ($result -notmatch 'Repeat structural check: stable' -or $result -notmatch 'Lint pass 1' -or $result -notmatch 'Lint pass 2') {throw 'Missing repeat and lint verification'}

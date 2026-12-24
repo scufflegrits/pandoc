@@ -35,7 +35,8 @@ Leave earlier runs in place for comparison. The directory contains
   **Original** means pass 1 and **Prepared** means pass 2.
 
 Keep all files on the authorized PC. A failed run may contain partial results.
-A complete comparison ends with lint totals for both passes. The historical
+After both lint totals, the console prints **Review file** and the full
+path to the completed `comparison.txt`. This path stays out of the report. The historical
 SIP totals provide context only. Other documents have their own baselines.
 
 Operation 5 requires **Caption - Figure**. New eligible body captions use

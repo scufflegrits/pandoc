@@ -63,6 +63,7 @@ if ($IsolateRevisions) {
         )
         $lines | Add-Content -LiteralPath $log
         $lines
+        "Review file: $log"
     } else { Invoke-RevisionIsolation $Original $Prepared }
     return
 }

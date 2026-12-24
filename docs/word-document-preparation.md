@@ -21,7 +21,10 @@ The first fresh SIP run verified one join, zero saved revisions and all
 2,770 post-acceptance rows. All 55 classified cell changes involved paragraph
 counts. Two earlier captions were detected. One table per side remained
 unmatched. [P0.8B.12–15](milestones/preparation-p0-8b15.md) adds a second
-pass and lint comparison. **Next check is a two-pass work PC run.**
+pass and lint comparison. The two-pass work PC run returned 20 errors,
+74 warnings and 5 informational findings on both passes. **Next check is
+to explain the field differences between passes** and the unmatched
+candidate differences before declaring repeatability.
 P0.8C follows for protected objects.
 [Verified section and page locations](#p1-word-locations)
 remain the first priority for Word-assisted linting.
@@ -244,7 +247,7 @@ The standard linter should run without desktop Word.
 | [P0.7A](#p07a-windows-vm-acceptance) | Passed. Verified the packaged CLI and desktop Word annotations. |
 | [P0.7B](#p07b-work-pc-test-kit) | Passed. Built and tested a repeatable comparison of two existing DOCX files. |
 | [P0.7C](#p07c-work-pc-review-checklist) | Passed. Published the checklist and rehearsed the handoff with synthetic files. |
-| [P0.8](#p08-preservation-and-diagnostics) | In progress. Fresh work PC verification pending before P0.8C. |
+| [P0.8](#p08-preservation-and-diagnostics) | In progress. Two-pass results received. Field and unmatched table differences remain open. |
 | [P1](#p1-word-locations) | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |
 | P2 | Reinspect both SIP versions on the work PC. Separate author corrections, profile gaps, false positives and converter limitations. Attempt export once blockers are resolved, then verify Markdown content and Word reconstruction. |
 | P3 | Integrate proven preparation operations only. Prioritize live figure and table captions, duplicate avoidance and safe continuation joins. Defer automatic cell splitting until loss is demonstrated. |
@@ -375,7 +378,7 @@ findings. Keep text, revision authors, hashes and locations local.
 | [P0.8B.12](milestones/preparation-p0-8b15.md) | Classify inserted and removed blank paragraphs and formatting. |
 | [P0.8B.13](milestones/preparation-p0-8b15.md) | Compare the two unmatched candidates directly without assuming identity. |
 | [P0.8B.14](milestones/preparation-p0-8b15.md) | Preserve existing captions across a safe blank paragraph. |
-| [P0.8B.15](milestones/preparation-p0-8b15.md) | Normalize twice and lint both copies. SIP results pending. |
+| [P0.8B.15](milestones/preparation-p0-8b15.md) | Normalize twice and lint both copies. SIP totals matched. Field differences remain open. |
 | P0.8C | Next. All 14 remaining DOCX006 findings mention fields and bookmarks. Seven mention images and ten mention nested tables. Classify field types and whether bookmark ranges stay inside or cross object boundaries. Require preservation and working reference tests before relaxing any protection. |
 | P0.8D | Explain both DOCX021 label findings using the actual leading characters, whitespace and field boundaries. Check for hidden runs and nonbreaking spaces before recommending a repair. |
 | P0.8E | Reproduce the Next Page break with unspecified orientation. Verify header, footer, numbering and layout preservation before changing DOCX007 behavior. |
