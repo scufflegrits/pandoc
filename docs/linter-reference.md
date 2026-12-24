@@ -129,9 +129,9 @@ A protected object can contain fields, bookmarks, hyperlinks or review markup th
 
 **Unsupported section layout** · Template configuration · Template maintainer
 
-The pattern of internal section breaks does not match the supported layout.
+Export supports no interior breaks or two bounding one landscape section. Appendix boundaries are handled separately.
 
-**What to do** — Check the appendix title mapping and review the indicated break and landscape sections.
+**What to do** — Show formatting marks near the heading in Word. Check the break type, page size and appendix title mapping before changing layout.
 
 **Conversion** — Resolve before conversion. No automatic correction.
 

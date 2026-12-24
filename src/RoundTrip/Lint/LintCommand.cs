@@ -19,6 +19,8 @@ record LintCount(string Severity, string Code, int Count, string Title);
 record LintReport(string Document, List<Finding> Findings)
 {
     public bool ProfileLoaded { get; set; }
+    public int LandscapeSections { get; set; }
+    internal string LayoutSummary => $"Landscape sections: {LandscapeSections} (explicit settings across the document, page count requires Word).";
     public int MappingCount { get; set; }
     public int Errors => Findings.Count(f=>f.Severity=="Error");
     public int Warnings => Findings.Count(f=>f.Severity=="Warning");
@@ -63,9 +65,11 @@ static class LintCommand
                 var lint=new SourceLint(main,report.Findings);
                 lint.Scan();
                 report.ProfileLoaded=lint.ProfileLoaded;
+                report.LandscapeSections=lint.LandscapeSections;
                 report.MappingCount=lint.MappingCount;
             }
             Console.WriteLine(report.Document+" - "+report.Summary.Replace(" • ", " | "));
+            Console.WriteLine(report.LayoutSummary);
             if(report.ProfileLoaded)
                 Console.WriteLine($"Style profile loaded. Mapping count = {report.MappingCount}");
             Console.WriteLine("Heading numbers are inferred. Locate findings by title and excerpt.");

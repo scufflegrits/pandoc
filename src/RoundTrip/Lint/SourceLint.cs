@@ -35,12 +35,17 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
     void Warn(string code,string issue,string fix)=>Add("Warning",code,issue,fix);
 
     public bool ProfileLoaded { get; private set; }
+    public int LandscapeSections { get; private set; }
     public int MappingCount { get; private set; }
 
     public void Scan()
     {
         var body=main.Document.Body??throw new InvalidDataException("Missing Word body");
         var blocks=body.ChildElements.ToArray();
+        // Count current main-story layouts, including front matter and the final
+        // section. Ignore old settings in revision history and nested content.
+        var layouts=blocks.Select(b=>b is Paragraph p ? p.ParagraphProperties?.SectionProperties : b as SectionProperties).ToArray();
+        LandscapeSections=layouts.Count(s=>s?.GetFirstChild<PageSize>()?.Orient?.Value==PageOrientationValues.Landscape);
         foreach(var s in main.StyleDefinitionsPart?.Styles?.Elements<Style>()??[])
             if(s.StyleId?.Value is {} id) styles[id]=s;
         if(styles.Count==0) Error("DOCX001","Missing style definitions.","Apply the source template and save a new DOCX.");
@@ -139,19 +144,34 @@ sealed partial class SourceLint(MainDocumentPart main,List<Finding> findings)
         }
         FinishHeading();
         if(sections.Count!=0 && (sections.Count!=2 ||
-            blocks[sections[1]].GetFirstChild<ParagraphProperties>()?.SectionProperties?.GetFirstChild<PageSize>()?.Orient?.Value!=PageOrientationValues.Landscape))
+            layouts[sections[1]]?.GetFirstChild<PageSize>()?.Orient?.Value!=PageOrientationValues.Landscape))
         {
-            foreach(int i in sections)
+            for(int n=0;n<sections.Count;n++)
             {
+                int i=sections[n];
                 block=i+1;
                 section=paths[block];
-                location="Section break at block "+block;
                 excerpt=Visible(blocks[i]);
-                var size=((Paragraph)blocks[i]).ParagraphProperties!.SectionProperties!.GetFirstChild<PageSize>();
-                var orientation=size?.Orient?.InnerText??"unspecified";
-                var following=blocks.Skip(i+1).FirstOrDefault(b=>b is not BookmarkEnd);
+                location=$"Interior break {n+1} of {sections.Count} (block {block})";
+                var size=layouts[i]!.GetFirstChild<PageSize>();
+                string geometry=size?.Orient?.InnerText??"orientation unspecified";
+                if(size?.Width?.Value is uint w && size.Height?.Value is uint h)
+                    geometry+=FormattableString.Invariant($" ({w/1440.0:0.###} x {h/1440.0:0.###} in)");
+                // The start type belongs to the next section, whose settings
+                // may be stored on an appendix boundary or the body itself.
+                int end=Array.FindIndex(layouts,i+1,s=>s!=null);
+                string type=(end<0 ? null : layouts[end]?.GetFirstChild<SectionType>()?.Val?.InnerText) switch {
+                    null or "nextPage"=>"Next Page", "continuous"=>"Continuous",
+                    "evenPage"=>"Even Page", "oddPage"=>"Odd Page", "nextColumn"=>"Next Column",
+                    _=>"unknown type"
+                };
+                int next=Array.FindIndex(blocks,i+1,b=>b is not BookmarkEnd);
+                var following=next<0 ? null : blocks[next];
                 var style=following is Paragraph after ? Role(after) : following?.LocalName??"end";
-                Error("DOCX007",$"Unsupported section layout. Interior breaks {sections.Count}, orientation {orientation}, following style {style}.","Check the SupplementTitle mapping in styles.json for breaks before appendix titles. The template supports zero or one interior landscape section.");
+                string heading=following is Paragraph title && paths.TryGetValue(next+1,out var nextPath)
+                    && nextPath!=section ? $" Next heading — {Clip(Visible(title))}." : "";
+                Error("DOCX007",$"Unsupported section layout. Interior breaks {sections.Count}. {type} break after a section with {geometry}. Following style {style}.{heading}",
+                    "In Word, turn on Home → Show/Hide ¶ near the indicated heading. Check the appendix title mapping before changing breaks. Export supports zero or one interior landscape section bounded by two breaks.");
             }
         }
         if(!hasChapter) findings.Add(new("Error","DOCX008","Document",0,"Document-wide","","No chapter heading found.","Apply Heading 1 to at least one main chapter."));

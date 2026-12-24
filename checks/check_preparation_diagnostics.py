@@ -109,12 +109,21 @@ def fixture(name, path):
             before.addprevious(caption(4, 2, "[caption needed]"))
         if name != "orphan":
             before.addprevious(deepcopy(table))
-    elif name in ("portrait", "landscape", "appendix-break"):
+    elif name in ("portrait", "landscape", "continuous", "appendix-break", "supported"):
         # Before SupplementTitle the break is an appendix boundary, not an interior break.
         boundary = target if name == "appendix-break" else body[15]
         orientation = "landscape" if name == "landscape" else "portrait"
         sect = E.SubElement(boundary.find(W+"pPr"), W+"sectPr")
-        E.SubElement(sect, W+"type", {W+"val": "nextPage"})
+        # The following section determines how it starts, even when its
+        # properties are stored at the very end of the document.
+        E.SubElement(sect, W+"type", {W+"val": "oddPage"})
+        if name == "continuous":
+            E.SubElement(body[-1], W+"type", {W+"val": "continuous"})
+        if name in ("supported", "appendix-break"):
+            E.SubElement(body[-1], W+"pgSz", {W+"orient": "landscape"})
+        if name == "supported":
+            middle = E.SubElement(body[17].find(W+"pPr"), W+"sectPr")
+            E.SubElement(middle, W+"pgSz", {W+"orient": "landscape"})
         width, height = ("12240", "15840") if orientation == "portrait" else ("15840", "12240")
         E.SubElement(sect, W+"pgSz", {W+"w": width, W+"h": height, W+"orient": orientation})
     elif name == "missing-target":
@@ -167,8 +176,10 @@ CASES = {
     "orphan": ("DOCX025", ("heading",)),
     "missing-target": ("DOCX035", ("rt_missing",)),
     "appendix-break": ("", ()),
-    "portrait": ("DOCX007", ("portrait", "next page")),
-    "landscape": ("DOCX007", ("landscape", "next page")),
+    "supported": ("", ()),
+    "continuous": ("DOCX007", ("continuous", "maintenance")),
+    "portrait": ("DOCX007", ("portrait", "next page", "8.5 x 11 in", "maintenance")),
+    "landscape": ("DOCX007", ("landscape", "next page", "11 x 8.5 in", "maintenance")),
     "pPrChange": ("DOCX201", ("paragraph formatting",)),
     "rPrChange": ("DOCX201", ("character formatting",)),
     "offset": ("DOCX201", ()),
@@ -194,6 +205,10 @@ def check(cli, folder, name):
         expected.append("DOCX107")
     actual = [f["code"] for f in findings]
     require(sorted(actual) == sorted(expected), f"{name}: unexpected diagnostics {actual}")
+    expected_count = {"landscape": 1, "supported": 2, "appendix-break": 1}.get(name, 0)
+    require(report.get("landscapeSections") == expected_count, name+" wrong landscape section count")
+    for output in (result.stdout, (folder/"issues.html").read_text(encoding="utf8")):
+        require(f"Landscape sections: {expected_count}" in output, name+" missing layout summary")
     if not code:
         return []
     finding = next(f for f in findings if f["code"] == code)
@@ -215,10 +230,13 @@ def check(cli, folder, name):
                 p = anchor.findall(W+"tr")[1].findall(W+"tc")[1].findall(W+"p")[2]
                 require(any(r.get(W+"id") in ids for r in p.iter(W+"commentReference")),
                         "DOCX006 must annotate the caption rather than the first cell")
-    if code in CAPTION_CODES:
+    if code == "DOCX007":
+        require(finding["block"] == 16 and "Safety checks" in finding["section"], name+" wrong boundary")
+        require("odd page" not in finding["issue"].lower(), name+" used previous section start")
+    if code in CAPTION_CODES or code == "DOCX007":
         comment = next(text(c) for c in notes if code in text(c))
         for output in (finding["issue"], result.stdout, (folder/"issues.html").read_text(encoding="utf8"), comment):
-            require(all(term in output.lower() for term in evidence), name+" missing caption evidence")
+            require(all(term in output.lower() for term in evidence), name+" missing diagnostic evidence")
     if code in ("DOCX006", "DOCX301"):
         require("Spare parts" in finding["location"], name+" missing stored table caption")
         outputs = [result.stdout, (folder/"issues.html").read_text(encoding="utf8")]

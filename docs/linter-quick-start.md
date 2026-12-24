@@ -89,6 +89,14 @@ at different severities. The table counts the entire document, even when
 searching. The console prints this breakdown last. For JSON, see
 [Get counts from an existing report](../checks/document-review/README.md#get-counts-from-an-existing-report).
 
+## Find a section break
+
+For DOCX007, open the annotated copy and turn on **Home → Show/Hide ¶**.
+Use the heading and excerpt to find the break. The size and orientation
+describe the section ending there. The landscape count is for sections
+across the document. Check page counts in Word. See the
+[section guide](../src/RoundTrip/Lint/README.md#bookmark-and-section-errors).
+
 ## Check a flagged caption
 
 For DOCX021, press Alt+F9 in Windows Word to compare the fields with the

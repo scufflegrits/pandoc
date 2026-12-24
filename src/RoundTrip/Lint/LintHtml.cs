@@ -35,7 +35,7 @@ p{margin:7px 0}h1,article,summary{overflow-wrap:anywhere}strong{color:#166056}
 </style>
 <main><header><small>ROUNDTRIP / WORD SOURCE REVIEW</small>
 """);
-        html.Append($"<h1>{H(report.Document)}</h1><p>{H(report.Summary)}</p></header>");
+        html.Append($"<h1>{H(report.Document)}</h1><p>{H(report.Summary)}</p><p>{H(report.LayoutSummary)}</p></header>");
         if(report.Findings.Count > 0)
         {
             html.Append("<table><caption>Findings by code · Entire document</caption><thead><tr><th>Severity</th><th>Code</th><th>Count</th><th>Finding</th></tr></thead><tbody>");

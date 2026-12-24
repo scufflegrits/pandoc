@@ -257,13 +257,29 @@ in Word and make a fresh export if the source needs to change.
 bookmark error, inspect the range in Word and check any links or fields
 that use it. Avoid deleting bookmarks just to clear the report.
 
-**DOCX007** reports the number of interior breaks, the orientation stored
-on the break and the style that follows. An unspecified orientation means
-the file omitted the attribute. Word stores section settings at the end of
-the section they describe. RoundTrip supports one interior landscape section
-bounded by two breaks. Breaks immediately before recognized appendix titles
-are handled separately. Check the appendix style mapping and the layout in
-Word before changing any breaks.
+**DOCX007** flags an unsupported pattern of interior breaks. Even one
+portrait break can trigger it. Export supports no interior breaks or two
+bounding one landscape section. Recognized appendix boundaries are separate.
+
+1. Find the heading and excerpt in Word or open the annotated copy. A
+   block number is an internal position in the file. Use the heading
+   title when Word's numbering differs from the report.
+2. Turn on **Home → Show/Hide ¶**. Look for the indicated break, such as
+   Next Page or Continuous. The report gives the break's position among
+   interior breaks, the following style and the next heading when adjacent.
+3. Compare the orientation and paper dimensions in inches with the
+   section ending at the break. Word stores its settings at the end of
+   that section. The following section determines how it starts. An omitted
+   start type defaults to Next Page. Missing orientation is shown as
+   unspecified and dimensions appear only when both are stored.
+4. Check the appendix title mapping before moving or deleting a break.
+   Changing breaks can alter headers, footers and page numbering.
+
+**Landscape sections** counts explicit landscape settings in the main
+document, including front matter, appendices and the final section.
+The console and HTML show the count even on a clean report. JSON uses
+`landscapeSections`. One section can span many pages. Use Word to check
+the actual pages.
 
 ## Offline report help
 
