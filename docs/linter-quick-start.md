@@ -6,6 +6,9 @@ Run these PowerShell commands from the repository root. The included
 `tools\windows\RoundTrip.exe` reads a local DOCX without starting Word.
 You can run lint without installing Pandoc, Python or the .NET SDK.
 
+To compare an original document with a separately prepared copy, use the
+[one-command preparation review](../checks/document-preparation/README.md).
+
 ## Create a Word copy with comments
 
 Try the included sample first. This creates a fresh folder under your

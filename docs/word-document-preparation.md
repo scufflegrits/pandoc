@@ -1,6 +1,6 @@
 # Preparing a Word document before Markdown conversion
 
-**Standalone investigation · 23 December 2026 · Outside the release roadmap**
+**Standalone investigation · 24 December 2026 · Outside the release roadmap**
 
 Can we make a large, heavily edited Word document easier to convert without
 asking the author to correct thousands of individual findings? Start by
@@ -10,14 +10,16 @@ only after testing those possibilities.
 
 ## Resume here
 
-**Next up — P0.7.** [P0.6](milestones/preparation-p0-6.md) adds document
-statistics and a searchable table inventory. Next, check all diagnostic
-outputs together on Windows using the packaged CLI and desktop Word.
+**P0.7A–C passed in the Windows lab.** See the [acceptance report](milestones/preparation-p0-7.md).
+Pause before P1. The recommended next step is to run the
+[work PC comparison](../checks/document-preparation/README.md) against both
+SIP versions. Use the reviewed aggregate counts and numbered checklist to
+decide which Word-assisted checks would resolve actual gaps.
+
 The two lint summaries are reconciled. The author explicitly selected **all eight**
 preparation operations on a large software installation procedure (SIP).
 Markdown export of the prepared copy has not been attempted. Neither content
-preservation nor repeatability has been verified. No further manual review
-is required to begin P0.7.
+preservation nor repeatability has been verified.
 
 ## Results reported by the author
 
@@ -230,7 +232,9 @@ The standard linter should run without desktop Word.
 | [P0.4](milestones/preparation-p0-4.md) | Complete. DOCX007 explains break type, geometry and heading context. Reports count explicit landscape sections separately from rendered pages. |
 | [P0.5](milestones/preparation-p0-5.md) | Complete. DOCX201 identifies insertions, deletions, both ends of moves and paragraph or character formatting revisions at the affected location. |
 | [P0.6](milestones/preparation-p0-6.md) | Complete. Document statistics and searchable table inventory include stored captions, inferred heading paths, merge geometry, nested tables and image counts. |
-| P0.7 | Verify the packaged CLI on Windows. Compare HTML, JSON, console and annotated locations. Verify unchanged inputs, controls and exit codes. |
+| [P0.7A](#p07a-windows-vm-acceptance) | Passed. Verified the packaged CLI and desktop Word annotations. |
+| [P0.7B](#p07b-work-pc-test-kit) | Passed. Built and tested a repeatable comparison of two existing DOCX files. |
+| [P0.7C](#p07c-work-pc-review-checklist) | Passed. Published the checklist and rehearsed the handoff with synthetic files. |
 | P1 | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |
 | P2 | Reinspect both SIP versions on the work PC. Separate author corrections, profile gaps, false positives and converter limitations. Attempt export once blockers are resolved, then verify Markdown content and Word reconstruction. |
 | P3 | Integrate proven preparation operations only. Prioritize live figure and table captions, duplicate avoidance and safe continuation joins. Defer automatic cell splitting until loss is demonstrated. |
@@ -239,6 +243,104 @@ If attribution remains unclear, compare fresh copies with no operations,
 then 1–2, 1–3, 1–3 plus 6, 1–6 and finally 1–8. Defer automating this
 matrix until the diagnostics can explain the changes. Record operations,
 tool versions, counts, skips, elapsed time per operation and total time.
+
+## P0.7 acceptance and work PC handoff
+
+The developer verifies the package and builds the kit on synthetic data.
+The author runs it later on the work PC. Keep both SIP documents, all
+derived files and raw logs on that PC. The kit compares existing files.
+It must never run normalization, accept revisions or save changes to either input.
+
+### P0.7A Windows VM acceptance
+
+1. Verify the repository package checksums and run `tools\windows\RoundTrip.exe`
+   independently of the development environment. Record the commit, package
+   hash and Windows and Word versions.
+2. Run the strict preparation controls and table inventory checks against
+   the executable. Start from the P0.6 baseline of 32 controls and five
+   inventory cases. Include clean, warning-only and blocked documents.
+3. Compare console, HTML and JSON totals by severity and code, statistics
+   and inventory entries. Exercise both HTML searches and severity filters.
+   Open annotated copies read-only in desktop Word. Check that error and
+   warning comments identify the intended paragraphs and cells. Allow
+   grouped comments and informational findings without annotations.
+4. Verify unchanged source hashes, exit codes and supported single-file
+   and split conversion regressions. Record failures and skipped checks.
+   Keep required failures open until a repeat run passes.
+
+### P0.7B Work PC test kit
+
+The [work PC kit](../checks/document-preparation/README.md) contains the
+runner, summary viewer, shared report checks and synthetic regression
+test. It uses the same executable as the [single-document review](../checks/document-review/README.md).
+The [template acceptance runner](../checks/work-pc/work-pc-test-plan.md)
+remains separate.
+
+Run this from PowerShell 7.4 or later at the repository root.
+The first path is the untouched original. The second is the copy already
+prepared using operations 1–8. No style map is required for the baseline.
+
+```powershell
+.\checks\document-preparation\Invoke-PreparationReview.ps1 `
+    -Original C:\tmp\test01\sip.docx `
+    -Prepared C:\tmp\test01\sip-normalize01.docx
+```
+
+- Create a fresh timestamped run folder outside Git with separate original
+  and prepared outputs. Preserve prior runs and print the new folder path.
+- For each input save HTML, JSON, an annotated Word copy, console output,
+  SHA-256 before and after, document statistics and table inventory.
+  Log the tool version or hash, options, elapsed time and exit status.
+- Continue after lint exit 1 so both documents receive reports even when
+  conversion is blocked. Treat exit 2, missing or invalid reports and
+  changed input hashes as incomplete runs. Never substitute zero for
+  unavailable counts.
+- Compare totals by severity and code, tables, nested tables, images,
+  merged regions, section breaks, landscape sections and tracked edits.
+  Distinguish findings from affected objects. Mark unavailable metrics
+  explicitly. DOCX007 counts only flagged breaks and DOCX201 counts
+  affected locations. Neither gives a complete Word object count.
+- Generate a concise aggregate summary for manual review before sharing.
+  Exclude paths, filenames, hashes, headings, captions, excerpts, reviewer
+  details and raw logs. Never upload results automatically.
+
+Use the earlier author-reported totals to test subtraction. Fresh runs
+may differ. A lower finding count alone cannot prove content preservation.
+
+| Severity | Original | Prepared | Prepared minus original |
+| --- | ---: | ---: | ---: |
+| Errors | 1,733 | 22 | −1,711 |
+| Warnings | 10,312 | 77 | −10,235 |
+| Informational | 1 | 5 | +4 |
+| Total | 12,046 | 104 | −11,942 |
+
+On the VM, run the same pair twice, verify independent outputs and unchanged
+inputs, then exercise incomplete runs and redisplay a saved summary.
+
+### P0.7C Work PC review checklist
+
+See the [kit checklist](../checks/document-preparation/README.md#4-reply-using-the-checklist). Answer by ID, for example
+`1a yes, 1b pass, 2a no`. Use N/A when the relevant finding is absent.
+For a failure, identify the input and code without sharing document text.
+
+| ID | Question |
+| --- | --- |
+| 1a | Did the script finish and produce both sets of reports and the comparison? |
+| 1b | Did both input hashes remain unchanged? |
+| 2a | Do sampled captions match the List of Tables in Word? |
+| 2b | Do the reported subsections match the actual heading locations? |
+| 3a | Are merged-region counts correct in the sampled tables? |
+| 3b | Do the reported spans match the columns each merge covers? |
+| 4a | Does DOCX021 explain the caption problem when compared with Alt+F9? |
+| 4b | Does DOCX006 identify the embedded image or conflicting content and its location? |
+| 4c | Does DOCX201 identify the remaining tracked change? |
+| 4d | Can you locate the DOCX007 break and verify its type and orientation? |
+
+**Pause after the VM rehearsal.** Record the P0.7 results and discuss
+whether to run the P2 comparison at work before building P1. Use any
+remaining gaps in numbering, pagination or revision visibility to decide
+which optional Word checks are worth implementing. Keep actual SIP
+acceptance separate from the lab result.
 
 ## Compare three approaches
 
