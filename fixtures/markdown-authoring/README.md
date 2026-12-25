@@ -11,6 +11,25 @@ a complete body for readability. It is independent of the modular
 `document.md` outline. The profile name is illustrative. The list switches
 stand in for Word-generated lists. The fixture needs no corporate files.
 
+## Preview in VS Code
+
+Open [the procedure](software-installation-procedure.md) in VS Code. Use
+**Markdown: Open Preview to the Side** from the Command Palette, or press
+**⌘K**, then **V** on macOS or **Ctrl+K**, then **V** on Windows.
+Use the built-in preview as the baseline without Markdown rendering extensions.
+
+1. Check that both setup screens load and that the captions are readable.
+2. Check the six-column hardware table, nested steps and PowerShell block.
+3. Check emphasis, color, highlighting and emoji labels. Record anything
+   missing or distracting, including visible notice fences or caption IDs.
+4. Confirm page-break and landscape comments are visible only in source.
+5. Check whether internal links navigate as intended. Record unresolved
+   RoundTrip references separately from broken local image paths.
+
+Record the OS, VS Code version and results by number. Use desktop Word
+for pagination, logo placement, generated lists and live references.
+A browser-style preview cannot verify those features.
+
 ## Current capabilities
 
 Baseline measured on macOS with the Debug CLI at `7d373f7`, .NET 10 and

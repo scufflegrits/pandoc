@@ -60,6 +60,11 @@ Before adding a transformation, review
   exports demonstrate a repeatable need. Export filters remain proposed.
 - Write a failing regression test first and verify the round trip.
 
+Use the built-in VS Code Markdown preview as the default renderer on macOS
+and Windows. Follow the [preview checklist](fixtures/markdown-authoring/README.md#preview-in-vs-code)
+for author-facing Markdown changes. Record extension dependencies and
+preview limitations separately from converter and Word results.
+
 ## Develop and verify
 
 - For a behavior change, write a test first, confirm it fails for the intended

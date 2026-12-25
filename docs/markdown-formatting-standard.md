@@ -5,6 +5,11 @@ This is the target for Markdown-first authoring. See the
 existing export. The [installation procedure](../fixtures/markdown-authoring/software-installation-procedure.md)
 is a proposed source document and a regression fixture.
 
+Use the [built-in VS Code preview](../fixtures/markdown-authoring/README.md#preview-in-vs-code)
+as the default reading view on macOS and Windows. Keep instructions readable
+without extensions. Use source view to inspect directives and Windows desktop
+Word to verify the generated document.
+
 ## Structure and metadata
 
 Use UTF-8. Use the existing snake_case frontmatter keys from the
