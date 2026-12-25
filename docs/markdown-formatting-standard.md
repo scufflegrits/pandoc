@@ -23,7 +23,8 @@ See [contents and lists](#contents-and-lists) for the Markdown preview.
 Use one H1 per chapter. Nest headings one level at a time. Put procedure
 steps in a [step table](#step-tables). Write rectangular pipe tables with
 single spaces and no padding to align columns. Attach images as standalone
-paragraphs. Add a [caption](#captions) to every table and figure. Link with
+paragraphs. Add a [caption](#captions) to every table and figure. Name the
+target of every [reference](#references). Link with
 `[Table](#tbl-hardware)`, `[Figure](#fig-install)` or
 `[Section](#verification)`. Use the
 [existing appendix markers](markdown-specification.md#appendices) for
@@ -87,6 +88,20 @@ Every authored table and figure needs a caption, including step tables.
 The separate revision history is exempt because the template places it as
 front matter. Keep `<!-- no caption -->` markers in existing exports.
 
+### References
+
+Follow each reference with a colon and the exact title of its target. A bare
+"Figure" does not tell a preview reader which figure to look for.
+
+```markdown
+Choose **Local installation** as shown in [Figure](#fig-install): Installation options.
+```
+
+The preview shows "Figure: Installation options". Word adds the live number,
+as in "Figure 2-1: Installation options". Keep the title outside the brackets,
+because import replaces the link text with the number. The title is ordinary
+text, so update it when the caption or heading changes.
+
 ### Step tables
 
 Number process steps in a table with the headings Step and Procedure.
@@ -105,7 +120,7 @@ Table: Package installation steps
 ```
 
 Keep fenced commands and images outside the table and refer to them from
-the step. Step numbers are typed text, so check them after moving a step.
+the step. Put a command directly below the table, before any figure. Step numbers are typed text, so check them after moving a step.
 
 ## Layout directives
 

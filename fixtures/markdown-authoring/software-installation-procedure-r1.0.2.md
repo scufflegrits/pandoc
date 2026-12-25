@@ -73,7 +73,7 @@ Table: Preparation steps
 | --- | --- |
 | 1 | Record the current release and the workstation name. |
 | 2 | Collect the installation package.<br>- Use the **approved** package for your site.<br>- Retain the *previous* package until verification is complete. |
-| 3 | Compare the workstation with the requirements in [Table](#tbl-hardware). |
+| 3 | Compare the workstation with the requirements in [Table](#tbl-hardware): Hardware requirements. |
 
 ### Site selection
 
@@ -104,7 +104,7 @@ Table: Package installation steps
 | Step | Procedure |
 | --- | --- |
 | 1 | Open the training package. |
-| 2 | Choose **Local installation** as shown in [Figure](#fig-install). |
+| 2 | Choose **Local installation** as shown in [Figure](#fig-install): Installation options. |
 | 3 | Leave the destination set to `C:\Training\Relay`. |
 | 4 | Use <u>Next</u> to continue. |
 
@@ -123,20 +123,20 @@ Table: Relay configuration steps
 | Step | Procedure |
 | --- | --- |
 | 1 | Select Site A for this exercise. |
-| 2 | Match the settings in [Figure](#fig-config). |
+| 2 | Match the settings in [Figure](#fig-config): Site A configuration. |
 | 3 | <span style="color:#FF0000">Replace the temporary site code.</span> |
 | 4 | Choose **Save**. |
-| 5 | After setup closes, run the command below to confirm the installed version before continuing to [Section](#verification). |
-
-![Site A selected with USB input and local storage](images/configuration-screen.png)
-
-Figure: Site A configuration {#fig-config}
+| 5 | After setup closes, run the command below to confirm the installed version before continuing to [Section](#verification): Verification. |
 
 💻 **Command**
 
 ```powershell
 Get-Content -LiteralPath 'C:\Training\Relay\version.txt'
 ```
+
+![Site A selected with USB input and local storage](images/configuration-screen.png)
+
+Figure: Site A configuration {#fig-config}
 
 <!-- page-break -->
 
@@ -146,7 +146,7 @@ Table: Verification steps
 
 | Step | Procedure |
 | --- | --- |
-| 1 | Compare the status panel with [Table](#tbl-checks). |
+| 1 | Compare the status panel with [Table](#tbl-checks): Service checks. |
 | 2 | Record the results on the training worksheet. |
 | 3 | If a check still fails, follow Appendix A. Otherwise, record the completion time and return the workstation to the instructor. |
 

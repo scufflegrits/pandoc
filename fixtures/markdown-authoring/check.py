@@ -29,6 +29,7 @@ require(not re.search(r'^\s*:::', prose, re.M), "Visible notice fences in VS Cod
 for label in ('⚠️ **Warning**', '🟠 **Caution**', '📝 **Note**', '💡 **Tip**', '💻 **Command**'):
     require(prose.count('\n\n'+label) == 1, label)
 require('💻 **Command**\n\n```powershell' in prose, "Keep the label outside the command")
+require(re.search(r'\| 5 \| .*run the command below.*\|\n\n💻 \*\*Command\*\*', prose), "Command directly below its step table")
 # The navigation lists are typed by hand. Compare them with the body so they cannot drift.
 require(prose.count('<!-- toc:start -->') == prose.count('<!-- toc:end -->') == 1, "One contents block")
 before, rest = prose.split('<!-- toc:start -->\n')
@@ -77,6 +78,11 @@ require(targets == [('Table','tbl-hardware'), ('Figure','fig-install'), ('Figure
                     ('Table','tbl-checks')], "Caption order")
 refs = re.findall(r'\[(Table|Figure|Section)\]\(#([\w-]+)\)', prose)
 require(sorted(refs) == sorted(targets + [('Section','verification')]), "Reference targets")
+# A bare "Figure" tells a preview reader nothing, so each reference repeats its target's title.
+names = {key: title for title, key in re.findall(r'^(?:Table|Figure): (.*?) \{#([\w-]+)\}$', prose, re.M)}
+names['verification'] = 'Verification'
+for kind, key in refs:
+    require(f'[{kind}](#{key}): {names[key]}' in prose, f"Name the target after [{kind}](#{key})")
 require('\n# Verification\n' in prose and '{appendix-title=A}' in prose and
         '{appendix=A}' in prose, "Heading targets")
 require(re.findall(r'!\[.*?\]\((.*?)\)', prose) ==
