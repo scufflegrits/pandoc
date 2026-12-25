@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
 cli = ["dotnet", str(repo/"src/RoundTrip/bin/Debug/net10.0/RoundTrip.dll")]
-sample = here/"software-installation-procedure.md"
+sample = here/"software-installation-procedure-r1.0.2.md"
 
 def probe(name, *args):
     run = subprocess.run([*cli, *args], cwd=repo, capture_output=True, text=True)
@@ -44,7 +44,7 @@ with TemporaryDirectory(prefix="authoring-") as temp:
         "superscript": "m<sup>2</sup>",
         "subscript": "CO<sub>2</sub>",
         "basic": "**Bold** *italic* ~~retired~~ `command`",
-        "notice": "::: warning\n⚠️ **Warning** Save a copy.\n:::",
+        "notice": "⚠️ **Warning** Save a copy.",
     }
     for name, piece in pieces.items():
         file = edit/(name+".md")

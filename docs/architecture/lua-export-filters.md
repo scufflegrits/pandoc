@@ -63,8 +63,8 @@ document, including a second export to catch duplicated emojis or formatting.
 
 The original discussion follows verbatim. Its blockquote illustrates how a
 warning could look. The [Markdown specification](../markdown-specification.md#semantic-formatting)
-proposes fenced blocks for the first implementation. Revisit that choice
-when testing which Word styles survive Pandoc conversion.
+uses an emoji and bold label in an ordinary paragraph so the built-in
+VS Code preview displays the notice without extra markup.
 
 ---
 

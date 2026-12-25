@@ -4,7 +4,7 @@ import re
 import struct
 
 root = Path(__file__).resolve().parent
-body = (root / "software-installation-procedure.md").read_text(encoding="utf-8")
+body = (root / "software-installation-procedure-r1.0.2.md").read_text(encoding="utf-8")
 def require(ok, message):
     if not ok:
         raise SystemExit(message)
@@ -25,13 +25,59 @@ region = prose.split('<!-- landscape:start -->')[1].split('<!-- landscape:end --
 require('Table: Hardware requirements {#tbl-hardware}' in region, "Landscape table")
 rows = [row for row in region.splitlines() if row.startswith('|')]
 require(len(rows) == 5 and all(row.count('|') == 7 for row in rows), "Six columns and three sites")
-require(prose.count('::: ') == 5 and prose.splitlines().count(':::') == 5, "Notice blocks")
+require(not re.search(r'^\s*:::', prose, re.M), "Visible notice fences in VS Code")
+for label in ('⚠️ **Warning**', '🟠 **Caution**', '📝 **Note**', '💡 **Tip**', '💻 **Command**'):
+    require(prose.count('\n\n'+label) == 1, label)
+require('💻 **Command**\n\n```powershell' in prose, "Keep the label outside the command")
+# The navigation lists are typed by hand. Compare them with the body so they cannot drift.
+require(prose.count('<!-- toc:start -->') == prose.count('<!-- toc:end -->') == 1, "One contents block")
+before, rest = prose.split('<!-- toc:start -->\n')
+navigation, content = rest.split('<!-- toc:end -->\n')
+require(not before.strip(), "Contents block comes first")
+headings, tables, figures, contents, step_tables = [], [], [], [], []
+anchor, fenced = None, False
+lines = [line for line in content.splitlines() if line.strip()]
+for i, line in enumerate(lines):
+    if line.startswith('```'):
+        fenced = not fenced
+    if fenced:
+        continue
+    heading = re.match(r'(#+) (.*?)( \{.*\})?$', line)
+    if heading:
+        level, title, marker = heading.groups()
+        # VS Code includes the appendix marker in the heading anchor.
+        anchor = re.sub(r'[^\w -]', '', (title + (marker or '')).lower()).replace(' ', '-')
+        contents.append('  ' * (len(level) - 1) + f'- [{title}](#{anchor})')
+    caption = re.match(r'(Table|Figure): (.+?)( \{#[\w-]+\})?$', line)
+    if caption:
+        (tables if caption[1] == 'Table' else figures).append(f'- [{caption[2]}](#{anchor})')
+        require(not re.match(r'\d', caption[2]) and caption[2][-1] not in '.,', "Caption wording: " + line)
+    if line.startswith('|') and not lines[i-1].startswith('|'):
+        require(lines[i-1].startswith('Table: '), "Table needs a caption directly above: " + line)
+        if line == '| Step | Procedure |':
+            rows = []
+            for row in lines[i+2:]:
+                if not row.startswith('|'):
+                    break
+                rows.append(row.split('|')[1].strip())
+            require(rows == [str(n+1) for n in range(len(rows))], "Step numbers")
+            step_tables.append(len(rows))
+    if line.startswith('!['):
+        require(lines[i+1].startswith('Figure: '), "Figure needs a caption directly below: " + line)
+require(step_tables == [3, 4, 5, 3, 4], "Five step tables")
+require(not re.search(r'^\s*\d+\. ', content, re.M), "Put steps in a Step and Procedure table")
+expected = ['**Contents**', *contents, '**List of Tables**', *tables, '**List of Figures**', *figures]
+require([line for line in navigation.splitlines() if line.strip()] == expected, "Contents lists differ from the body")
+require(len(tables) == 7 and len(figures) == 2, "Caption counts")
+require(prose.index("🟠 **Caution**") < prose.index("| 2 | Choose **Local installation**"), "Caution before choice")
+require(prose.index("📝 **Note**") < prose.index("Replace the temporary site code.") <
+        prose.index("| 4 | Choose **Save**."), "Site code before Save")
 targets = re.findall(r'^(Table|Figure): .*? \{#([\w-]+)\}$', prose, re.M)
 require(targets == [('Table','tbl-hardware'), ('Figure','fig-install'), ('Figure','fig-config'),
                     ('Table','tbl-checks')], "Caption order")
 refs = re.findall(r'\[(Table|Figure|Section)\]\(#([\w-]+)\)', prose)
 require(sorted(refs) == sorted(targets + [('Section','verification')]), "Reference targets")
-require('Verification {#verification}' in prose and '{appendix-title=A}' in prose and
+require('\n# Verification\n' in prose and '{appendix-title=A}' in prose and
         '{appendix=A}' in prose, "Heading targets")
 require(re.findall(r'!\[.*?\]\((.*?)\)', prose) ==
         ['images/installation-screen.png', 'images/configuration-screen.png'], "Body images")

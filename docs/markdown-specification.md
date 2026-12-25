@@ -81,6 +81,8 @@ before the content and `<!-- section:end -->` after it.
 
 The generated list between `<!-- toc:start -->` and `<!-- toc:end -->`
 helps readers navigate Markdown. Word uses its own contents field.
+Import skips the whole block, so it can also hold a List of Tables and
+List of Figures. See [contents and lists](markdown-formatting-standard.md#contents-and-lists).
 Keep exported locked markers intact and with their source project.
 
 ## Modular projects · Preview and assembly supported
@@ -154,51 +156,40 @@ for validation.
 The [Lua export proposal](architecture/lua-export-filters.md) explores
 how a Word paragraph style could become one of these labeled blocks.
 
-Write the emoji and a short text label in the Markdown itself. The opening
-line identifies the meaning for RoundTrip. The closing line ends the block.
-These examples propose the syntax for the first implementation.
+Use an ordinary paragraph starting with the emoji and bold label. Leave
+a blank line before and after it. The built-in VS Code preview displays
+triple-colon fences literally, so omit them. The text label keeps the
+meaning clear in grayscale and when the font lacks an emoji.
 
 ```markdown
-::: warning
 ⚠️ **Warning** Disconnect power before removing the cover.
-:::
 
-::: caution
 🟠 **Caution** Changing this setting restarts the application.
-:::
 
-::: note
 📝 **Note** This step applies only to physical servers.
-:::
 
-::: tip
 💡 **Tip** Save the configuration before continuing.
-:::
 ```
 
-In Word, omit the fences, apply the matching paragraph style and keep
-the emoji, bold label and text together. For example, the first block reads
-
-> ⚠️ **Warning** Disconnect power before removing the cover.
-
-Keep the text label legible in grayscale and when a font lacks the emoji.
-The block type determines the style. Flag a conflicting icon or label at its
-source line. Never infer a warning from an emoji used in ordinary prose.
-Preserve the authored icon exactly once when exporting back to Markdown.
+The planned Word mapping uses the paired icon and label at the start
+of a paragraph. Flag mismatched pairs at the source line. An emoji in
+ordinary prose carries no style instruction. Keep the icon exactly once
+when exporting back to Markdown.
 
 For technical instructions, put the labeled line before the literal text.
 The proposed pairings are 💻 **Command**, 📄 **Code**, 🖥️ **Screen output**
 and ⌨️ **User input**. Keep the label outside the code fence in Markdown
 and outside the copyable code in Word.
 
+Reserve these eight icons for their labels. See the
+[emoji rules](markdown-formatting-standard.md#emoji) for other uses.
+
 ````markdown
-::: command
 💻 **Command**
 
 ```powershell
 Get-Service -Name Spooler
 ```
-:::
 ````
 
 ## Creation and extensions

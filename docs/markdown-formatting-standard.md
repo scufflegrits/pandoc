@@ -2,7 +2,7 @@
 
 This is the target for Markdown-first authoring. See the
 [current syntax reference](markdown-specification.md) before editing an
-existing export. The [installation procedure](../fixtures/markdown-authoring/software-installation-procedure.md)
+existing export. The [installation procedure](../fixtures/markdown-authoring/software-installation-procedure-r1.0.2.md)
 is a proposed source document and a regression fixture.
 
 Use the [built-in VS Code preview](../fixtures/markdown-authoring/README.md#preview-in-vs-code)
@@ -18,16 +18,94 @@ dates and CAGE codes to preserve leading zeros. Use `marking` as the
 default and mapped overrides for independent locations. Use local relative
 paths for the corporate logo, figures and revision history. Keep generated
 list settings in YAML. Word supplies the lists, numbering and page layout.
-A generated Markdown TOC preview uses the existing `toc:start` and
-`toc:end` markers. Do not type page numbers into lists.
+See [contents and lists](#contents-and-lists) for the Markdown preview.
 
-Use one H1 per chapter. Nest headings one level at a time. Use ordered
-steps and indented sublists. Write rectangular pipe tables. Give captions
-stable IDs, attach images as standalone paragraphs and link with
+Use one H1 per chapter. Nest headings one level at a time. Put procedure
+steps in a [step table](#step-tables). Write rectangular pipe tables with
+single spaces and no padding to align columns. Attach images as standalone
+paragraphs. Add a [caption](#captions) to every table and figure. Link with
 `[Table](#tbl-hardware)`, `[Figure](#fig-install)` or
 `[Section](#verification)`. Use the
 [existing appendix markers](markdown-specification.md#appendices) for
 a single file. A modular outline supplies appendix membership instead.
+
+### Contents and lists
+
+Put the contents, List of Tables and List of Figures between one pair of
+existing markers, directly after the metadata. Import skips everything
+between them, so Word shows only its own lists. There are no separate
+markers for tables or figures.
+
+```markdown
+<!-- toc:start -->
+
+**Contents**
+
+- [Installation](#installation)
+  - [Select the package](#select-the-package)
+
+**List of Tables**
+
+- [Package installation steps](#select-the-package)
+
+**List of Figures**
+
+- [Installation options](#select-the-package)
+
+<!-- toc:end -->
+```
+
+Use bold labels instead of headings inside the block. Do not type page
+numbers. Link each table or figure to the section containing it, because
+the VS Code preview has no link target for a caption. Omit an explicit
+heading ID that repeats the title, because it changes the preview's target.
+
+Update the lists when a heading or caption changes. Word export regenerates
+the contents only. Restore the other two lists afterward. The `generate`
+settings request Word's own lists in the proposed create mode.
+
+### Captions
+
+Put a table caption directly above its table and a figure caption directly
+below its image. Leave a blank line between them.
+
+```markdown
+Table: Hardware requirements {#tbl-hardware}
+
+| Site | Memory |
+| --- | --- |
+| A | 8 GB |
+
+![Setup with Local installation selected](images/installation-screen.png)
+
+Figure: Installation options {#fig-install}
+```
+
+Word supplies the number. Do not type one or end the title with a period
+or comma. The ID is needed only when the text links to the caption.
+Every authored table and figure needs a caption, including step tables.
+The separate revision history is exempt because the template places it as
+front matter. Keep `<!-- no caption -->` markers in existing exports.
+
+### Step tables
+
+Number process steps in a table with the headings Step and Procedure.
+Restart at 1 in each table. Use `<br>- ` for substeps inside a cell. They
+appear as lines starting with a hyphen in the VS Code preview. In Word they
+currently do the same when the cell opens with a sentence. Import creates
+real bullets only when the cell itself starts with `- `.
+
+```markdown
+Table: Package installation steps
+
+| Step | Procedure |
+| --- | --- |
+| 1 | Open the training package. |
+| 2 | Collect the files.<br>- Use the approved package.<br>- Keep the previous package. |
+```
+
+Keep fenced commands and images outside the table and refer to them from
+the step. Step numbers are typed text, so check them after moving a step.
 
 ## Layout directives
 
@@ -78,6 +156,24 @@ cells. Use fenced code blocks for commands and output. Use the
 [semantic notice examples](markdown-specification.md#semantic-formatting)
 for labeled warning, caution, note, tip and technical blocks. Keep the emoji
 and text label in Word and outside the copyable command.
+
+## Emoji
+
+Emoji are optional outside notices and command labels. Always include text
+that carries the meaning. Never rely on an emoji or its color alone. Use at
+most one in a heading or status line. Keep one meaning per emoji throughout
+a document. Paste the emoji itself instead of a shortcode such as `:warning:`.
+
+The [semantic formatting](markdown-specification.md#semantic-formatting)
+icons are reserved for their labels. For status text, prefer this short list.
+
+| Emoji | Meaning |
+| --- | --- |
+| ✅ | Complete |
+| ❌ | Failed |
+| 🚧 | In progress |
+| ⏸️ | Paused |
+| ⛔ | Blocked |
 
 ## Review without changing meaning
 

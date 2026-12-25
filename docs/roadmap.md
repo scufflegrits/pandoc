@@ -237,7 +237,7 @@ separate.
    explain author corrections and provide Word-assisted locations. Flag
    unexpected color, highlighting and manual breaks for optional review.
 3. **Generation planned.** Test simplified landscape directives, page
-   breaks and inline formatting against the answer key. Verify the corporate
+   breaks, inline formatting and omission of author comments against the answer key. Verify the corporate
    layout and content after re-export. Keep old exported markers readable.
 
 After 1.0, evaluate [creation from Markdown](create-mode.md) alongside

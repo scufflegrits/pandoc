@@ -15,11 +15,16 @@ References and Acronyms are optional unless the particular deliverable
 requires them. Follow the [corporate requirements](corporate-template-requirements.md)
 for front matter, generated lists, appendices and page layout.
 
-Use heading styles in order and let Word number the headings. Use Word
-lists for steps. Keep commands copyable. Give warnings and notes a text
-label as well as an icon. Keep intentional emphasis, code and reference
-links through conversion. Review tracked changes before accepting them.
-Resolve comments on the source or keep the original for its review history.
+Use heading styles in order and let Word number the headings. Put process
+steps in a numbered table with a heading row. Use **Step** for the first
+column and **Procedure** for the second. See the
+[step table format](markdown-formatting-standard.md#step-tables).
+
+Keep commands copyable. Give warnings and notes a text label as well as
+an icon. Follow the [emoji rules](markdown-formatting-standard.md#emoji).
+Keep intentional emphasis, code and reference links through conversion.
+Review tracked changes before accepting them. Resolve comments on the
+source or keep the original for its review history.
 
 ## Write tables the team can edit
 
@@ -42,6 +47,9 @@ Keep their original files and markers intact. Current converter behavior
 does not establish an authoring exception.
 
 ## Caption and reference conventions
+
+Give every table and figure a caption, including step tables. The revision
+history is exempt because the template places it as front matter.
 
 Use **Caption - Table** above a table and **Caption - Figure** below a
 standalone figure. Include the correct label, live chapter and sequence
