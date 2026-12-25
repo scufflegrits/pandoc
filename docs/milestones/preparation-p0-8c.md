@@ -11,8 +11,8 @@ and accounted for two more through one verified join. No unpaired tables
 or changed cells remained. Both passes preserved the 2,770 post-acceptance
 rows, introduced no further joins on the repeat and verified zero revisions.
 Both returned 20 errors, 74 warnings and 5 informational findings, including
-14 DOCX006 errors. All 531 PAGEREF arguments differed. Generated bookmark
-renaming remains a hypothesis until the destinations are compared.
+14 DOCX006 errors. All 531 PAGEREF arguments differed. At that point, generated
+bookmark renaming was still a hypothesis.
 
 ## Checks
 

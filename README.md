@@ -6,7 +6,7 @@ See [how Pandoc, Lua and C# work together](src/RoundTrip/README.md#how-roundtrip
 
 [Compare two Word documents side by side](checks/visual/README.md) and highlight layout changes in a local browser report.
 
-**Status as of 2026-12-22** — Windows pilot with optional split export. Two Word for Mac cycles produced identical Markdown for each of two synthetic documents built with different template definitions. The original templates still need acceptance on the authorized work PC. See the [roadmap](docs/roadmap.md). Complete package safety checks and loss reporting remain open.
+**Status as of 2026-12-24** — Windows pilot with optional split export. Two Word for Mac cycles produced identical Markdown for each of two synthetic documents built with different template definitions. The original templates still need acceptance on the authorized work PC. See the [roadmap](docs/roadmap.md). Complete package safety checks and loss reporting remain open.
 
 Use the generated example for development. The converter accepts supported tracked changes, removes comment threads and splits merged data cells. Keep the original DOCX and review the [conversion limits](docs/tradeoffs.md) before editing.
 

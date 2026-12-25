@@ -39,10 +39,15 @@ remain the first priority for Word-assisted linting.
 
 The two lint summaries are reconciled. The author explicitly selected **all eight**
 preparation operations on a large software installation procedure (SIP).
-Markdown export of the prepared copy has not been attempted. Neither content
-preservation nor repeatability has been verified.
+Markdown export of the prepared copy has not been attempted. The two passes reproduced
+the lint counts and the second pass added no joins or captions. Full content
+preservation and visual fidelity remain unverified.
 
 ## Results reported by the author
+
+**Historical baseline.** The first prepared copy had 22 errors, 77 warnings
+and 5 informational findings. See [Resume here](#resume-here) for the later
+two-pass results.
 
 The original scan ran without a style map. The reports were generated and
 the annotated copy opened. Preparation took about three minutes on the
@@ -386,7 +391,7 @@ findings. Keep text, revision authors, hashes and locations local.
 | [P0.8B.12](milestones/preparation-p0-8b15.md) | Classify inserted and removed blank paragraphs and formatting. |
 | [P0.8B.13](milestones/preparation-p0-8b15.md) | Compare the two unmatched candidates directly without assuming identity. |
 | [P0.8B.14](milestones/preparation-p0-8b15.md) | Preserve existing captions across a safe blank paragraph. |
-| [P0.8B.15](milestones/preparation-p0-8b15.md) | Normalize twice and lint both copies. SIP totals matched. Field differences remain open. |
+| [P0.8B.15](milestones/preparation-p0-8b15.md) | Normalize twice and lint both copies. SIP totals matched. [P0.8B.21](milestones/preparation-p0-8c.md) explains the field differences. |
 | [P0.8B.16](milestones/preparation-p0-8b20.md) | Create captions outside the first cell and preserve its paragraphs. |
 | [P0.8B.17](milestones/preparation-p0-8b20.md) | Compare unmatched wording by cell independently of blank paragraphs. |
 | [P0.8B.18](milestones/preparation-p0-8b20.md) | Classify repeat field differences without exposing targets or instructions. |
@@ -402,7 +407,7 @@ findings. Keep text, revision authors, hashes and locations local.
 | P0.8C.6 | Recheck corrected files before conversion. Keep highlighted text, non-black author text and manual breaks visible as possible corrections. |
 | P0.8D | Explain both DOCX021 label findings using the actual leading characters, whitespace and field boundaries. Check for hidden runs and nonbreaking spaces before recommending a repair. |
 | P0.8E | Reproduce the Next Page break with unspecified orientation. Verify header, footer, numbering and layout preservation before changing DOCX007 behavior. |
-| P0.8F | Reproduce the two new duplicate-caption findings. Test blank spacers and competing captions. A second preparation pass must add no further duplicates. |
+| P0.8F | Keep regression coverage for blank spacers and competing captions. DOCX025 fell from four findings to two on both fresh passes. Verify the two remaining cases and prevent new duplicates on repeat. |
 
 The 14 DOCX006 findings mapped to 14 distinct tables. Ten contained
 nested tables and seven contained images. These sets overlap. Three had
