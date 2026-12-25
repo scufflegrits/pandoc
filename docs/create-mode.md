@@ -7,6 +7,12 @@ template, write all document content in Markdown and build a DOCX without
 an original document or a local Word installation. Desktop Word remains
 part of final review. The commands and settings below are proposals.
 
+The [hand-authored reference](../fixtures/markdown-authoring/README.md)
+collects the proposed settings and body in one file for review. The
+modular design below keeps the body in separate files. Both should follow
+the [formatting standard](markdown-formatting-standard.md) and
+[corporate requirements](corporate-template-requirements.md).
+
 ## What belongs where
 
 | Input | Responsibility |

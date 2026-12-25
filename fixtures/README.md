@@ -1,5 +1,9 @@
 # Fixtures and checks
 
+The [Markdown-first installation procedure](markdown-authoring/README.md)
+defines future creation tests. The current Word-based sample remains the
+working conversion fixture.
+
 See the [modular Markdown controls](modular/README.md) for the Milestone 0
 baseline, document comparison probes and the first outline test.
 

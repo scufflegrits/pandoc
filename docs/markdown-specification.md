@@ -5,6 +5,11 @@ Use the status beside each feature to decide what you can write today.
 **Planned** describes a future feature. **Under consideration** means the
 syntax or scope still needs a decision. Use UTF-8 throughout.
 
+For the agreed future syntax, see the [formatting standard](markdown-formatting-standard.md)
+and [installation example](../fixtures/markdown-authoring/README.md).
+The planned `<!-- landscape:start -->` and `<!-- landscape:end -->`
+comments are currently rejected. Keep the existing section syntax below.
+
 ## Single-file projects · Supported
 
 Edit `body.md` in a Word export folder. Keep the snapshot, hash and media

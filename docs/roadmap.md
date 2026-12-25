@@ -222,6 +222,24 @@ in two steps. First locate findings by actual page and displayed heading
 number. Then verify caption numbering, list entries and pagination,
 including tables spanning pages. Keep standard lint available without Word.
 
+### Markdown authoring and presentation
+
+The [authoring standard](document-authoring-standard.md) and
+[corporate requirements](corporate-template-requirements.md) separate
+author decisions from presentation rules. Judge source readiness, intended
+content and generated presentation independently. Keep the current release
+boundary and the [preparation investigation](word-document-preparation.md)
+separate.
+
+1. **Reference inputs available.** Use the [installation procedure and checks](../fixtures/markdown-authoring/README.md)
+   and [formatting standard](markdown-formatting-standard.md) before coding.
+2. **Source guidance planned.** Identify unsupported table structures,
+   explain author corrections and provide Word-assisted locations. Flag
+   unexpected color, highlighting and manual breaks for optional review.
+3. **Generation planned.** Test simplified landscape directives, page
+   breaks and inline formatting against the answer key. Verify the corporate
+   layout and content after re-export. Keep old exported markers readable.
+
 After 1.0, evaluate [creation from Markdown](create-mode.md) alongside
 the site guide pilot. Prioritize independent templates, generated lists,
 revision history, image sizing and [emoji-labeled instructions](markdown-specification.md#semantic-formatting).

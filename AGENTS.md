@@ -23,6 +23,28 @@ Keep planning requests in documentation. Put unscheduled ideas in the
 [backlog](docs/backlog.md). Keep the existing single-file workflow working.
 Add only what the current task needs.
 
+## Preserve content and enforce corporate presentation
+
+Preserve the author's intended content. Apply the corporate presentation
+standard. Require a structure the team can maintain in Markdown.
+
+- Follow the [authoring standard](docs/document-authoring-standard.md)
+  and [corporate requirements](docs/corporate-template-requirements.md).
+  Template examples are illustrative. Never infer a required body chapter
+  or complex table technique from a sample.
+- Automate predictable mechanical fixes on copies. Identify nested tables,
+  merged cells, images in cells and unsupported text boxes for author
+  correction. Preserve existing compatibility tests. Do not silently drop
+  content or introduce new locked-object workarounds for these cases.
+- Preserve intentional supported formatting, manual breaks and landscape
+  regions. Treat unexpected color, highlighting and manual breaks as review
+  suggestions. Use the [formatting standard](docs/markdown-formatting-standard.md)
+  for proposed syntax. Keep existing exports working.
+- Check source readiness, intended content and corporate presentation
+  separately. Update the [authoring fixture](fixtures/markdown-authoring/README.md)
+  and expected results before implementing new syntax. Distinguish planned
+  behavior from features verified on Windows.
+
 ## Choose where a conversion rule belongs
 
 Before adding a transformation, review

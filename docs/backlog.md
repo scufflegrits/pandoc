@@ -6,6 +6,8 @@ its [release brief](roadmap.md) and remove it here.
 
 | Idea | Benefit | What to settle first |
 | --- | --- | --- |
+| Site-specific installation procedure fixture | Test shared procedures and different hardware choices across sites. | Reuse the [authoring reference](../fixtures/markdown-authoring/README.md) when modular site assembly is ready. |
+| Corporate template compliance fixture | Exercise covers, markings, typography, pagination and generated lists independently. | Use an approved synthetic profile and the [presentation checks](corporate-template-requirements.md). |
 | Optional batch [visual comparison](../checks/visual/README.md) in the work PC runner (low priority) | Open reports for several rebuilt documents after a review. | Keep Python optional and page images private. |
 | Reusable read-only Word structure inspector | Help maintainers diagnose styles, sections, bookmarks and caption fields without exporting document text. | Define a privacy-safe report and verify source integrity. Keep desktop Word optional for conversion. |
 | [Lua filters for Word export](architecture/lua-export-filters.md) | Carry warning labels and emojis through both conversions and reduce manual formatting cleanup. | Verify which Word styles Pandoc exposes and test a warning through a full round trip. |

@@ -27,12 +27,13 @@ caption insertion, unmatched wording, fields and remaining paragraph changes.
 The work PC run accounted for all 225 source tables after revision
 acceptance. It found no paired cell differences, added blank paragraphs
 or unmatched tables. Both passes still had 20 errors, including 14 DOCX006
-findings. All 531 PAGEREF arguments changed. Whether their destinations
-changed remains open.
+findings. All 531 PAGEREF arguments changed. The subsequent work PC check
+matched all 531 measured destinations under new generated names. This
+explains the field difference within the scope of the XML comparison.
 
-**Next check is the [reference review](../checks/document-preparation/README.md#reading-the-reference-checks)**
-in the same fresh command. See the [P0.8B.21 and P0.8C report](milestones/preparation-p0-8c.md).
-Keep protections in place pending work PC evidence and round-trip tests.
+**Next is source correction guidance.** Follow the [authoring standard](document-authoring-standard.md)
+and [preparation workflow](document-preparation.md). Complex sample content
+does not justify a new preservation subsystem. Keep existing safety checks.
 [Verified section and page locations](#p1-word-locations)
 remain the first priority for Word-assisted linting.
 
@@ -254,7 +255,7 @@ The standard linter should run without desktop Word.
 | [P0.7A](#p07a-windows-vm-acceptance) | Passed. Verified the packaged CLI and desktop Word annotations. |
 | [P0.7B](#p07b-work-pc-test-kit) | Passed. Built and tested a repeatable comparison of two existing DOCX files. |
 | [P0.7C](#p07c-work-pc-review-checklist) | Passed. Published the checklist and rehearsed the handoff with synthetic files. |
-| [P0.8](#p08-preservation-and-diagnostics) | In progress. Tables accounted for. PAGEREF and DOCX006 evidence pending. |
+| [P0.8](#p08-preservation-and-diagnostics) | In progress. Reference review received. Author correction guidance is next. |
 | [P1](#p1-word-locations) | Optional Word-assisted inspection on a disposable copy. Match actual heading and caption numbers, page ranges, landscape pages and visible revisions to structural findings. Handle timeout, unavailable Word and ambiguous matches explicitly. Never accept changes or save field updates during inspection. |
 | P2 | Reinspect both SIP versions on the work PC. Separate author corrections, profile gaps, false positives and converter limitations. Attempt export once blockers are resolved, then verify Markdown content and Word reconstruction. |
 | P3 | Integrate proven preparation operations only. Prioritize live figure and table captions, duplicate avoidance and safe continuation joins. Defer automatic cell splitting until loss is demonstrated. |
@@ -361,8 +362,8 @@ For a failure, identify the input and code without sharing document text.
 The work PC comparison found 16 exact live image placement matches,
 six unmatched placements marked for deletion and no unmatched live images.
 This accounts for the image counts. It does not verify placement or visual
-layout. The author reports a long history of unresolved edits. Revision
-acceptance is a plausible explanation for table losses, still to be tested.
+layout. The author reports a long history of unresolved edits. The later isolation run accounted for the table reduction through revision
+acceptance and one verified join.
 
 Use synthetic failing tests first. Extend the existing comparison command
 so the author can return aggregate counts without reading individual
@@ -391,11 +392,25 @@ findings. Keep text, revision authors, hashes and locations local.
 | [P0.8B.18](milestones/preparation-p0-8b20.md) | Classify repeat field differences without exposing targets or instructions. |
 | [P0.8B.19](milestones/preparation-p0-8b20.md) | Break down ambiguous and multiple paragraph edits. |
 | [P0.8B.20](milestones/preparation-p0-8b20.md) | Work PC passed table matching and lint counts. PAGEREF arguments changed. |
-| [P0.8B.21](milestones/preparation-p0-8c.md) | Compare saved PAGEREF destinations independently of generated names. Work PC confirmation pending. |
-| [P0.8C](milestones/preparation-p0-8c.md) | Classify DOCX006 fields, bookmark boundaries and inbound or outbound references. Require preservation and working reference tests before relaxing any protection. |
+| [P0.8B.21](milestones/preparation-p0-8c.md) | Work PC matched 531 renamed destinations. Keep raw counts and report equivalent ranges separately. |
+| [P0.8C](milestones/preparation-p0-8c.md) | Work PC identified 14 protected tables. Keep safeguards and prioritize correction guidance. |
+| P0.8C.1 | Planned. Summarize generated name changes as equivalent only when every destination matches and no other field difference remains. |
+| P0.8C.2 | Next authoring task. Identify nested tables, merged cells, cell images and text boxes individually, including those without DOCX006. |
+| P0.8C.3 | Give the author an actionable correction at the section, table, row and cell. |
+| P0.8C.4 | Add optional verified Word page and heading locations using P1. |
+| P0.8C.5 | Extend existing annotated copies to include each structural correction. |
+| P0.8C.6 | Recheck corrected files before conversion. Keep highlighted text, non-black author text and manual breaks visible as possible corrections. |
 | P0.8D | Explain both DOCX021 label findings using the actual leading characters, whitespace and field boundaries. Check for hidden runs and nonbreaking spaces before recommending a repair. |
 | P0.8E | Reproduce the Next Page break with unspecified orientation. Verify header, footer, numbering and layout preservation before changing DOCX007 behavior. |
 | P0.8F | Reproduce the two new duplicate-caption findings. Test blank spacers and competing captions. A second preparation pass must add no further duplicates. |
+
+The 14 DOCX006 findings mapped to 14 distinct tables. Ten contained
+nested tables and seven contained images. These sets overlap. Three had
+contained bookmark ranges only and eleven had enclosing ranges. All 14 had
+reference relationships outside the table. Do not infer that a measured
+range match makes an object safe to flatten. Authors must retain the
+meaning and update references when moving figures or restructuring tables.
+The absence of an unresolved link in that subset does not clear DOCX035.
 
 Keep the missing REF target open. Bulk acceptance leaves one paragraph formatting revision that fresh normalization cleared.
 All 19 merged regions still span two columns. Defer cell splitting until

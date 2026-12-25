@@ -1,6 +1,6 @@
 # P0.8B.21 and P0.8C — Page references and protected blocks
 
-**24 December 2026 · Lab passed. Work PC verification pending.** Standalone preparation
+**24 December 2026 · Lab passed. Work PC comparison received.** Standalone preparation
 investigation based on `33083cf` plus the comparison scripts in this change.
 The converter, normalization rules and DOCX006 safeguards are unchanged.
 
@@ -24,12 +24,21 @@ renaming remains a hypothesis until the destinations are compared.
 | Regression | macOS comparison, preservation and preparation review. Windows packaged lint, repeat normalization and revision isolation. Lab labels are `p08refs2` and `p08blocks2`. |
 | Limits | No production SIP in the lab, visual pagination approval or full release checkout. Only the main document is examined. Comparing saved ranges cannot guarantee a working link after conversion. |
 
-## Handoff
+## Work PC comparison and handoff
 
-Run [the same fresh comparison](../../checks/document-preparation/README.md#prepare-and-compare-a-fresh-copy).
-Review the [two new sections](../../checks/document-preparation/README.md#reading-the-reference-checks).
-Check the number of measured destinations that match, unresolved or
-unpaired references, distinct affected blocks, field kinds and links across
-boundaries. A range fully inside a table can still have external readers.
-Keep the protection rule until separate round-trip tests demonstrate that
-references and object content survive conversion.
+The [reference checks](../../checks/document-preparation/README.md#reading-the-reference-checks)
+matched all 531 PAGEREF destinations under regenerated names. No measured
+destination differed or went missing. This is structural evidence. Actual
+page numbers and link behavior still require desktop Word verification.
+
+All 14 findings mapped to separate tables. Ten had nested tables and seven
+had images. Eleven were enclosed by bookmark ranges and three had only
+internal ranges. None had a range crossing only one boundary. All 14
+had reference relationships outside their block. The affected blocks had
+14 STYLEREF, 15 SEQ and 11 REF fields. There were 27 inbound and 11
+outbound references. The groups can overlap.
+
+Follow the [authoring standard](../document-authoring-standard.md).
+Prioritize actionable source corrections and retesting. Keep the protection
+rule. Future work should verify references after the author moves content
+out of table cells.
