@@ -27,7 +27,7 @@ require('Table: Hardware requirements {#tbl-hardware}' in region, "Landscape tab
 rows = [row for row in region.splitlines() if row.startswith('|')]
 require(len(rows) == 5 and all(row.count('|') == 7 for row in rows), "Six columns and three sites")
 require(not re.search(r'^\s*:::', prose, re.M), "Visible notice fences in VS Code")
-for label in ('⚠️ **Warning**', '🟠 **Caution**', '📝 **Note**', '💡 **Tip**', '💻 **Command**'):
+for label in ('⚠️ **Warning:** ', '🟠 **Caution:** ', '📝 **Note:** ', '💡 **Tip:** ', '💻 **Command**\n'):
     require(prose.count('\n\n'+label) == 1, label)
 require('💻 **Command**\n\n```powershell' in prose, "Keep the label outside the command")
 require(re.search(r'\| 5 \| .*run the command below.*\|\n\n💻 \*\*Command\*\*', prose), "Command directly below its step table")
@@ -83,8 +83,8 @@ require(appendix.count('{appendix=A}') == 2 and '\nTable: Recovery records {#tbl
 expected = ['**Contents**', *contents, '**List of Tables**', *tables, '**List of Figures**', *figures]
 require([line for line in navigation.splitlines() if line.strip()] == expected, "Contents lists differ from the body")
 require(len(tables) == 9 and len(figures) == 4, "Caption counts")
-require(prose.index("🟠 **Caution**") < prose.index("| 2 | Choose **Local installation**"), "Caution before choice")
-require(prose.index("📝 **Note**") < prose.index("Replace the temporary site code.") <
+require(prose.index("🟠 **Caution:**") < prose.index("| 2 | Choose **Local installation**"), "Caution before choice")
+require(prose.index("📝 **Note:**") < prose.index("Replace the temporary site code.") <
         prose.index("| 4 | Choose **Save**."), "Site code before Save")
 targets = re.findall(r'^(Table|Figure): .*? \{#([\w-]+)\}$', prose, re.M)
 require(targets == [('Table','tbl-hardware'), ('Figure','fig-install'), ('Figure','fig-config'),

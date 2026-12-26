@@ -76,7 +76,7 @@ Have these items ready.
 - The installation package for your site
 - A USB cable for the sensor
 
-⚠️ **Warning** Save a copy of the current configuration before replacing it.
+⚠️ **Warning:** Save a copy of the current configuration before replacing it.
 
 Table: Preparation steps
 
@@ -115,7 +115,7 @@ Table: Hardware requirements {#tbl-hardware}
 
 ## Select the package
 
-🟠 **Caution** Choose **Local installation** only on the training workstation.
+🟠 **Caution:** Choose **Local installation** only on the training workstation.
 
 Table: Package installation steps
 
@@ -134,7 +134,7 @@ The old ~~Express~~ option has been retired.
 
 ## Configure the relay
 
-📝 **Note** The sample site code is A. The assigned code appears on the training worksheet.
+📝 **Note:** The sample site code is A. The assigned code appears on the training worksheet.
 
 Table: Relay configuration steps
 
@@ -177,7 +177,7 @@ Table: Service checks {#tbl-checks}
 | Sensor | Connected | Check the site profile and cable. |
 | Data store | Local | Restore the saved configuration. |
 
-💡 **Tip** Refresh the status panel after reconnecting a sensor.
+💡 **Tip:** Refresh the status panel after reconnecting a sensor.
 
 ## Extended sensor check
 

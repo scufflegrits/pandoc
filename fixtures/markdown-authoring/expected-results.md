@@ -30,7 +30,7 @@ Use a fresh output directory. Never use a Word export as the expected result.
 | MD014 | Export the saved result to a fresh folder. Preserve the intended body, references, images, formatting, step numbers, cell bullets, code and unprefixed directives. Ignore Word-generated bookmark names and line wrapping. |
 | MD015 | No new empty cell paragraphs, blank pages, duplicate captions or visible HTML comments appear. Compare the nine body tables cell by cell. |
 | MD016 | The profile places the revision record once, with one authored entry. Appendices follow the body. Appendix A contains the recovery checklist and recovery results. |
-| MD017 | Each notice keeps its single emoji, bold label and meaning without visible triple colons. The command label stays outside the copyable PowerShell block. |
+| MD017 | Each notice keeps its single emoji, bold label with a colon and meaning without visible triple colons. The command label stays outside the copyable PowerShell block. |
 | MD018 | A second build from unchanged inputs preserves the same content, layout and working destinations. Record Word version, profile and any differences. |
 | MD019 | The items to have ready form a Word bulleted list. The three profile choices form a Word numbered list starting at 1. Neither uses typed characters. |
 | MD020 | The time estimate has one live Word footnote with its text at the bottom of that page. |

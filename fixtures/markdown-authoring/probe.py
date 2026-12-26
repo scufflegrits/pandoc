@@ -44,7 +44,7 @@ with TemporaryDirectory(prefix="authoring-") as temp:
         "superscript": "m<sup>2</sup>",
         "subscript": "CO<sub>2</sub>",
         "basic": "**Bold** *italic* ~~retired~~ `command`",
-        "notice": "⚠️ **Warning** Save a copy.",
+        "notice": "⚠️ **Warning:** Save a copy.",
         "lists": "Have these ready.\n\n- Worksheet\n- Cable\n\nUse the first that applies.\n\n1. Worksheet profile\n2. Sensor profile",
         "footnote": "Allow 20 minutes.[^time]\n\n[^time]: Excludes repairs.",
     }

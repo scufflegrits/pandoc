@@ -12,6 +12,8 @@ Draft for review • 21 December 2026 • Work PC confirmation pending
 3. **Publish guidance for authors.** Specify the supported heading depth,
    preferred cover fields and styles for captions and body text. Include
    instructions for documents already in progress.
+4. **Add notice and command styles.** Give warnings, cautions, notes, tips
+   and commands one approved look in every document. See [T4](#t4--notice-and-command-styles--reviewed-in-two-templates).
 
 The earlier template review covered two template families. The December
 VM checks covered two example documents. A sample can contain local edits.
@@ -72,6 +74,44 @@ normally. Provide reusable examples for both tables and figures.
 of each kind and a second appendix chapter. Refresh twice, save, reopen
 and check numbering, cross-references and both lists. Sample A required
 two corrections. Check the template itself before distributing a fix.
+
+## T4 · Notice and command styles · Reviewed in two templates
+
+A review of the style lists on 26 December 2026 found no body style named
+for a warning, caution, note, tip, command or code block. The only warning
+styles are small centered text for the cover. Notes in the body use the
+ordinary body text style. Confirm this against the current template release.
+
+Authors can format these paragraphs by hand, so the same warning can look
+different from one document to the next. A reader may miss it. Commands
+in a proportional font are hard to read and copy accurately.
+
+Please consider adding these paragraph styles. The names are suggestions.
+
+| Style | Purpose | Suggested appearance |
+| --- | --- | --- |
+| Notice - Warning | Risk of injury, data loss or serious damage | Colored left bar or light shading, readable in grayscale |
+| Notice - Caution | Risk of a lesser problem or an unwanted change | Same layout, distinct from Warning |
+| Notice - Note | Information the reader needs | Same layout, less prominent |
+| Notice - Tip | Optional advice | Same layout, least prominent |
+| Command | Commands, code and screen output | Fixed-width font, left aligned, spelling and grammar checks off |
+
+**Decisions for CM/DM**
+
+1. Are these five styles acceptable, and what should they be called?
+2. What does each notice level mean? The purposes above are proposals.
+3. May the notice text begin with a small icon and a bold label, such as
+   **Warning:**? The label carries the meaning if the icon does not print.
+4. Should commands inside a sentence also have a character style?
+
+Until styles are approved, notices stay in body text with a bold label.
+RoundTrip will not add its own shading or borders. Matching labels to
+approved styles is planned after 1.0.
+
+**Verify** each style in a new document made from the template. Check a
+notice that wraps to a second line, one directly before a step table and one
+that falls at a page break. Print in color and grayscale. Copy a command
+from Word and check that quotation marks and hyphens are unchanged.
 
 ## B1 · Heading and appendix disagree · Correction approved
 

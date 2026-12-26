@@ -108,6 +108,9 @@ The reverse conversion could restore the corresponding Word style.
 
 This would make the Markdown considerably more useful as a standalone document.
 
+These examples show the idea. The [authoring reference](../markdown-specification.md#semantic-formatting)
+sets the current label format, such as `⚠️ **Warning:**` in an ordinary paragraph.
+
 ## 2. Cleaning up inconsistent formatting
 
 Word documents accumulated over several years often contain inconsistent formatting from copying and pasting.

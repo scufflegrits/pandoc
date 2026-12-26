@@ -156,19 +156,20 @@ for validation.
 The [Lua export proposal](architecture/lua-export-filters.md) explores
 how a Word paragraph style could become one of these labeled blocks.
 
-Use an ordinary paragraph starting with the emoji and bold label. Leave
-a blank line before and after it. The built-in VS Code preview displays
+Use an ordinary paragraph starting with the emoji and bold label. Put a
+colon inside the bold, directly after the word. Leave a blank line before
+and after the paragraph. The built-in VS Code preview displays
 triple-colon fences literally, so omit them. The text label keeps the
 meaning clear in grayscale and when the font lacks an emoji.
 
 ```markdown
-⚠️ **Warning** Disconnect power before removing the cover.
+⚠️ **Warning:** Disconnect power before removing the cover.
 
-🟠 **Caution** Changing this setting restarts the application.
+🟠 **Caution:** Changing this setting restarts the application.
 
-📝 **Note** This step applies only to physical servers.
+📝 **Note:** This step applies only to physical servers.
 
-💡 **Tip** Save the configuration before continuing.
+💡 **Tip:** Save the configuration before continuing.
 ```
 
 The planned Word mapping uses the paired icon and label at the start
@@ -178,7 +179,8 @@ when exporting back to Markdown.
 
 For technical instructions, put the labeled line before the literal text.
 The proposed pairings are 💻 **Command**, 📄 **Code**, 🖥️ **Screen output**
-and ⌨️ **User input**. Keep the label outside the code fence in Markdown
+and ⌨️ **User input**. Omit the colon because these
+labels stand on their own line. Keep the label outside the code fence in Markdown
 and outside the copyable code in Word.
 
 Reserve these eight icons for their labels. See the
