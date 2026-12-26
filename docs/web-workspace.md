@@ -14,9 +14,12 @@ on the workstation. Normal use should work with the network disconnected.
    them into order, edit document settings and preview the numbering.
 3. Select a warning to find the affected section. Fix it, run the checks
    again and review the proposed changes.
-4. Build the Word document and open the saved file and report. Keep the
+4. Optionally select **Add DRAFT watermark** for a [review copy](create-mode.md#draft-watermark).
+   The choice leaves the Markdown unchanged and clears when another project
+   is opened. Explain that a Draft status always adds the watermark.
+5. Build the Word document and open the saved file and report. Keep the
    Markdown project editable in a text editor after the browser closes.
-5. Choose Quit to stop the local server and end the session.
+6. Choose Quit to stop the local server and end the session.
 
 ## How the parts fit together
 

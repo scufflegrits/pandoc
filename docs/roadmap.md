@@ -243,13 +243,20 @@ separate.
    Show what the export produces, what to change and what to leave alone.
    Mark sample syntax that RoundTrip does not accept yet. Base it on real
    exports of synthetic documents and test each example.
+   Explain that a Draft status does not add a watermark yet. Until it does,
+   add one in Word with **Design > Watermark** before printing a review copy.
 4. **Generation planned.** Test simplified landscape directives, page
    breaks, inline formatting and omission of author comments against the answer key. Verify the corporate
    layout and content after re-export. Keep old exported markers readable.
+   Turn [substeps](markdown-formatting-standard.md#step-tables) into real Word
+   bullets when a table cell opens with a sentence. Distinguish them from
+   literal hyphens and verify repeat export.
 
 After 1.0, evaluate [creation from Markdown](create-mode.md) alongside
 the site guide pilot. Prioritize independent templates, generated lists,
 revision history, image sizing and [emoji-labeled instructions](markdown-specification.md#semantic-formatting).
+Include the [draft watermark](create-mode.md#draft-watermark) and its command
+option for printed review copies. Its checkbox belongs to 2.0.
 Keep the 1.1 pilot independent of the create-mode delivery date.
 
 Keep the existing style map for 1.0. Revisit [template profiles](architecture/template-profiles.md)

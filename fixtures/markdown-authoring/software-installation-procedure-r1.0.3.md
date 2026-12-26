@@ -10,7 +10,6 @@ revision_date: "2026-12-24"
 status: "Draft"
 language: "en-US"
 marking: "SAMPLE"
-header_marking: "SAMPLE"
 footer_marking: "PUBLIC"
 corporate_logo: "images/company-logo.png"
 revision_history: "revision-history.md"
@@ -116,7 +115,7 @@ Table: Hardware requirements {#tbl-hardware}
 
 ## Select the package
 
-🟠 **Caution** Choose ***Local installation*** only on the training workstation.
+🟠 **Caution** Choose **Local installation** only on the training workstation.
 
 Table: Package installation steps
 
@@ -125,7 +124,7 @@ Table: Package installation steps
 | 1 | Open the training package. |
 | 2 | Choose **Local installation** as shown in [Figure](#fig-install): Installation options. |
 | 3 | Leave the destination set to `C:\Training\Relay`. |
-| 4 | Use <u>Next</u> to continue. |
+| 4 | Use **Next** to continue. |
 
 ![Northstar setup with Local installation selected](images/installation-screen.png)
 

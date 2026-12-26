@@ -112,6 +112,39 @@ and the same project for CLI and later browser tests.
    unexpected omissions and duplicate sections. Report that source comparison
    does not apply. Publish only after verification succeeds.
 
+## Draft watermark
+
+An author can print a review copy for a dry run without it being mistaken
+for the official document. The watermark reads DRAFT, runs diagonally behind
+the text and appears on every page, including the cover, landscape pages and
+appendices. CM/DM has no rules for it.
+
+| Request | Result |
+| --- | --- |
+| `status: "Draft"` in the settings | Every build has the watermark. |
+| `--draft-watermark` on the build command | That copy has the watermark. The Markdown is unchanged. |
+| Any other status, such as For Review | The status text is kept. No watermark. |
+| Any other status with `--draft-watermark` | That copy has the watermark. |
+
+Match Draft in any letter case. The option can add a watermark but never
+remove one that the status requests. Removing it always takes an edit to
+the settings.
+
+The watermark is separate from the existing draft and final checks. A draft
+import that permits warnings does not add one by itself.
+
+When exporting a Word file that carries RoundTrip's watermark, write
+`status: "Draft"` and tell the author. If the cover shows a different
+status, report both values. When rebuilding from a saved Word source,
+remove RoundTrip's watermark once neither the status nor the option asks
+for it. Never remove or change a watermark that someone added in Word.
+Report it instead.
+
+Test every header type and section, repeated builds without a second
+watermark, and removal after a status change. In Windows desktop Word, check
+that the text and images stay readable and that the watermark is easy to see
+on a printed page. Keep markings and header text in place.
+
 ## Semantic formatting and Word review
 
 See the [Lua export proposal](architecture/lua-export-filters.md) for how

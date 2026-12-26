@@ -16,11 +16,11 @@ Use a fresh output directory. Never use a Word export as the expected result.
 | --- | --- |
 | MD001 | The cover reads Northstar Relay Installation Procedure, SIP-0001, revision A, 2026-12-24, CAGE 00123. The date uses the profile's display format. |
 | MD002 | The synthetic Northstar logo occupies the cover logo slot, preserves its proportions and stays out of the figure list. |
-| MD003 | The cover marking is SAMPLE, the running header is SAMPLE and the running footer is PUBLIC. Document number and revision agree with the cover everywhere. Required wording and positioning match the profile. |
+| MD003 | The cover and running header markings are SAMPLE from the default and the running footer is PUBLIC. Document number and revision agree with the cover everywhere. Required wording and positioning match the profile. |
 | MD004 | Only the hardware region is landscape. Its caption and all six table columns fit within the corporate margins. |
 | MD005 | Portrait resumes before the installation chapter. The running matter and page numbering continue across both section boundaries. |
 | MD006 | Exactly one authored page break precedes Verification. Preserve it on export and flag it for optional review. Exclude automatic pagination. |
-| MD007 | Only “Confirm the maintenance window.” has yellow highlighting. Preserve bold, italic, combined emphasis, strikethrough, underline, code, superscript and subscript. |
+| MD007 | Only “Confirm the maintenance window.” has yellow highlighting. Preserve bold, italic, strikethrough, code, superscript and subscript. |
 | MD008 | Lint identifies the highlighted phrase and the red phrase as separate possible corrections. Neither blocks conversion. Approved style colors produce no author-color warning. |
 | MD009 | “Replace the temporary site code.” retains RGB FF0000. The help link still targets the example URL. |
 | MD010 | Four standalone screen images have live Caption - Figure captions below them, in the order installation, configuration, sensor check and restore. No image is inside a table. |
@@ -36,6 +36,7 @@ Use a fresh output directory. Never use a Word export as the expected result.
 | MD020 | The time estimate has one live Word footnote with its text at the bottom of that page. |
 | MD021 | The 20-step sensor check stays one table with one caption and continuous step numbers. Its header row repeats if the table crosses a page. Its figure follows the table, and step 7 refers to it by live number. |
 | MD022 | The recovery results section is numbered A2. Its figure and table captions use appendix numbering, appear in their lists and are reached by their references. |
+| MD023 | The Draft status puts one DRAFT watermark behind the text on every page, including the cover, landscape region and appendix. Text and images stay readable. Changing the status to Final and rebuilding removes it. |
 
 In VS Code, confirm that the contents and both lists appear before the first
 chapter and that their links reach the right section. Confirm that the package

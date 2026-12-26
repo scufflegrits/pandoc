@@ -13,11 +13,12 @@ require(body.startswith("---\n"), "Missing frontmatter")
 _, metadata, prose = body.split("---\n", 2)
 for field in ('mode: create', 'document_number: "SIP-0001"', 'cage_code: "00123"',
               'revision: "A"', 'revision_date: "2026-12-24"', 'marking: "SAMPLE"',
-              'header_marking: "SAMPLE"', 'footer_marking: "PUBLIC"',
+              'footer_marking: "PUBLIC"',
               'revision_history: "revision-history.md"', 'corporate_logo: "images/company-logo.png"'):
     require(field in metadata.splitlines(), field)
 for name in ('table_of_contents', 'list_of_tables', 'list_of_figures'):
     require(f'  {name}: true' in metadata.splitlines(), name)
+require('header_marking' not in metadata, "Omit an override that repeats the default marking")
 directives = re.findall(r'^<!-- (landscape:[^ ]+|page-break) -->$', prose, re.M)
 require(directives == ['landscape:start', 'landscape:end', 'page-break'], "Directive sequence")
 require('roundtrip:' not in prose and '<!-- page-break -->\n\n# Verification' in prose, "Page break position")
@@ -106,8 +107,10 @@ for name in ('company-logo','installation-screen','configuration-screen','sensor
     require(data.startswith(b'\x89PNG\r\n\x1a\n') and min(struct.unpack('>II', data[16:24])) >= 100, name)
 for token in ('<mark>Confirm the maintenance window.</mark>',
               '<span style="color:#FF0000">Replace the temporary site code.</span>',
-              '<u>', '<sup>', '<sub>', '***', '~~', '```powershell', '⚠️', '🟠', '📝', '💡', '💻'):
+              '<sup>', '<sub>', '~~', '```powershell', '⚠️', '🟠', '📝', '💡', '💻'):
     require(token in prose, token)
+for token in ('<u>', '***'):
+    require(token not in prose, "Use bold alone for interface labels: " + token)
 require('| A ' in (root / 'revision-history.md').read_text(encoding='utf-8'), "Revision record")
 for name, token, count in [('unmatched-landscape','<!-- landscape:start -->',1),
                            ('nested-landscape','<!-- landscape:start -->',2),

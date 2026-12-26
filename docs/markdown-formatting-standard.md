@@ -14,10 +14,19 @@ Word to verify the generated document.
 
 Use UTF-8. Use the existing snake_case frontmatter keys from the
 [create-mode proposal](create-mode.md). Quote identifiers, revisions,
-dates and CAGE codes to preserve leading zeros. Use `marking` as the
-default and mapped overrides for independent locations. Use local relative
-paths for the corporate logo, figures and revision history. Keep generated
-list settings in YAML. Word supplies the lists, numbering and page layout.
+dates and CAGE codes to preserve leading zeros. `marking` applies to every
+mapped location. Add `header_marking`, `footer_marking`, `cover_header_marking`
+or `cover_footer_marking` only where that location differs. An override wins
+for its own location. Use local relative paths for the corporate logo,
+figures and revision history. Resolve each path from the folder of the
+Markdown file that contains it. The template places the revision history as
+a front matter table.
+
+Set `status: "Draft"` to print DRAFT behind the text on every page. Other
+status text adds no watermark. This is [planned](create-mode.md#draft-watermark),
+along with an option to mark a single review copy.
+
+Keep generated list settings in YAML. Word supplies the lists, numbering and page layout.
 See [contents and lists](#contents-and-lists) for the Markdown preview.
 
 Use one H1 per chapter. Nest headings one level at a time. Put procedure
@@ -189,14 +198,18 @@ formatting. See the [measured results](../fixtures/markdown-authoring/README.md#
 
 | Intent | Example |
 | --- | --- |
-| Bold, italic, both | `**Save**`, `*previous*`, `***Local installation***` |
+| Bold and italic | `**Save**`, `*previous*` |
 | Strikethrough | `~~Express~~` |
 | Inline command or path | `` `Get-Content` `` |
 | Link | `[Training help](https://example.com/relay)` |
-| Underline | `<u>Next</u>` |
+| Underline, only from a converted document | `<u>Existing text</u>` |
 | Superscript and subscript | `m<sup>2</sup>`, `CO<sub>2</sub>` |
 | Yellow highlight | `<mark>Confirm the maintenance window.</mark>` |
 | Author-applied color | `<span style="color:#FF0000">Check site.</span>` |
+
+Use bold for buttons, menus and other interface labels. Do not add new
+underlines, because readers mistake them for links. Avoid combining bold
+and italic. Preserve both when a converted document already has them.
 
 Allow only a six-digit RGB color declaration on a span. Use no attributes
 on the other proposed inline elements. Reject arbitrary CSS and active HTML.
