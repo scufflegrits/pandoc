@@ -5,9 +5,9 @@ request. A roadmap entry describes future work and does not start that work.
 
 ## Start here
 
-When resuming interrupted work, check for a local `private/pickup-prompt.md`.
+When resuming interrupted work, check for a local `private/HANDOFF.md`.
 Use it as context after checking the current request and working tree.
-Keep the prompt out of Git.
+Keep it current by replacing outdated content. Keep it out of Git.
 
 1. Read the [README](README.md) for current capabilities and the
    [roadmap](docs/roadmap.md) for the active milestone and release boundary.
