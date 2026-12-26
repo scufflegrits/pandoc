@@ -100,8 +100,13 @@ outputs on the authorized work PC, outside Git. Use disposable copies.
 Keep lab details and reports private. Never put credentials in scripts
 or reports. Use the local
 `private/windows-test-environment.md` and `private/word-automation-and-samples.md`
-when available. Do not publish private files or logs. Review staged paths
-and diffs before committing.
+when available.
+
+This GitHub repository is public. Before each commit, review staged paths
+and diffs for private files, logs, personal identifiers, real template or
+style names and document text. Commit with the user's GitHub no-reply
+address. It is set per clone, so check `git config user.email` in a new
+clone first. Ask the user before every push.
 
 ## Close each phase and milestone
 

@@ -212,7 +212,7 @@ $run.comments | Select-Object text,anchor
 
 The script launches Word, disables macros and automatic link updates for the open operation, and opens a temporary copy. It updates unlocked main-document fields in reverse order and repaginates after each pass. The default is two passes. It saves the updated copy, checks the input hash and records the Word version, per-pass results, comments and anchors in JSON. The JSON includes document content. Treat it as private.
 
-A status of **Updated** confirms that automation finished. Compare values with the answer key and inspect the saved file. The script does not validate every result, update all header or footer stories, or measure manual prompts. On a VM, SSH can launch a noninteractive session where Word refuses COM access or returns no document. Run in the signed-in desktop session. No stored password or change to COM security settings is needed.
+A status of **Updated** confirms that automation finished. Compare values with the answer key and inspect the saved file. The script does not validate every result, update all header or footer stories, or measure manual prompts. On a VM, SSH can launch a noninteractive session (session 0) where Word refuses COM access or returns no document. Run in the signed-in desktop session. No stored password or change to COM security settings is needed.
 
 For the full pump sample, compare saved reports from both cycles against the
 fixture answer key on a machine with Python 3. From the repository root, run
@@ -224,8 +224,9 @@ python3 checks/check_word_review.py first.docx.json second.docx.json
 This compares the final pass's caption number set including duplicates and
 the ordered reference values. It cannot check which title belongs to each
 number, visual layout or the completeness of the contents field. Keep the
-JSON private. If Word reports a COM server startup failure, check desktop
-Word for a pending dialog and retry the same input with a new output name.
+JSON private. If Word reports a COM server startup failure (`0x80080005`),
+check desktop Word for a pending dialog and retry the same input with a new
+output name.
 Keep the failed JSON for diagnosis.
 
 ## Synthetic Handbook review
