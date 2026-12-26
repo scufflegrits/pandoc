@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
 cli = ["dotnet", str(repo/"src/RoundTrip/bin/Debug/net10.0/RoundTrip.dll")]
-sample = here/"software-installation-procedure-r1.0.2.md"
+sample = here/"software-installation-procedure-r1.0.3.md"
 
 def probe(name, *args):
     run = subprocess.run([*cli, *args], cwd=repo, capture_output=True, text=True)
@@ -45,6 +45,8 @@ with TemporaryDirectory(prefix="authoring-") as temp:
         "subscript": "CO<sub>2</sub>",
         "basic": "**Bold** *italic* ~~retired~~ `command`",
         "notice": "⚠️ **Warning** Save a copy.",
+        "lists": "Have these ready.\n\n- Worksheet\n- Cable\n\nUse the first that applies.\n\n1. Worksheet profile\n2. Sensor profile",
+        "footnote": "Allow 20 minutes.[^time]\n\n[^time]: Excludes repairs.",
     }
     for name, piece in pieces.items():
         file = edit/(name+".md")
@@ -54,7 +56,7 @@ with TemporaryDirectory(prefix="authoring-") as temp:
         probe("Control re-export", "export", root/"rebuilt.docx", root/"again")
     # An isolated control exercises the features that current check accepts.
     small = ("# Preparation\n\n" + "\n\n".join(pieces[k] for k in
-             ("color", "notice", "basic", "manual")) + "\n\nEnd\n")
+             ("color", "notice", "basic", "lists", "footnote", "manual")) + "\n\nEnd\n")
     (edit/"body.md").write_text(small, encoding="utf-8")
     if probe("Subset rebuild", "import", edit, root/"subset.docx") == 0:
         if probe("Subset re-export", "export", root/"subset.docx", root/"subset") == 0:

@@ -4,7 +4,7 @@ import re
 import struct
 
 root = Path(__file__).resolve().parent
-body = (root / "software-installation-procedure-r1.0.2.md").read_text(encoding="utf-8")
+body = (root / "software-installation-procedure-r1.0.3.md").read_text(encoding="utf-8")
 def require(ok, message):
     if not ok:
         raise SystemExit(message)
@@ -65,17 +65,30 @@ for i, line in enumerate(lines):
             step_tables.append(len(rows))
     if line.startswith('!['):
         require(lines[i+1].startswith('Figure: '), "Figure needs a caption directly below: " + line)
-require(step_tables == [3, 4, 5, 3, 4], "Five step tables")
-require(not re.search(r'^\s*\d+\. ', content, re.M), "Put steps in a Step and Procedure table")
+require(step_tables == [3, 4, 5, 3, 20, 4], "Six step tables, one of them long")
+# A numbered list outside a table ranks choices. Actions belong in a step table.
+require(re.findall(r'^\s*(\d+)\. ', content, re.M) == ['1', '2', '3'] and
+        'use the first one\nthat applies.\n\n1. ' in content, "One ranked list and no steps outside tables")
+require(len(re.findall(r'^- ', content, re.M)) == 3 and
+        'Have these items ready.\n\n- ' in content, "One plain bulleted list")
+notes = re.findall(r'\[\^([\w-]+)\](?!:)', content)
+require(notes == ['duration'] and re.findall(r'^\[\^([\w-]+)\]: \S', content, re.M) == notes, "One footnote and its text")
+extended = content.split('## Extended sensor check\n')[1].split('\n# ')[0]
+require('| 7 | Compare the screen with [Figure](#fig-sensor)' in extended and
+        re.search(r'\| 20 \| .*\|\n\n!\[', extended), "Mid-procedure figure directly below the unbroken step table")
+appendix = content.split('{appendix-title=A}')[1]
+require(appendix.count('{appendix=A}') == 2 and '\nTable: Recovery records {#tbl-records}' in appendix and
+        '\nFigure: Restored configuration {#fig-restore}' in appendix, "Appendix table and figure")
 expected = ['**Contents**', *contents, '**List of Tables**', *tables, '**List of Figures**', *figures]
 require([line for line in navigation.splitlines() if line.strip()] == expected, "Contents lists differ from the body")
-require(len(tables) == 7 and len(figures) == 2, "Caption counts")
+require(len(tables) == 9 and len(figures) == 4, "Caption counts")
 require(prose.index("🟠 **Caution**") < prose.index("| 2 | Choose **Local installation**"), "Caution before choice")
 require(prose.index("📝 **Note**") < prose.index("Replace the temporary site code.") <
         prose.index("| 4 | Choose **Save**."), "Site code before Save")
 targets = re.findall(r'^(Table|Figure): .*? \{#([\w-]+)\}$', prose, re.M)
 require(targets == [('Table','tbl-hardware'), ('Figure','fig-install'), ('Figure','fig-config'),
-                    ('Table','tbl-checks')], "Caption order")
+                    ('Table','tbl-checks'), ('Figure','fig-sensor'), ('Figure','fig-restore'),
+                    ('Table','tbl-records')], "Caption order")
 refs = re.findall(r'\[(Table|Figure|Section)\]\(#([\w-]+)\)', prose)
 require(sorted(refs) == sorted(targets + [('Section','verification')]), "Reference targets")
 # A bare "Figure" tells a preview reader nothing, so each reference repeats its target's title.
@@ -86,8 +99,9 @@ for kind, key in refs:
 require('\n# Verification\n' in prose and '{appendix-title=A}' in prose and
         '{appendix=A}' in prose, "Heading targets")
 require(re.findall(r'!\[.*?\]\((.*?)\)', prose) ==
-        ['images/installation-screen.png', 'images/configuration-screen.png'], "Body images")
-for name in ('company-logo','installation-screen','configuration-screen'):
+        ['images/installation-screen.png', 'images/configuration-screen.png',
+         'images/sensor-screen.png', 'images/restore-screen.png'], "Body images")
+for name in ('company-logo','installation-screen','configuration-screen','sensor-screen','restore-screen'):
     data = (root / 'images' / (name+'.png')).read_bytes()
     require(data.startswith(b'\x89PNG\r\n\x1a\n') and min(struct.unpack('>II', data[16:24])) >= 100, name)
 for token in ('<mark>Confirm the maintenance window.</mark>',

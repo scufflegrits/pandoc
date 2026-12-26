@@ -40,6 +40,31 @@ try render("company-logo",520,140) {
     mark(38,40)
     label("NORTHSTAR",125,36,53,white,true)
 }
+func screen(_ name:String,_ title:String,_ status:String,_ rows:[(String,String)],_ button:String) throws {
+    try render(name,1100,630) {
+        box(0,0,1100,630,0xe4ebf0)
+        box(3,3,1094,624,white)
+        box(0,0,1100,104,navy)
+        mark(40,22)
+        label("Northstar Relay",122,30,34,white,true)
+        label("TRAINING    /    2.4.0",833,38,20,0x90ebde,true)
+        label(title,54,148,42,navy,true)
+        label(status,890,165,20,teal,true)
+        for (i,row) in rows.enumerated() {
+            let y=230+i*86
+            label(row.0,57,y+14,26,navy)
+            box(434,y,608,64,0xeef3f7,8)
+            label(row.1,455,y+14,27,navy,true)
+        }
+        box(52,504,995,2,0xdbe5ec)
+        box(853,539,193,63,teal,10)
+        label(button,886,554,25,white,true)
+    }
+}
+try screen("sensor-screen","Check the sensor","IN  PROGRESS",
+           [("Sensor status","Connected"),("Current reading","42 units"),("Elapsed time","00:15")],"Stop check")
+try screen("restore-screen","Restore configuration","COMPLETE",
+           [("Release","2.3.0"),("Site profile","Site A"),("Data store","Local")],"    Close")
 for config in [false,true] {
     try render(config ? "configuration-screen" : "installation-screen",1100,630) {
         box(0,0,1100,630,0xe4ebf0)

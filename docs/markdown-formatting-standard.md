@@ -2,7 +2,7 @@
 
 This is the target for Markdown-first authoring. See the
 [current syntax reference](markdown-specification.md) before editing an
-existing export. The [installation procedure](../fixtures/markdown-authoring/software-installation-procedure-r1.0.2.md)
+existing export. The [installation procedure](../fixtures/markdown-authoring/software-installation-procedure-r1.0.3.md)
 is a proposed source document and a regression fixture.
 
 Use the [built-in VS Code preview](../fixtures/markdown-authoring/README.md#preview-in-vs-code)
@@ -102,6 +102,12 @@ as in "Figure 2-1: Installation options". Keep the title outside the brackets,
 because import replaces the link text with the number. The title is ordinary
 text, so update it when the caption or heading changes.
 
+Table and figure links do not move the built-in VS Code preview, because it
+creates link targets only for headings. Scroll or search for the title
+instead. Section links work. RoundTrip could add hidden targets for captions
+during export, but this is not planned. It currently rejects HTML anchors
+such as `<a id="fig-install"></a>`.
+
 ### Step tables
 
 Number process steps in a table with the headings Step and Procedure.
@@ -121,6 +127,34 @@ Table: Package installation steps
 
 Keep fenced commands and images outside the table and refer to them from
 the step. Put a command directly below the table, before any figure. Step numbers are typed text, so check them after moving a step.
+
+Keep a long procedure in one table. Word repeats the header row on each
+page. When a figure belongs to a step in the middle, refer to it from that
+step and place it directly after the table.
+
+### Lists and footnotes
+
+Use a bulleted list for items without an order, such as materials to have
+ready. Use a numbered list outside a table only to rank choices. Put actions
+in a [step table](#step-tables). Leave a blank line before the list.
+
+```markdown
+Use the first profile that applies.
+
+1. The profile named on the training worksheet
+2. The profile that matches the sensor interface
+```
+
+Use a footnote for a detail that would interrupt the sentence. Put its text
+directly below the paragraph. Word export replaces the name with a number
+and moves the text to the end of the file. The built-in VS Code preview
+shows the markers as typed.
+
+```markdown
+Allow 20 minutes.[^duration]
+
+[^duration]: This time excludes replacing a faulty sensor.
+```
 
 ## Layout directives
 

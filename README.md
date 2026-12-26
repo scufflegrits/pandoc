@@ -83,7 +83,7 @@ Open the rebuilt copy in Word. Select all, update fields and choose **Update ent
 | Check available and proposed Markdown syntax | [Markdown authoring reference](docs/markdown-specification.md) |
 | Prepare an existing document | [Preparation workflow](docs/document-preparation.md) and [authoring standard](docs/document-authoring-standard.md) |
 | Check corporate presentation | [Template requirements](docs/corporate-template-requirements.md) |
-| Explore the proposed authoring format | [Formatting standard](docs/markdown-formatting-standard.md) and [sample installation procedure](fixtures/markdown-authoring/software-installation-procedure-r1.0.2.md) |
+| Explore the proposed authoring format | [Formatting standard](docs/markdown-formatting-standard.md) and [sample installation procedure](fixtures/markdown-authoring/software-installation-procedure-r1.0.3.md) |
 | Review the plan for writing a document from scratch | [Create mode](docs/create-mode.md) |
 | Understand what changes or can be lost | [Tradeoffs and evidence](docs/tradeoffs.md) |
 | Run checks and interpret the sample | [Fixture guide](fixtures/README.md) and [answer key](fixtures/expected.md) |

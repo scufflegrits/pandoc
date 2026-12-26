@@ -233,10 +233,17 @@ separate.
 
 1. **Reference inputs available.** Use the [installation procedure and checks](../fixtures/markdown-authoring/README.md)
    and [formatting standard](markdown-formatting-standard.md) before coding.
+   The r1.0.3 sample is in author review. Once approved, it defines the target
+   and RoundTrip will be updated to accept it.
 2. **Source guidance planned.** Identify unsupported table structures,
    explain author corrections and provide Word-assisted locations. Flag
    unexpected color, highlighting and manual breaks for optional review.
-3. **Generation planned.** Test simplified landscape directives, page
+3. **Conversion checklist planned.** Give teammates who are new to Markdown
+   a short guide to adjusting an exported document to match the approved sample.
+   Show what the export produces, what to change and what to leave alone.
+   Mark sample syntax that RoundTrip does not accept yet. Base it on real
+   exports of synthetic documents and test each example.
+4. **Generation planned.** Test simplified landscape directives, page
    breaks, inline formatting and omission of author comments against the answer key. Verify the corporate
    layout and content after re-export. Keep old exported markers readable.
 
